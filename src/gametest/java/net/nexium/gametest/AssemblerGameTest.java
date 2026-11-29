@@ -107,156 +107,130 @@ public class AssemblerGameTest {
                 for (int i = 0; i < 4; i++) list.add(new ItemStack(i % 2 == 0 ? Items.BED.red() : Items.BED.white()));
                 add(list, Items.COMPOSTER, 2);
                 add(list, Items.HAY_BLOCK, 8);
-                add(list, Items.EMERALD_BLOCK, 2);
-                add(list, Items.OAK_PLANKS, 288);
-                add(list, Items.BIRCH_PLANKS, 288);
+                add(list, Items.OAK_PLANKS, 128);
+                add(list, Items.BIRCH_PLANKS, 128);
             }
             case PIGLIN_BARTER -> {
                 mobs(list, capturedMobs, 2, EntityTypes.PIGLIN, Items.PIGLIN_SPAWN_EGG);
-                add(list, Items.GOLD_BLOCK, 9);
-                add(list, Items.SOUL_SAND, 16);
+                add(list, Items.GOLD_INGOT, 9);
                 add(list, Items.CRIMSON_PLANKS, 8);
                 add(list, Items.BIRCH_PLANKS, 8);
-                add(list, Items.NETHERRACK, 576);
+                add(list, Items.NETHERRACK, 256);
             }
             case ZOMBIFIED_PIGLIN -> {
                 mobs(list, capturedMobs, 4, EntityTypes.ZOMBIFIED_PIGLIN, Items.ZOMBIFIED_PIGLIN_SPAWN_EGG);
                 add(list, Items.MAGMA_BLOCK, 8);
-                add(list, Items.NETHER_BRICKS, 20);
-                add(list, Items.GOLD_INGOT, 16);
-                add(list, Items.NETHERRACK, 576);
+                add(list, Items.GOLD_INGOT, 9);
+                add(list, Items.NETHERRACK, 256);
             }
             case WITHER_SKELETON -> {
                 mobs(list, capturedMobs, 4, EntityTypes.WITHER_SKELETON, Items.WITHER_SKELETON_SPAWN_EGG);
-                add(list, Items.NETHER_BRICK_FENCE, 16);
                 add(list, Items.SOUL_SAND, 8);
                 add(list, Items.COAL_BLOCK, 4);
                 add(list, Items.MAGMA_BLOCK, 4);
-                add(list, Items.NETHERRACK, 576);
+                add(list, Items.NETHERRACK, 256);
             }
             case SHULKER -> {
                 mobs(list, capturedMobs, 4, EntityTypes.SHULKER, Items.SHULKER_SPAWN_EGG);
-                add(list, Items.PURPUR_BLOCK, 32);
-                add(list, Items.END_ROD, 8);
                 add(list, Items.ENDER_PEARL, 8);
-                add(list, Items.END_STONE_BRICKS, 576);
+                add(list, Items.END_STONE_BRICKS, 256);
             }
             case WITCH -> {
                 mobs(list, capturedMobs, 2, EntityTypes.WITCH, Items.WITCH_SPAWN_EGG);
-                add(list, Items.CAULDRON, 8);
-                add(list, Items.SPRUCE_PLANKS, 16);
-                add(list, Items.LILY_PAD, 8);
-                add(list, Items.MOSSY_COBBLESTONE, 576);
+                add(list, Items.MOSSY_COBBLESTONE, 256);
             }
             case SUGAR_CANE -> {
                 add(list, Items.SUGAR_CANE, 32);
                 for (int i = 0; i < 4; i++) list.add(new ItemStack(Items.WATER_BUCKET));
-                add(list, Items.PISTON, 8);
-                add(list, Items.OBSERVER, 16);
-                add(list, Items.SAND, 576);
+                add(list, Items.SAND, 256);
             }
             case BAMBOO -> {
                 add(list, Items.BAMBOO, 32);
                 for (int i = 0; i < 4; i++) list.add(new ItemStack(Items.WATER_BUCKET));
-                add(list, Items.PISTON, 8);
-                add(list, Items.OBSERVER, 16);
-                add(list, Items.DIRT, 576);
+                add(list, Items.DIRT, 256);
             }
             case NETHER_WART -> {
                 add(list, Items.NETHER_WART, 32);
                 add(list, Items.SOUL_SAND, 16);
                 for (int i = 0; i < 4; i++) list.add(new ItemStack(Items.LAVA_BUCKET));
                 add(list, Items.MAGMA_BLOCK, 8);
-                add(list, Items.NETHERRACK, 576);
+                add(list, Items.NETHERRACK, 256);
             }
             case MONSTER -> {
-                mobs(list, capturedMobs, 1, EntityTypes.ZOMBIE, Items.ZOMBIE_SPAWN_EGG);
-                mobs(list, capturedMobs, 1, EntityTypes.PILLAGER, Items.PILLAGER_SPAWN_EGG);
-                add(list, Items.HOPPER, 8);
-                add(list, Items.IRON_BARS, 16);
-                add(list, Items.PISTON, 8);
-                add(list, Items.EMERALD_BLOCK, 4);
-                add(list, Items.COBBLESTONE, 576);
+                // Any two hostile mobs count
+                if (capturedMobs) { list.add(captured(EntityTypes.ZOMBIE)); list.add(captured(EntityTypes.CREEPER)); }
+                else { list.add(new ItemStack(Items.ZOMBIE_SPAWN_EGG, 1)); list.add(new ItemStack(Items.SKELETON_SPAWN_EGG, 1)); }
+                add(list, Items.COBBLESTONE, 256);
             }
             case NETHER_MOB -> {
-                mobs(list, capturedMobs, 1, EntityTypes.BLAZE, Items.BLAZE_SPAWN_EGG);
-                mobs(list, capturedMobs, 1, EntityTypes.GHAST, Items.GHAST_SPAWN_EGG);
+                mobs(list, capturedMobs, 2, EntityTypes.BLAZE, Items.BLAZE_SPAWN_EGG);
                 mobs(list, capturedMobs, 1, EntityTypes.MAGMA_CUBE, Items.MAGMA_CUBE_SPAWN_EGG);
-                add(list, Items.NETHER_BRICKS, 16);
                 for (int i = 0; i < 4; i++) list.add(new ItemStack(Items.LAVA_BUCKET));
                 add(list, Items.MAGMA_BLOCK, 8);
-                add(list, Items.NETHERRACK, 576);
+                add(list, Items.NETHERRACK, 256);
             }
             case OCEAN -> {
                 mobs(list, capturedMobs, 1, EntityTypes.GUARDIAN, Items.GUARDIAN_SPAWN_EGG);
                 mobs(list, capturedMobs, 1, EntityTypes.DROWNED, Items.DROWNED_SPAWN_EGG);
                 mobs(list, capturedMobs, 1, EntityTypes.COD, Items.COD_SPAWN_EGG);
-                add(list, Items.PRISMARINE_BRICKS, 16);
-                add(list, Items.SEA_LANTERN, 8);
                 for (int i = 0; i < 4; i++) list.add(new ItemStack(Items.WATER_BUCKET));
-                add(list, Items.SAND, 576);
+                add(list, Items.SAND, 256);
             }
             case SLIME -> {
                 mobs(list, capturedMobs, 2, EntityTypes.SLIME, Items.SLIME_SPAWN_EGG);
-                add(list, Items.SLIME_BLOCK, 4);
-                add(list, Items.STICKY_PISTON, 8);
-                add(list, Items.HOPPER, 8);
-                add(list, Items.MUD, 576);
+                add(list, Items.MUD, 256);
             }
             case LIVESTOCK -> {
                 mobs(list, capturedMobs, 1, EntityTypes.COW, Items.COW_SPAWN_EGG);
                 mobs(list, capturedMobs, 1, EntityTypes.PIG, Items.PIG_SPAWN_EGG);
                 mobs(list, capturedMobs, 1, EntityTypes.SHEEP, Items.SHEEP_SPAWN_EGG);
                 mobs(list, capturedMobs, 1, EntityTypes.CHICKEN, Items.CHICKEN_SPAWN_EGG);
-                mobs(list, capturedMobs, 1, EntityTypes.RABBIT, Items.RABBIT_SPAWN_EGG);
                 add(list, Items.HAY_BLOCK, 16);
-                add(list, Items.OAK_FENCE, 16);
-                add(list, Items.DIRT, 576);
+                add(list, Items.DIRT, 256);
             }
             case CROP -> {
-                add(list, Items.WHEAT, 32);
-                add(list, Items.CARROT, 32);
-                add(list, Items.POTATO, 32);
-                add(list, Items.BEETROOT, 32);
-                for (int i = 0; i < 4; i++) list.add(new ItemStack(Items.WATER_BUCKET));
-                add(list, Items.DIRT, 576);
+                add(list, Items.WHEAT, 16);
+                add(list, Items.CARROT, 16);
+                add(list, Items.POTATO, 16);
+                add(list, Items.BEETROOT, 16);
+                for (int i = 0; i < 2; i++) list.add(new ItemStack(Items.WATER_BUCKET));
+                add(list, Items.DIRT, 288);
             }
             case GOURD -> {
-                add(list, Items.MELON, 16);
-                add(list, Items.PUMPKIN, 16);
-                add(list, Items.CACTUS, 16);
-                add(list, Items.KELP, 16);
-                for (int i = 0; i < 4; i++) list.add(new ItemStack(Items.WATER_BUCKET));
-                add(list, Items.SAND, 576);
+                add(list, Items.MELON, 8);
+                add(list, Items.PUMPKIN, 8);
+                add(list, Items.CACTUS, 8);
+                add(list, Items.KELP, 8);
+                for (int i = 0; i < 2; i++) list.add(new ItemStack(Items.WATER_BUCKET));
+                add(list, Items.SAND, 288);
             }
             case GENERATOR -> {
                 for (int i = 0; i < 4; i++) list.add(new ItemStack(Items.LAVA_BUCKET));
                 for (int i = 0; i < 4; i++) list.add(new ItemStack(Items.WATER_BUCKET));
                 add(list, Items.HOPPER, 8);
-                for (int i = 0; i < 2; i++) list.add(new ItemStack(Items.DIAMOND_PICKAXE));
                 add(list, Items.COBBLESTONE, 576);
             }
             case BEE -> {
                 mobs(list, capturedMobs, 2, EntityTypes.BEE, Items.BEE_SPAWN_EGG);
-                add(list, Items.BEEHIVE, 4);
-                add(list, Items.CAMPFIRE, 4);
-                add(list, Items.POPPY, 16);
-                add(list, Items.GLASS_BOTTLE, 8);
-                add(list, Items.OAK_PLANKS, 576);
+                add(list, Items.BEEHIVE, 2);
+                add(list, Items.CAMPFIRE, 2);
+                add(list, Items.POPPY, 8);
+                add(list, Items.GLASS_BOTTLE, 4);
+                add(list, Items.OAK_PLANKS, 144);
+                add(list, Items.SPRUCE_PLANKS, 144);
             }
             case MOSS -> {
-                add(list, Items.MOSS_BLOCK, 32);
-                add(list, Items.AZALEA, 8);
-                for (int i = 0; i < 4; i++) list.add(new ItemStack(Items.WATER_BUCKET));
-                add(list, Items.BONE_BLOCK, 8);
-                add(list, Items.CLAY, 576);
+                add(list, Items.MOSS_BLOCK, 16);
+                add(list, Items.AZALEA, 4);
+                for (int i = 0; i < 2; i++) list.add(new ItemStack(Items.WATER_BUCKET));
+                add(list, Items.BONE_BLOCK, 4);
+                add(list, Items.CLAY, 288);
             }
-            case TREE -> add(list, Items.OAK_LOG, 576 * 2);
+            case TREE -> add(list, Items.OAK_LOG, 576);
             case FROGLIGHT -> {
-                // Frogs only count as Captured Mobs: a spawn egg doesn't say which variant it makes
-                for (String variant : new String[]{"temperate", "warm", "cold"}) {
-                    for (int i = 0; i < 3; i++) list.add(capturedFrog(variant));
-                }
+                // Any 9 frogs count, of any variant
+                String[] variants = {"temperate", "warm", "cold"};
+                for (int i = 0; i < 9; i++) list.add(capturedFrog(variants[i % 3]));
                 mobs(list, capturedMobs, 9, EntityTypes.SLIME, Items.SLIME_SPAWN_EGG);
                 for (int i = 0; i < 9; i++) { add(list, Items.GLASS, 32); add(list, i % 2 == 0 ? Items.STAINED_GLASS.red() : Items.TINTED_GLASS, 32); }
             }
@@ -420,6 +394,16 @@ public class AssemblerGameTest {
         h.succeed();
     }
 
+    /** How much of its filler block each farm asks for. */
+    private static int fillerFor(AssemblyTarget target) {
+        return switch (target) {
+            case VILLAGER_BREEDER, PIGLIN_BARTER, ZOMBIFIED_PIGLIN, WITHER_SKELETON, SHULKER, WITCH, SUGAR_CANE, BAMBOO, NETHER_WART,
+                 MONSTER, NETHER_MOB, OCEAN, SLIME, LIVESTOCK -> 256;
+            case CROP, GOURD, BEE, MOSS -> 288;
+            default -> 576; // the Iron Farm, the Generator, the Tree Farm (logs) and the Froglight Farm
+        };
+    }
+
     @GameTest(environment = EssentialsEnvironment.ID)
     public void theFarmsCostWhatTheirDoubleChestsDid(GameTestHelper h) {
         // The filler: 54 slots of full stacks, less one slot per Captured Mob or bed and a stack's worth of each other part
@@ -427,7 +411,7 @@ public class AssemblerGameTest {
         // Every farm asks 9 stacks of its filler block (the Tree Farm 18 of logs)
         Map<AssemblyTarget, Integer> filler = new java.util.EnumMap<>(AssemblyTarget.class);
         for (AssemblyTarget target : AssemblyTarget.values()) {
-            if (target != AssemblyTarget.LIBRARIAN && target != AssemblyTarget.XP_FARM && target != AssemblyTarget.HOSTILE_SWITCH && !target.id().endsWith("_aiot")) filler.put(target, target == AssemblyTarget.TREE ? 1152 : 576);
+            if (target != AssemblyTarget.LIBRARIAN && target != AssemblyTarget.XP_FARM && target != AssemblyTarget.HOSTILE_SWITCH && !target.id().endsWith("_aiot")) filler.put(target, fillerFor(target));
         }
         filler.forEach((target, amount) -> {
             List<Requirement> reqs = target.requirements();

@@ -7,6 +7,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.nexium.essentials.hostile.HostileMobSwitch;
 import net.nexium.essentials.ironfarm.IronFarmRecipe;
 import net.nexium.essentials.registry.ModTags;
 
@@ -47,15 +48,6 @@ public final class FarmRecipe {
         return new Part(key, needed, s -> IronFarmRecipe.mobOf(s) == type, egg, true);
     }
 
-    /** Captured frogs of one variant (a spawn egg doesn't say which variant it makes, so it doesn't count). */
-    private static Part frog(String key, int needed, String variant) {
-        return new Part(key, needed, s -> {
-            var captured = s.get(net.nexium.essentials.registry.ModComponents.CAPTURED_MOB);
-            return captured != null && captured.type() == EntityTypes.FROG
-                    && captured.data().getStringOr("variant", "").endsWith(":" + variant);
-        }, Items.FROG_SPAWN_EGG, true);
-    }
-
     private static Part filler(String key, int stacks, Predicate<ItemStack> matches, Item icon) {
         return new Part(key, stacks * 64, matches, icon, false);
     }
@@ -69,142 +61,117 @@ public final class FarmRecipe {
 
     private static final Map<FarmKind, FarmRecipe> RECIPES = new EnumMap<>(FarmKind.class);
 
+    /** A filler asked by item count rather than whole stacks. */
+    private static Part fillerOf(String key, int amount, Predicate<ItemStack> matches, Item icon) {
+        return new Part(key, amount, matches, icon, false);
+    }
+
     static {
         RECIPES.put(FarmKind.VILLAGER_BREEDER, new FarmRecipe(FarmKind.VILLAGER_BREEDER,
-                filler("planks", 9, s -> s.is(ItemTags.PLANKS), Items.OAK_PLANKS),
+                filler("planks", 4, s -> s.is(ItemTags.PLANKS), Items.OAK_PLANKS),
                 new Part("villagers", 2, s -> IronFarmRecipe.partOf(s) == IronFarmRecipe.Part.VILLAGERS, Items.VILLAGER_SPAWN_EGG, true),
                 new Part("beds", 4, s -> s.is(ModTags.IRON_FARM_BEDS), Items.BED.red(), false),
                 item("composters", 2, Items.COMPOSTER),
-                item("hay_bales", 8, Items.HAY_BLOCK),
-                item("emerald_blocks", 2, Items.EMERALD_BLOCK)));
+                item("hay_bales", 8, Items.HAY_BLOCK)));
         RECIPES.put(FarmKind.PIGLIN_BARTER, new FarmRecipe(FarmKind.PIGLIN_BARTER,
-                filler("netherrack", 9, s -> s.is(Items.NETHERRACK), Items.NETHERRACK),
+                filler("netherrack", 4, s -> s.is(Items.NETHERRACK), Items.NETHERRACK),
                 mob("piglins", 2, EntityTypes.PIGLIN, Items.PIGLIN_SPAWN_EGG),
-                item("gold_blocks", 9, Items.GOLD_BLOCK),
-                item("soul_sand", 16, Items.SOUL_SAND),
+                item("gold_ingots", 9, Items.GOLD_INGOT),
                 new Part("planks", 16, s -> s.is(ItemTags.PLANKS), Items.OAK_PLANKS, false)));
         RECIPES.put(FarmKind.ZOMBIFIED_PIGLIN, new FarmRecipe(FarmKind.ZOMBIFIED_PIGLIN,
-                filler("netherrack", 9, s -> s.is(Items.NETHERRACK), Items.NETHERRACK),
+                filler("netherrack", 4, s -> s.is(Items.NETHERRACK), Items.NETHERRACK),
                 mob("zombified_piglins", 4, EntityTypes.ZOMBIFIED_PIGLIN, Items.ZOMBIFIED_PIGLIN_SPAWN_EGG),
                 item("magma_blocks", 8, Items.MAGMA_BLOCK),
-                item("nether_bricks", 20, Items.NETHER_BRICKS),
-                item("gold_ingots", 16, Items.GOLD_INGOT)));
+                item("gold_ingots", 9, Items.GOLD_INGOT)));
         RECIPES.put(FarmKind.WITHER_SKELETON, new FarmRecipe(FarmKind.WITHER_SKELETON,
-                filler("netherrack", 9, s -> s.is(Items.NETHERRACK), Items.NETHERRACK),
+                filler("netherrack", 4, s -> s.is(Items.NETHERRACK), Items.NETHERRACK),
                 mob("wither_skeletons", 4, EntityTypes.WITHER_SKELETON, Items.WITHER_SKELETON_SPAWN_EGG),
-                item("nether_brick_fences", 16, Items.NETHER_BRICK_FENCE),
                 item("soul_sand", 8, Items.SOUL_SAND),
                 item("coal_blocks", 4, Items.COAL_BLOCK),
                 item("magma_blocks", 4, Items.MAGMA_BLOCK)));
         RECIPES.put(FarmKind.SHULKER, new FarmRecipe(FarmKind.SHULKER,
-                filler("end_stone_bricks", 9, s -> s.is(Items.END_STONE_BRICKS), Items.END_STONE_BRICKS),
+                filler("end_stone_bricks", 4, s -> s.is(Items.END_STONE_BRICKS), Items.END_STONE_BRICKS),
                 mob("shulkers", 4, EntityTypes.SHULKER, Items.SHULKER_SPAWN_EGG),
-                item("purpur_blocks", 32, Items.PURPUR_BLOCK),
-                item("end_rods", 8, Items.END_ROD),
                 item("ender_pearls", 8, Items.ENDER_PEARL)));
         RECIPES.put(FarmKind.WITCH, new FarmRecipe(FarmKind.WITCH,
-                filler("mossy_cobblestone", 9, s -> s.is(Items.MOSSY_COBBLESTONE), Items.MOSSY_COBBLESTONE),
-                mob("witches", 2, EntityTypes.WITCH, Items.WITCH_SPAWN_EGG),
-                item("cauldrons", 8, Items.CAULDRON),
-                item("spruce_planks", 16, Items.SPRUCE_PLANKS),
-                item("lily_pads", 8, Items.LILY_PAD)));
+                filler("mossy_cobblestone", 4, s -> s.is(Items.MOSSY_COBBLESTONE), Items.MOSSY_COBBLESTONE),
+                mob("witches", 2, EntityTypes.WITCH, Items.WITCH_SPAWN_EGG)));
         RECIPES.put(FarmKind.SUGAR_CANE, new FarmRecipe(FarmKind.SUGAR_CANE,
-                filler("sand", 9, s -> s.is(Items.SAND), Items.SAND),
+                filler("sand", 4, s -> s.is(Items.SAND), Items.SAND),
                 item("sugar_cane", 32, Items.SUGAR_CANE),
-                item("water_buckets", 4, Items.WATER_BUCKET),
-                item("pistons", 8, Items.PISTON),
-                item("observers", 16, Items.OBSERVER)));
+                item("water_buckets", 4, Items.WATER_BUCKET)));
         RECIPES.put(FarmKind.BAMBOO, new FarmRecipe(FarmKind.BAMBOO,
-                filler("dirt", 9, s -> s.is(Items.DIRT), Items.DIRT),
+                filler("dirt", 4, s -> s.is(Items.DIRT), Items.DIRT),
                 item("bamboo", 32, Items.BAMBOO),
-                item("water_buckets", 4, Items.WATER_BUCKET),
-                item("pistons", 8, Items.PISTON),
-                item("observers", 16, Items.OBSERVER)));
+                item("water_buckets", 4, Items.WATER_BUCKET)));
         RECIPES.put(FarmKind.NETHER_WART, new FarmRecipe(FarmKind.NETHER_WART,
-                filler("netherrack", 9, s -> s.is(Items.NETHERRACK), Items.NETHERRACK),
+                filler("netherrack", 4, s -> s.is(Items.NETHERRACK), Items.NETHERRACK),
                 item("nether_wart", 32, Items.NETHER_WART),
                 item("soul_sand", 16, Items.SOUL_SAND),
                 item("lava_buckets", 4, Items.LAVA_BUCKET),
                 item("magma_blocks", 8, Items.MAGMA_BLOCK)));
         RECIPES.put(FarmKind.MONSTER, new FarmRecipe(FarmKind.MONSTER,
-                filler("cobblestone", 9, s -> s.is(Items.COBBLESTONE), Items.COBBLESTONE),
-                mob("zombies", 1, EntityTypes.ZOMBIE, Items.ZOMBIE_SPAWN_EGG),
-                mob("pillagers", 1, EntityTypes.PILLAGER, Items.PILLAGER_SPAWN_EGG),
-                item("hoppers", 8, Items.HOPPER),
-                item("iron_bars", 16, Items.IRON_BARS),
-                item("pistons", 8, Items.PISTON),
-                item("emerald_blocks", 4, Items.EMERALD_BLOCK)));
+                filler("cobblestone", 4, s -> s.is(Items.COBBLESTONE), Items.COBBLESTONE),
+                new Part("hostile_mobs", 2, HostileMobSwitch::isHostileMob, Items.ZOMBIE_SPAWN_EGG, true)));
         RECIPES.put(FarmKind.NETHER_MOB, new FarmRecipe(FarmKind.NETHER_MOB,
-                filler("netherrack", 9, s -> s.is(Items.NETHERRACK), Items.NETHERRACK),
-                mob("blazes", 1, EntityTypes.BLAZE, Items.BLAZE_SPAWN_EGG),
-                mob("ghasts", 1, EntityTypes.GHAST, Items.GHAST_SPAWN_EGG),
+                filler("netherrack", 4, s -> s.is(Items.NETHERRACK), Items.NETHERRACK),
+                mob("blazes", 2, EntityTypes.BLAZE, Items.BLAZE_SPAWN_EGG),
                 mob("magma_cubes", 1, EntityTypes.MAGMA_CUBE, Items.MAGMA_CUBE_SPAWN_EGG),
-                item("nether_bricks", 16, Items.NETHER_BRICKS),
                 item("lava_buckets", 4, Items.LAVA_BUCKET),
                 item("magma_blocks", 8, Items.MAGMA_BLOCK)));
         RECIPES.put(FarmKind.OCEAN, new FarmRecipe(FarmKind.OCEAN,
-                filler("sand", 9, s -> s.is(Items.SAND), Items.SAND),
+                filler("sand", 4, s -> s.is(Items.SAND), Items.SAND),
                 mob("guardians", 1, EntityTypes.GUARDIAN, Items.GUARDIAN_SPAWN_EGG),
                 mob("drowned", 1, EntityTypes.DROWNED, Items.DROWNED_SPAWN_EGG),
                 mob("cods", 1, EntityTypes.COD, Items.COD_SPAWN_EGG),
-                item("prismarine_bricks", 16, Items.PRISMARINE_BRICKS),
-                item("sea_lanterns", 8, Items.SEA_LANTERN),
                 item("water_buckets", 4, Items.WATER_BUCKET)));
         RECIPES.put(FarmKind.SLIME, new FarmRecipe(FarmKind.SLIME,
-                filler("mud", 9, s -> s.is(Items.MUD), Items.MUD),
-                mob("slimes", 2, EntityTypes.SLIME, Items.SLIME_SPAWN_EGG),
-                item("slime_blocks", 4, Items.SLIME_BLOCK),
-                item("sticky_pistons", 8, Items.STICKY_PISTON),
-                item("hoppers", 8, Items.HOPPER)));
+                filler("mud", 4, s -> s.is(Items.MUD), Items.MUD),
+                mob("slimes", 2, EntityTypes.SLIME, Items.SLIME_SPAWN_EGG)));
         RECIPES.put(FarmKind.LIVESTOCK, new FarmRecipe(FarmKind.LIVESTOCK,
-                filler("dirt", 9, s -> s.is(Items.DIRT), Items.DIRT),
+                filler("dirt", 4, s -> s.is(Items.DIRT), Items.DIRT),
                 mob("cows", 1, EntityTypes.COW, Items.COW_SPAWN_EGG),
                 mob("pigs", 1, EntityTypes.PIG, Items.PIG_SPAWN_EGG),
                 mob("sheep", 1, EntityTypes.SHEEP, Items.SHEEP_SPAWN_EGG),
                 mob("chickens", 1, EntityTypes.CHICKEN, Items.CHICKEN_SPAWN_EGG),
-                mob("rabbits", 1, EntityTypes.RABBIT, Items.RABBIT_SPAWN_EGG),
-                item("hay_bales", 16, Items.HAY_BLOCK),
-                item("oak_fences", 16, Items.OAK_FENCE)));
+                item("hay_bales", 16, Items.HAY_BLOCK)));
         RECIPES.put(FarmKind.CROP, new FarmRecipe(FarmKind.CROP,
-                filler("dirt", 9, s -> s.is(Items.DIRT), Items.DIRT),
-                item("wheat", 32, Items.WHEAT),
-                item("carrots", 32, Items.CARROT),
-                item("potatoes", 32, Items.POTATO),
-                item("beetroots", 32, Items.BEETROOT),
-                item("water_buckets", 4, Items.WATER_BUCKET)));
+                fillerOf("dirt", 288, s -> s.is(Items.DIRT), Items.DIRT),
+                item("wheat", 16, Items.WHEAT),
+                item("carrots", 16, Items.CARROT),
+                item("potatoes", 16, Items.POTATO),
+                item("beetroots", 16, Items.BEETROOT),
+                item("water_buckets", 2, Items.WATER_BUCKET)));
         RECIPES.put(FarmKind.GOURD, new FarmRecipe(FarmKind.GOURD,
-                filler("sand", 9, s -> s.is(Items.SAND), Items.SAND),
-                item("melons", 16, Items.MELON),
-                item("pumpkins", 16, Items.PUMPKIN),
-                item("cactus", 16, Items.CACTUS),
-                item("kelp", 16, Items.KELP),
-                item("water_buckets", 4, Items.WATER_BUCKET)));
+                fillerOf("sand", 288, s -> s.is(Items.SAND), Items.SAND),
+                item("melons", 8, Items.MELON),
+                item("pumpkins", 8, Items.PUMPKIN),
+                item("cactus", 8, Items.CACTUS),
+                item("kelp", 8, Items.KELP),
+                item("water_buckets", 2, Items.WATER_BUCKET)));
         RECIPES.put(FarmKind.GENERATOR, new FarmRecipe(FarmKind.GENERATOR,
                 filler("cobblestone", 9, s -> s.is(Items.COBBLESTONE), Items.COBBLESTONE),
                 item("lava_buckets", 4, Items.LAVA_BUCKET),
                 item("water_buckets", 4, Items.WATER_BUCKET),
-                item("hoppers", 8, Items.HOPPER),
-                item("diamond_pickaxes", 2, Items.DIAMOND_PICKAXE)));
+                item("hoppers", 8, Items.HOPPER)));
         RECIPES.put(FarmKind.BEE, new FarmRecipe(FarmKind.BEE,
-                filler("oak_planks", 9, s -> s.is(Items.OAK_PLANKS), Items.OAK_PLANKS),
+                fillerOf("planks", 288, s -> s.is(ItemTags.PLANKS), Items.OAK_PLANKS),
                 mob("bees", 2, EntityTypes.BEE, Items.BEE_SPAWN_EGG),
-                item("beehives", 4, Items.BEEHIVE),
-                item("campfires", 4, Items.CAMPFIRE),
-                new Part("flowers", 16, s -> s.is(SMALL_FLOWERS), Items.POPPY, false),
-                item("glass_bottles", 8, Items.GLASS_BOTTLE)));
+                item("beehives", 2, Items.BEEHIVE),
+                item("campfires", 2, Items.CAMPFIRE),
+                new Part("flowers", 8, s -> s.is(SMALL_FLOWERS), Items.POPPY, false),
+                item("glass_bottles", 4, Items.GLASS_BOTTLE)));
         RECIPES.put(FarmKind.MOSS, new FarmRecipe(FarmKind.MOSS,
-                filler("clay", 9, s -> s.is(Items.CLAY), Items.CLAY),
-                item("moss_blocks", 32, Items.MOSS_BLOCK),
-                item("azaleas", 8, Items.AZALEA),
-                item("water_buckets", 4, Items.WATER_BUCKET),
-                item("bone_blocks", 8, Items.BONE_BLOCK)));
+                fillerOf("clay", 288, s -> s.is(Items.CLAY), Items.CLAY),
+                item("moss_blocks", 16, Items.MOSS_BLOCK),
+                item("azaleas", 4, Items.AZALEA),
+                item("water_buckets", 2, Items.WATER_BUCKET),
+                item("bone_blocks", 4, Items.BONE_BLOCK)));
         RECIPES.put(FarmKind.TREE, new FarmRecipe(FarmKind.TREE,
-                filler("logs", 18, s -> s.is(ItemTags.LOGS), Items.OAK_LOG)));
+                filler("logs", 9, s -> s.is(ItemTags.LOGS), Items.OAK_LOG)));
         RECIPES.put(FarmKind.FROGLIGHT, new FarmRecipe(FarmKind.FROGLIGHT,
                 filler("glass", 9, s -> s.is(GLASS_BLOCKS), Items.GLASS),
-                frog("frogs_temperate", 3, "temperate"),
-                frog("frogs_warm", 3, "warm"),
-                frog("frogs_cold", 3, "cold"),
+                mob("frogs", 9, EntityTypes.FROG, Items.FROG_SPAWN_EGG),
                 mob("slimes", 9, EntityTypes.SLIME, Items.SLIME_SPAWN_EGG)));
     }
 
