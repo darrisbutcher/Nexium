@@ -488,26 +488,19 @@
     },
     "connector": {
       "pages": [
-        "network.connector",
-        "network.cable"
+        "network.connector"
       ],
       "icon": "nexium:storage_connector",
       "recipes": [
-        "connector",
-        "cable"
+        "connector"
       ],
       "items": [
-        "nexium:storage_connector",
-        "nexium:inventory_cable"
+        "nexium:storage_connector"
       ],
       "aliases": [
         "Storage Connector",
         "Storage Connectors",
-        "Inventory Cable",
-        "Inventory Cables",
-        "connector",
-        "cable",
-        "cables"
+        "connector"
       ],
       "see": [
         "network",

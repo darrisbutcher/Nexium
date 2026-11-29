@@ -165,7 +165,7 @@ public class FarmAssemblerBlockEntity extends BlockEntity {
     }
 
     /**
-     * The storage network this assembler touches (a Storage Connector, an Inventory Cable or any other network block against it), or
+     * The storage network this assembler touches (a Storage Connector, a conduit or any other network block against it), or
      * null. The connectors do not take the assembler for a storage inventory (it is a machine), so touching one links it.
      */
     public @Nullable StorageNetwork network() {

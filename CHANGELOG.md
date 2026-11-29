@@ -3,6 +3,11 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.0
+
+* **Every conduit is a storage network cable.** A conduit now links the network blocks (terminals, connectors, buses, the Disk Drive, the Farm Assembler and the rest) and the other conduits beside it, so a run of conduits carries the storage network along with the items, fluids and energy it already moved. No setting: a conduit shows an arm towards a network block like it does towards any other neighbour. Taking a conduit out cuts the network there. A Fluid Intake or Dimensional Output against a conduit puts what no fluid or item conduit takes into the network.
+* **The Inventory Cable is removed**, with its block, recipe, quest (Cable), guide page and Codex entry. Placed Inventory Cables vanish, so a network that ran through one needs conduits in its place. Text that mentioned cables now says conduits.
+
 ## 1.34.9
 
 * **Weighted quest rewards.** Every quest still gives 3 different items, but the pick is weighted: each item has a weight in `data/nexium/quest_reward_weights.json` and its chance is its weight over the total. Basic parts and early tools weigh 10

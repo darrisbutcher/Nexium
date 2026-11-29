@@ -92,9 +92,9 @@ public class EnergyGameTest {
         nextTick(h);
         ConduitBundleBlockEntity.serverTick(h.getLevel(), one.getBlockPos(), one.getBlockState(), one);
         h.assertValueEqual(farm.energy().stored(), room, "the farm is filled in a tick on Tier 1");
-        // The generator fills the pool first (a full 2,500); what the farm could not hold stays in the cable
+        // The generator fills the pool first (a full 2,500); what the farm could not hold stays in the conduit
         h.assertValueEqual(g.energy().stored(), CombustionGeneratorBlockEntity.CAPACITY - ConduitBundleBlockEntity.ENERGY_TIER_1, "a Tier 1 tick taken from the generator");
-        h.assertValueEqual(net.nexium.conduit.EnergyNetwork.of(one).stored(), ConduitBundleBlockEntity.ENERGY_TIER_1 - room, "the rest waits in the cable");
+        h.assertValueEqual(net.nexium.conduit.EnergyNetwork.of(one).stored(), ConduitBundleBlockEntity.ENERGY_TIER_1 - room, "the rest waits in the conduit");
         // Tier 2 does the same once the farm is empty again
         farm.energy().set(0);
         one.addConduit(ConduitType.ENERGY, 2);

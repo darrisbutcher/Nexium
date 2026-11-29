@@ -117,6 +117,11 @@ public class DimensionalOutputBlockEntity extends LinkedBlockEntity {
             }
             Storage<FluidVariant> storage = FluidStorage.SIDED.find(level, target, side.getOpposite());
             if (storage != null) moved += storage.insert(variant, amount - moved, tx);
+            // A conduit carries the storage network along: fluid no fluid conduit takes goes into the network
+            if (moved < amount && level.getBlockState(target).getBlock() instanceof net.nexium.conduit.ConduitBundleBlock) {
+                StorageNetwork net = StorageNetwork.find(level, target);
+                if (net != null) moved += net.insertFluid(variant, amount - moved, tx);
+            }
         }
         return moved;
     }
@@ -136,7 +141,13 @@ public class DimensionalOutputBlockEntity extends LinkedBlockEntity {
         BlockPos target = worldPosition.relative(side);
         BlockEntity be = level.getBlockEntity(target);
         if (be instanceof DimensionalInputBlockEntity) return 0;
-        if (be instanceof ConduitBundleBlockEntity conduit) return conduit.acceptPushed(side.getOpposite(), variant, amount, tx);
+        if (be instanceof ConduitBundleBlockEntity conduit) {
+            long pushed = conduit.acceptPushed(side.getOpposite(), variant, amount, tx);
+            if (pushed >= amount) return pushed;
+            // What no item conduit takes goes into the storage network the conduit carries
+            StorageNetwork net = StorageNetwork.find(level, target);
+            return net == null ? pushed : pushed + net.insertItem(variant, amount - pushed, tx);
+        }
         if (level.getBlockState(target).getBlock() instanceof NetworkBlock) {
             StorageNetwork net = StorageNetwork.find(level, target);
             return net == null ? 0 : net.insertItem(variant, amount, tx);

@@ -21,14 +21,14 @@ import net.nexium.registry.ModBlocks;
  * holds some. Only among inventories of the same priority do the ones already holding the item go first.
  */
 public class PriorityGameTest {
-    //   chest A - connector A - cable - connector B - chest B
+    //   chest A - connector A - conduit - connector B - chest B
     private static final BlockPos A = new BlockPos(1, 1, 1), CONNECTOR_A = new BlockPos(2, 1, 1), CABLE = new BlockPos(3, 1, 1);
     private static final BlockPos CONNECTOR_B = new BlockPos(4, 1, 1), B = new BlockPos(5, 1, 1);
 
     private static void layout(GameTestHelper h, int priorityA, int priorityB) {
         h.setBlock(A, Blocks.CHEST);
         h.setBlock(CONNECTOR_A, ModBlocks.STORAGE_CONNECTOR);
-        h.setBlock(CABLE, ModBlocks.INVENTORY_CABLE);
+        TestConduits.place(h, CABLE);
         h.setBlock(CONNECTOR_B, ModBlocks.STORAGE_CONNECTOR);
         h.setBlock(B, Blocks.CHEST);
         h.getBlockEntity(CONNECTOR_A, ConnectorBlockEntity.class).setPriority(priorityA);
@@ -38,7 +38,7 @@ public class PriorityGameTest {
     private static void insert(GameTestHelper h, Item item, int count) {
         StorageNetwork.clearCache();
         StorageNetwork net = StorageNetwork.find(h.getLevel(), h.absolutePos(CABLE));
-        h.assertTrue(net != null, "the cable is on a network");
+        h.assertTrue(net != null, "the conduit is on a network");
         try (Transaction tx = Transaction.openOuter()) {
             h.assertValueEqual((int) net.insertItem(ItemVariant.of(item), count, tx), count, "all of it went in");
             tx.commit();
@@ -74,12 +74,12 @@ public class PriorityGameTest {
 
     @GameTest
     public void aHigherPriorityDrawerControllerBeatsABarrelThatHoldsTheItem(GameTestHelper h) {
-        // drawer - controller - connector (5) - cable - connector (0) - barrel holding some cobblestone
+        // drawer - controller - connector (5) - conduit - connector (0) - barrel holding some cobblestone
         BlockPos drawer = new BlockPos(0, 1, 1);
         h.setBlock(drawer, ModBlocks.DRAWERS.get(DrawerWood.OAK)[0]);
         h.setBlock(A, ModBlocks.DRAWER_CONTROLLER);
         h.setBlock(CONNECTOR_A, ModBlocks.STORAGE_CONNECTOR);
-        h.setBlock(CABLE, ModBlocks.INVENTORY_CABLE);
+        TestConduits.place(h, CABLE);
         h.setBlock(CONNECTOR_B, ModBlocks.STORAGE_CONNECTOR);
         h.setBlock(B, Blocks.BARREL);
         h.getBlockEntity(CONNECTOR_A, ConnectorBlockEntity.class).setPriority(5);

@@ -170,6 +170,11 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
     public int connectionMask() {
         int mask = 0;
         for (Direction d : Direction.values()) {
+            // A conduit is also a storage network cable: it links to network blocks and to every conduit beside it
+            if (linksNetwork(d)) {
+                mask |= 1 << d.get3DDataValue();
+                continue;
+            }
             for (ConduitType t : ConduitType.VALUES) {
                 if (connectsTo(t, d)) {
                     mask |= 1 << d.get3DDataValue();
@@ -178,6 +183,11 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
             }
         }
         return mask;
+    }
+
+    /** Whether the block on this side is part of the storage network the conduit carries along. */
+    public boolean linksNetwork(Direction d) {
+        return level != null && net.nexium.network.StorageNetwork.linksNetwork(level.getBlockState(worldPosition.relative(d)).getBlock());
     }
 
     private boolean isBundle(BlockPos pos) {

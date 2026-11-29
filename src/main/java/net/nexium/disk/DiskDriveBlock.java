@@ -30,7 +30,7 @@ import net.nexium.util.StorageEvents;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Disk Drive: a network block holding 8 storage disks. Place it against a cable, connector or terminal.
+ * The Disk Drive: a network block holding 8 storage disks. Place it against a conduit, connector or terminal.
  * Right-click it to open its screen; right-click it holding a disk to put the disk in.
  */
 public class DiskDriveBlock extends BaseEntityBlock implements NetworkBlock {
