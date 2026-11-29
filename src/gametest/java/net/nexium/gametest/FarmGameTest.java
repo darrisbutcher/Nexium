@@ -410,14 +410,14 @@ public class FarmGameTest {
     }
 
     @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 20)
-    public void villagerBreederMakesABabyVillagerWithoutFood(GameTestHelper h) {
+    public void villagerBreederMakesAnAdultVillagerWithoutFood(GameTestHelper h) {
         FarmBlockEntity farm = farm(h, FarmKind.VILLAGER_BREEDER);
         cycles(h, farm, 1);
-        ItemStack baby = farm.getItem(0);
-        h.assertTrue(baby.is(ModItems.CAPTURED_MOB), "the baby is a Captured Mob");
-        CapturedMob mob = baby.get(ModComponents.CAPTURED_MOB);
+        ItemStack adult = farm.getItem(0);
+        h.assertTrue(adult.is(ModItems.CAPTURED_MOB), "the villager is a Captured Mob");
+        CapturedMob mob = adult.get(ModComponents.CAPTURED_MOB);
         h.assertTrue(mob != null && mob.type() == EntityTypes.VILLAGER, "a villager");
-        h.assertTrue(mob.data().getIntOr("Age", 0) < 0, "a baby: age " + mob.data().getIntOr("Age", 0));
+        h.assertTrue(mob.data().getIntOr("Age", 0) >= 0, "an adult: age " + mob.data().getIntOr("Age", 0));
         h.succeed();
     }
 

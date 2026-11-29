@@ -3,6 +3,27 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.6
+
+* **The Villager Breeder makes grown villagers.** Each cycle gives an adult villager with no job (still a Captured Mob, of the local kind by biome) instead of a baby, so released beside a profession block it takes the job at once.
+* **Cheaper farms at the Farm Assembler.** The filler block and most side materials are cut; the shapes of the farms are unchanged. New costs:
+  * Villager Breeder: 2 villagers, 4 beds, 2 composters, 8 hay bales, 256 planks (no emerald blocks).
+  * Piglin Barter: 2 piglins, 9 gold ingots (was 9 gold blocks), 16 planks, 256 netherrack (no soul sand).
+  * Zombified Piglin: 4 zombified piglins, 8 magma blocks, 9 gold ingots, 256 netherrack (no nether bricks).
+  * Wither Skeleton: 4 wither skeletons, 8 soul sand, 4 coal blocks, 4 magma blocks, 256 netherrack (no nether brick fences).
+  * Shulker: 4 shulkers, 8 ender pearls, 256 end stone bricks (no purpur or end rods).
+  * Witch: 2 witches and 256 mossy cobblestone (nothing else).
+  * Sugar Cane: 32 sugar cane, 4 water buckets, 256 sand. Bamboo: 32 bamboo, 4 water buckets, 256 dirt (no pistons or observers).
+  * Nether Wart: the same, with 256 netherrack.
+  * Monster: any 2 hostile mobs and 256 cobblestone (no hoppers, iron bars, pistons or emerald blocks).
+  * Nether Mob: 2 blazes, 1 magma cube, 4 lava buckets, 8 magma blocks, 256 netherrack (no ghast, no nether bricks).
+  * Ocean: guardian, drowned, cod, 4 water buckets, 256 sand (no prismarine or sea lanterns).
+  * Slime: 2 slimes and 256 mud. Livestock: cow, pig, sheep, chicken, 16 hay bales, 256 dirt (no rabbit or fences).
+  * Crop: half of everything (16 of each crop, 2 water buckets, 288 dirt). Gourd: half (8 of each, 2 water buckets, 288 sand).
+  * Generator: no diamond pickaxes. Bee: half of everything, any planks (2 bees, 2 beehives, 2 campfires, 8 flowers, 4 glass bottles, 288 planks). Moss: half (16 moss blocks, 4 azaleas, 2 water buckets, 4 bone blocks, 288 clay).
+  * Tree: 576 logs (9 stacks). Froglight: 9 frogs of any variant (it was 3 of each of three), 9 slimes, 576 glass.
+  * The Iron Farm, the Experience Farm and the Hostile Mob Switch keep their costs.
+
 ## 1.35.5
 
 * **Cheaper recipes: nuggets instead of ingots.** The shapes are unchanged; the metal in them is a ninth of what it was.

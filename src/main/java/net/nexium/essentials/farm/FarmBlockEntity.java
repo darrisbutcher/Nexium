@@ -169,7 +169,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
     public void cycle(ServerLevel level, FarmKind kind, RandomSource random) {
         switch (kind) {
             case VILLAGER_BREEDER -> {
-                insert(baby(level));
+                insert(adultVillager(level));
             }
             case PIGLIN_BARTER -> {
                 LootParams params = new LootParams.Builder(level).create(LootContextParamSets.EMPTY);
@@ -320,11 +320,11 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         return DyeColor.byId(random.nextInt(DyeColor.values().length));
     }
 
-    /** A baby villager of the local kind (by biome), as a Captured Mob. */
-    private ItemStack baby(ServerLevel level) {
+    /** A grown villager of the local kind (by biome) with no job, as a Captured Mob: released, it is ready for a profession block. */
+    private ItemStack adultVillager(ServerLevel level) {
         Villager villager = EntityTypes.VILLAGER.create(level, EntitySpawnReason.BREEDING);
         if (villager == null) return ItemStack.EMPTY;
-        villager.setBaby(true);
+        villager.setBaby(false);
         villager.setVillagerData(villager.getVillagerData().withType(level.registryAccess(), VillagerType.byBiome(level.getBiome(worldPosition))));
         return MobCapture.capture(villager);
     }

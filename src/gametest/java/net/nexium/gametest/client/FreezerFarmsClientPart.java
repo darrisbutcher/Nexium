@@ -120,13 +120,11 @@ public class FreezerFarmsClientPart {
                 FarmAssemblerBlockEntity assembler = (FarmAssemblerBlockEntity) player.level().getBlockEntity(pos);
                 assembler.select(AssemblyTarget.SHULKER, null);
                 assembler.accept(new ItemStack(Items.SHULKER_SPAWN_EGG, 4));
-                assembler.accept(new ItemStack(Items.PURPUR_BLOCK, 32));
-                assembler.accept(new ItemStack(Items.END_ROD, 5));
-                assembler.accept(new ItemStack(Items.ENDER_PEARL, 8));
-                for (int i = 0; i < 5; i++) assembler.accept(new ItemStack(Items.END_STONE_BRICKS, 64));
+                assembler.accept(new ItemStack(Items.ENDER_PEARL, 5));
+                for (int i = 0; i < 2; i++) assembler.accept(new ItemStack(Items.END_STONE_BRICKS, 64));
                 player.getInventory().clearContent();
-                player.getInventory().setItem(0, new ItemStack(Items.END_ROD, 3));
-                for (int i = 0; i < 4; i++) player.getInventory().setItem(9 + i, new ItemStack(Items.END_STONE_BRICKS, 64));
+                player.getInventory().setItem(0, new ItemStack(Items.ENDER_PEARL, 3));
+                for (int i = 0; i < 2; i++) player.getInventory().setItem(9 + i, new ItemStack(Items.END_STONE_BRICKS, 64));
                 player.getInventory().setItem(27, new ItemStack(Items.DIRT, 12));
                 Menus.open(player, net.minecraft.network.chat.Component.translatable("block.nexium.farm_assembler"), pos,
                         (id, inventory, p) -> new FarmAssemblerMenu(id, inventory, assembler));
@@ -137,7 +135,7 @@ public class FreezerFarmsClientPart {
             check(!ctx.computeOnClient(mc -> ((FarmAssemblerScreen) mc.gui.screen()).getMenu().complete()), "not complete yet");
             System.out.println("[nexus] farm assembler: " + ctx.takeScreenshot("nexus_farm_assembler"));
 
-            // Add from inventory takes the 3 end rods and 1,088 end stone bricks it still needs; then Build
+            // Add from inventory takes the 3 ender pearls and 128 end stone bricks it still needs; then Build
             clickAt(ctx, FarmAssemblerMenu.LIST_X + FarmAssemblerMenu.LIST_W / 2, FarmAssemblerMenu.ADD_Y + 7);
             check(ctx.computeOnClient(mc -> ((FarmAssemblerScreen) mc.gui.screen()).getMenu().complete()), "Add from inventory completed it");
             System.out.println("[nexus] farm assembler ready: " + ctx.takeScreenshot("nexus_farm_assembler_ready"));

@@ -776,35 +776,35 @@ A comparator reads how full the output is, and 15 once the farm has stopped for 
 
 | Farm | Recipe | Makes |
 |---|---|---|
-| **Villager Breeder** | 2 villagers, 4 beds, 2 composters, 8 hay bales, 2 emerald blocks, 576 planks | A baby villager (a Captured Mob) every 10 minutes. |
-| **Piglin Barter Farm** | 2 piglins, 9 gold blocks, 16 soul sand, 16 planks, 576 netherrack | Every 6 seconds: the vanilla piglin barter loot, and about once in 250 barters an Ancient Debris |
-| **Zombified Piglin Farm** | 4 zombified piglins, 8 magma blocks, 20 nether bricks, 16 gold ingots, 576 netherrack | Every 4 seconds: gold nuggets (0-6, about 3) and a 7.5% gold ingot, like Looting V with no player needed. No rotten flesh |
-| **Wither Skeleton Farm** | 4 wither skeletons, 16 nether brick fences, 8 soul sand, 4 coal blocks, 4 magma blocks, 576 netherrack | Every 6 seconds: 0-1 coal, 0-2 bones and a 7.5% wither skeleton skull |
-| **Shulker Farm** | 4 shulkers, 32 purpur blocks, 8 end rods, 8 ender pearls, 576 end stone bricks | Every 30 seconds: a shulker shell about 4 times in 5 (81%) |
-| **Witch Farm** | 2 witches, 8 cauldrons, 16 spruce planks, 8 lily pads, 576 mossy cobblestone | Every 10 seconds: a witch's own drops, as if a player killed her (no Looting): glowstone dust, redstone, gunpowder, sugar, spider eyes, sticks and glass bottles |
-| **Sugar Cane Farm** | 32 sugar cane, 4 water buckets, 8 pistons, 16 observers, 576 sand | 3 sugar cane every 20 seconds |
-| **Bamboo Farm** | 32 bamboo, 4 water buckets, 8 pistons, 16 observers, 576 dirt | 4 bamboo every 20 seconds |
-| **Nether Wart Farm** | 32 nether wart, 16 soul sand, 4 lava buckets, 8 magma blocks, 576 netherrack | 4 nether wart every 30 seconds |
+| **Villager Breeder** | 2 villagers, 4 beds, 2 composters, 8 hay bales, 256 planks | A grown villager with no job (a Captured Mob) every 10 minutes, ready to take a job at a profession block when released. |
+| **Piglin Barter Farm** | 2 piglins, 9 gold ingots, 16 planks, 256 netherrack | Every 6 seconds: the vanilla piglin barter loot, and about once in 250 barters an Ancient Debris |
+| **Zombified Piglin Farm** | 4 zombified piglins, 8 magma blocks, 9 gold ingots, 256 netherrack | Every 4 seconds: gold nuggets (0-6, about 3) and a 7.5% gold ingot, like Looting V with no player needed. No rotten flesh |
+| **Wither Skeleton Farm** | 4 wither skeletons, 8 soul sand, 4 coal blocks, 4 magma blocks, 256 netherrack | Every 6 seconds: 0-1 coal, 0-2 bones and a 7.5% wither skeleton skull |
+| **Shulker Farm** | 4 shulkers, 8 ender pearls, 256 end stone bricks | Every 30 seconds: a shulker shell about 4 times in 5 (81%) |
+| **Witch Farm** | 2 witches, 256 mossy cobblestone | Every 10 seconds: a witch's own drops, as if a player killed her (no Looting): glowstone dust, redstone, gunpowder, sugar, spider eyes, sticks and glass bottles |
+| **Sugar Cane Farm** | 32 sugar cane, 4 water buckets, 256 sand | 3 sugar cane every 20 seconds |
+| **Bamboo Farm** | 32 bamboo, 4 water buckets, 256 dirt | 4 bamboo every 20 seconds |
+| **Nether Wart Farm** | 32 nether wart, 16 soul sand, 4 lava buckets, 8 magma blocks, 256 netherrack | 4 nether wart every 30 seconds |
 
-The Farm Assembler's list scrolls (mouse wheel) now that it has more than seven targets. Every farm asks for the same filler: 576 (nine stacks) of one block, except the Tree Farm (18 stacks of logs) and the Experience Farm (one stack of Bottles o' Enchanting).
+The Farm Assembler's list scrolls (mouse wheel) now that it has more than seven targets. Each farm asks for one filler block in its own amount (256 for most of them, 288 for the Crop, Gourd, Bee and Moss Farms, 576 for the Generator, Froglight, Tree and Iron Farms); the Experience Farm asks only a stack of Bottles o' Enchanting.
 
-**More farms** (576 of their filler block; mobs are spawn eggs or Captured Mobs):
+**More farms** (mobs are spawn eggs or Captured Mobs):
 
 | Farm | Recipe | Makes |
 |---|---|---|
-| **Monster Farm** | 1 zombie, 1 pillager, 8 hoppers, 16 iron bars, 8 pistons, 4 emerald blocks, cobblestone | Every 10 s: the real loot of a zombie, skeleton, spider, creeper, pillager, vindicator and evoker, as if a player killed each (no Looting, rare player-kill drops included), all mixed. The evoker's Totem of Undying is a 2% find each cycle instead of every time |
-| **Nether Mob Farm** | 1 blaze, 1 ghast, 1 magma cube, 16 nether bricks, 4 lava buckets, 8 magma blocks, netherrack | Every 10 s: blaze rods, ghast tears, gunpowder, magma cream |
-| **Ocean Farm** | 1 guardian, 1 drowned, 1 cod, 16 prismarine bricks, 8 sea lanterns, 4 water buckets, sand | Every 10 s: prismarine shards and crystals, fish, rotten flesh, copper |
-| **Slime Farm** | 2 slimes, 4 slime blocks, 8 sticky pistons, 8 hoppers, mud | Every 10 s: slime balls |
-| **Livestock Farm** | 1 each of cow, pig, sheep, chicken, rabbit, 16 hay bales, 16 oak fences, dirt | Every 20 s: the drops of a cow, a sheep (wool of any of the 16 colours, equally often), a chicken (and an egg), a pig and a rabbit |
-| **Crop Farm** | 32 each of wheat, carrots, potatoes, beetroot, 4 water buckets, dirt | Every 20 s: 3 of each crop and seeds. |
-| **Gourd and Cactus Farm** | 16 each of melons, pumpkins, cactus, kelp, 4 water buckets, sand | Every 20 s, all at once: 12 melon slices, 3 pumpkins, 4 cactus and 6 kelp |
-| **Generator** | 4 lava buckets, 4 water buckets, 8 hoppers, 2 diamond pickaxes, cobblestone | Every 10 s, by its mode button: 8 cobblestone, stone, gravel or sand, 4 clay, 2 basalt; obsidian 1 every 20 s |
-| **Bee Farm** | 2 bees, 4 beehives, 4 campfires, 16 flowers, 8 glass bottles, oak planks | Every 20 s: 1 to 3 honeycomb, and 2 bottles of honey, both into its output slots |
-| **Froglight Farm** | 3 temperate, 3 warm and 3 cold frogs and 9 slimes (Captured Mobs), 576 glass of any colour | Every 20 s: 5 ochre, 5 verdant and 5 pearlescent froglights |
-| **Tree Farm** | 18 stacks of logs (any kinds); no other parts | Every 20 s, 8 logs of the tree its mode button picks (oak, spruce, birch, jungle, acacia, dark oak, mangrove, cherry, pale oak, poplar, crimson or warped stems); on chorus, 4 chorus fruit and a 5% chorus flower. Shift-click the button to go back |
+| **Monster Farm** | 2 hostile mobs of any kind, 256 cobblestone | Every 10 s: the real loot of a zombie, skeleton, spider, creeper, pillager, vindicator and evoker, as if a player killed each (no Looting, rare player-kill drops included), all mixed. The evoker's Totem of Undying is a 2% find each cycle instead of every time |
+| **Nether Mob Farm** | 2 blazes, 1 magma cube, 4 lava buckets, 8 magma blocks, 256 netherrack | Every 10 s: blaze rods, ghast tears, gunpowder, magma cream |
+| **Ocean Farm** | 1 guardian, 1 drowned, 1 cod, 4 water buckets, 256 sand | Every 10 s: prismarine shards and crystals, fish, rotten flesh, copper |
+| **Slime Farm** | 2 slimes, 256 mud | Every 10 s: slime balls |
+| **Livestock Farm** | 1 each of cow, pig, sheep and chicken, 16 hay bales, 256 dirt | Every 20 s: the drops of a cow, a sheep (wool of any of the 16 colours, equally often), a chicken (and an egg), a pig and a rabbit |
+| **Crop Farm** | 16 each of wheat, carrots, potatoes, beetroot, 2 water buckets, 288 dirt | Every 20 s: 3 of each crop and seeds. |
+| **Gourd and Cactus Farm** | 8 each of melons, pumpkins, cactus, kelp, 2 water buckets, 288 sand | Every 20 s, all at once: 12 melon slices, 3 pumpkins, 4 cactus and 6 kelp |
+| **Generator** | 4 lava buckets, 4 water buckets, 8 hoppers, 576 cobblestone | Every 10 s, by its mode button: 8 cobblestone, stone, gravel or sand, 4 clay, 2 basalt; obsidian 1 every 20 s |
+| **Bee Farm** | 2 bees, 2 beehives, 2 campfires, 8 flowers, 4 glass bottles, 288 planks (any kind) | Every 20 s: 1 to 3 honeycomb, and 2 bottles of honey, both into its output slots |
+| **Froglight Farm** | 9 frogs of any variant and 9 slimes (Captured Mobs), 576 glass of any colour | Every 20 s: 5 ochre, 5 verdant and 5 pearlescent froglights |
+| **Tree Farm** | 9 stacks of logs (576, any kinds); no other parts | Every 20 s, 8 logs of the tree its mode button picks (oak, spruce, birch, jungle, acacia, dark oak, mangrove, cherry, pale oak, poplar, crimson or warped stems); on chorus, 4 chorus fruit and a 5% chorus flower. Shift-click the button to go back |
 | **Experience Farm** | 64 Bottles o' Enchanting; no other parts | Makes **40 XP a second** (2 a tick) on **10 NE/t** and banks it up to **200 levels' worth** (149,720 points). Right-click it: **Collect all** gives you everything banked, **+1 level** and **+10 levels** give just enough to rise that many levels (or all that is banked if less). Every point taken **mends first**, as an experience orb does: a random damaged Mending item you carry or wear (the wings slot included) is repaired before the rest becomes levels, so a press can leave you short of a level when something needed mending. It stops when full and starts again once you collect; a redstone signal pauses it, a comparator reads how full the bank is, and broken it gives the bank back as experience orbs. XP is only collected by hand: it cannot be moved by conduits |
-| **Moss Farm** | 32 moss blocks, 8 azaleas, 4 water buckets, 8 bone blocks, clay | Every 20 s: 3 moss blocks, 2 moss carpet, 3 pale moss blocks, 2 pale moss carpet, 2 pale hanging moss, 6 resin clumps, a 10% azalea. |
+| **Moss Farm** | 16 moss blocks, 4 azaleas, 2 water buckets, 4 bone blocks, 288 clay | Every 20 s: 3 moss blocks, 2 moss carpet, 3 pale moss blocks, 2 pale moss carpet, 2 pale hanging moss, 6 resin clumps, a 10% azalea. |
 
 ### Power (Nexus Energy)
 Every one-block farm and the Freezer runs on **Nexus Energy (NE)**; the Disk Drive and the rest of the network need none.
