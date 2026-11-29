@@ -33,6 +33,10 @@ public final class Quests {
     private static final AttachmentType<List<String>> DONE = AttachmentRegistry.create(Nexium.id("quests_done"),
             b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
 
+    /** Quests whose goal is met but whose reward has not been collected yet (kept through death). */
+    private static final AttachmentType<List<String>> UNCLAIMED = AttachmentRegistry.create(Nexium.id("quests_unclaimed"),
+            b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
+
     /** Items that make no sense as a gift. */
     private static final java.util.Set<String> NOT_REWARDS = java.util.Set.of("guide", "captured_mob", "spent_fuel_rod", "pattern");
 
@@ -74,6 +78,7 @@ public final class Quests {
         ServerPlayNetworking.registerGlobalReceiver(QuestRequestPayload.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
             check(player);
+            if (!payload.claim().isEmpty()) claim(player, payload.claim());
             send(player, payload.open());
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -89,6 +94,26 @@ public final class Quests {
         return new LinkedHashSet<>(player.getAttachedOrElse(DONE, List.of()));
     }
 
+    /** The keys of the finished quests whose reward waits to be collected. */
+    public static Set<String> unclaimed(ServerPlayer player) {
+        return new LinkedHashSet<>(player.getAttachedOrElse(UNCLAIMED, List.of()));
+    }
+
+    /** Collects the reward of a finished quest, once. Returns whether anything was given. */
+    public static boolean claim(ServerPlayer player, String key) {
+        Set<String> waiting = unclaimed(player);
+        if (!waiting.remove(key)) return false;
+        for (Chapter chapter : QuestBook.chapters()) {
+            for (Quest q : chapter.quests()) {
+                if (!q.key().equals(key)) continue;
+                player.setAttached(UNCLAIMED, List.copyOf(waiting));
+                reward(player, chapter, q);
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** How far a player is on a quest, from 0 to its count. */
     public static int progress(ServerPlayer player, Quest quest) {
         // A quest that takes a whole tag (any Drawer) counts every item in it, added together
@@ -101,24 +126,23 @@ public final class Quests {
     }
 
     /**
-     * Finishes every quest whose goal is met, in any chapter. Returns the quests finished. It goes round again while a reward finishes
-     * another quest (a random reward can be the very item a quest asks for), so what it returns leaves nothing more to finish.
+     * Finishes every quest whose goal is met, in any chapter, and returns the quests finished. The reward is not given: it waits
+     * in the quest book until the player claims it (see {@link #claim}).
      */
     public static List<Quest> check(ServerPlayer player) {
         List<Quest> finished = new ArrayList<>();
         if (!enabled) return finished;
         Set<String> done = done(player);
-        boolean again = true;
-        while (again) {
-            again = false;
+        Set<String> waiting = unclaimed(player);
+        {
             for (Chapter chapter : QuestBook.chapters()) {
                 boolean wasComplete = chapter.quests().stream().allMatch(q -> done.contains(q.key()));
                 for (Quest q : chapter.quests()) {
                     if (done.contains(q.key()) || progress(player, q) < q.count()) continue;
                     done.add(q.key());
+                    waiting.add(q.key());
                     finished.add(q);
-                    reward(player, chapter, q);
-                    again = true;
+                    player.sendSystemMessage(Component.translatable("quest.nexium.completed", Component.translatable(q.nameKey())));
                 }
                 boolean complete = chapter.quests().stream().allMatch(q -> done.contains(q.key()));
                 if (complete && !wasComplete) {
@@ -126,7 +150,11 @@ public final class Quests {
                 }
             }
         }
-        if (!finished.isEmpty()) player.setAttached(DONE, List.copyOf(done));
+        if (!finished.isEmpty()) {
+            player.setAttached(DONE, List.copyOf(done));
+            player.setAttached(UNCLAIMED, List.copyOf(waiting));
+            player.level().playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6F, 1.2F);
+        }
         return finished;
     }
 
@@ -142,7 +170,6 @@ public final class Quests {
             ItemStack toGive = stack.copy();
             if (!player.getInventory().add(toGive)) player.spawnAtLocation(player.level(), toGive);
         }
-        player.sendSystemMessage(Component.translatable("quest.nexium.completed", Component.translatable(quest.nameKey())));
         player.sendSystemMessage(Component.translatable("quest.nexium.reward", list));
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.2F);
     }
@@ -211,11 +238,12 @@ public final class Quests {
     /** Sends the player the state of the whole book. {@code open} makes the client open the screen. */
     public static void send(ServerPlayer player, boolean open) {
         Set<String> done = done(player);
+        Set<String> waiting = unclaimed(player);
         List<QuestStatePayload.Entry> entries = new ArrayList<>();
         for (Chapter chapter : QuestBook.chapters()) {
             for (Quest q : chapter.quests()) {
                 boolean isDone = done.contains(q.key());
-                entries.add(new QuestStatePayload.Entry(q.key(), isDone ? q.count() : progress(player, q), isDone));
+                entries.add(new QuestStatePayload.Entry(q.key(), isDone ? q.count() : progress(player, q), isDone, waiting.contains(q.key())));
             }
         }
         ServerPlayNetworking.send(player, new QuestStatePayload(open, entries));

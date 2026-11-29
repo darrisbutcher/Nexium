@@ -67,6 +67,28 @@ public class QuestScreen extends Screen {
         return e != null && e.done();
     }
 
+    /** Whether the quest is finished and its reward waits to be claimed. */
+    public boolean claimable(Quest q) {
+        QuestStatePayload.Entry e = state.get(q.key());
+        return e != null && e.claimable();
+    }
+
+    /** The Claim button of the quest in row {@code i} (left, top, right, bottom). */
+    private int[] claimRect(int i) {
+        int x = left + PAD + SIDE + 12, w = PANEL_W - PAD - SIDE - 12 - PAD - 8;
+        int y = top + 36 + i * ROW;
+        return new int[]{x + w - 50, y + 1, x + w, y + 12};
+    }
+
+    /** Presses the Claim button of a quest (what a click on it does), if it can be claimed. */
+    public boolean claim(Quest q) {
+        if (!claimable(q)) return false;
+        ClientPlayNetworking.send(new QuestRequestPayload(false, q.key()));
+        QuestStatePayload.Entry e = state.get(q.key());
+        state.put(q.key(), new QuestStatePayload.Entry(e.key(), e.current(), e.done(), false));
+        return true;
+    }
+
     public int current(Quest q) {
         QuestStatePayload.Entry e = state.get(q.key());
         return e == null ? 0 : e.current();
@@ -144,6 +166,14 @@ public class QuestScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && !QuestBook.chapters().isEmpty()) {
+            Chapter c = QuestBook.chapters().get(chapter);
+            for (int i = 0; i < rows && scroll + i < c.quests().size(); i++) {
+                Quest q = c.quests().get(scroll + i);
+                int[] r = claimRect(i);
+                if (claimable(q) && event.x() >= r[0] && event.x() < r[2] && event.y() >= r[1] && event.y() < r[3]) return claim(q);
+            }
+        }
         boolean handled = super.mouseClicked(event, doubleClick);
         refresh();
         return handled;
@@ -182,9 +212,17 @@ public class QuestScreen extends Screen {
             Quest q = c.quests().get(scroll + i);
             int y = top + 36 + i * ROW;
             boolean isDone = done(q);
-            g.fill(x - 2, y, x + w + 2, y + ROW - 4, isDone ? 0x40305A38 : 0x30FFFFFF);
+            boolean claimable = claimable(q);
+            g.fill(x - 2, y, x + w + 2, y + ROW - 4, claimable ? 0x40806A20 : isDone ? 0x40305A38 : 0x30FFFFFF);
             g.item(new ItemStack(q.item()), x + 2, y + 4);
             g.text(font, Component.translatable(q.nameKey()).withStyle(isDone ? ChatFormatting.GREEN : ChatFormatting.WHITE), x + 24, y + 3, TEXT, false);
+            if (claimable) {
+                int[] r = claimRect(i);
+                boolean hover = mouseX >= r[0] && mouseX < r[2] && mouseY >= r[1] && mouseY < r[3];
+                g.fill(r[0], r[1], r[2], r[3], hover ? 0xFFFFD866 : GOLD);
+                Component label = Component.translatable("screen.nexium.quests.claim");
+                g.text(font, label, (r[0] + r[2] - font.width(label)) / 2, r[1] + 2, 0xFF2A1E00, false);
+            }
             List<FormattedCharSequence> desc = font.split(Component.translatable(q.descKey()), w - 28);
             for (int l = 0; l < desc.size() && l < 2; l++) g.text(font, desc.get(l), x + 24, y + 13 + l * 9, DIM, false);
             // Progress bar and count
@@ -192,7 +230,7 @@ public class QuestScreen extends Screen {
             int cur = isDone ? q.count() : current(q);
             g.fill(barX, barY, barX + barW, barY + 3, BAR_BG);
             g.fill(barX, barY, barX + barW * cur / Math.max(1, q.count()), barY + 3, isDone ? GREEN : 0xFF3FB8FF);
-            String label = isDone ? Component.translatable("screen.nexium.quests.done").getString() : cur + " / " + q.count();
+            String label = claimable ? "" : isDone ? Component.translatable("screen.nexium.quests.done").getString() : cur + " / " + q.count();
             g.text(font, label, x + w - font.width(label) - 2, barY - 3, isDone ? GREEN : DIM, false);
         }
         if (c.quests().size() > rows) {

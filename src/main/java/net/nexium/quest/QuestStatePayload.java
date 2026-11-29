@@ -13,7 +13,7 @@ import java.util.List;
 public record QuestStatePayload(boolean open, List<Entry> entries) implements CustomPacketPayload {
     public static final Type<QuestStatePayload> TYPE = new Type<>(Nexium.id("quest_state"));
 
-    public record Entry(String key, int current, boolean done) {}
+    public record Entry(String key, int current, boolean done, boolean claimable) {}
 
     public static final StreamCodec<RegistryFriendlyByteBuf, QuestStatePayload> STREAM_CODEC = StreamCodec.of(
             (buf, p) -> {
@@ -23,13 +23,14 @@ public record QuestStatePayload(boolean open, List<Entry> entries) implements Cu
                     ByteBufCodecs.STRING_UTF8.encode(buf, e.key);
                     buf.writeVarInt(e.current);
                     buf.writeBoolean(e.done);
+                    buf.writeBoolean(e.claimable);
                 }
             },
             buf -> {
                 boolean open = buf.readBoolean();
                 int n = Math.min(buf.readVarInt(), 4096);
                 List<Entry> entries = new ArrayList<>(n);
-                for (int i = 0; i < n; i++) entries.add(new Entry(ByteBufCodecs.STRING_UTF8.decode(buf), buf.readVarInt(), buf.readBoolean()));
+                for (int i = 0; i < n; i++) entries.add(new Entry(ByteBufCodecs.STRING_UTF8.decode(buf), buf.readVarInt(), buf.readBoolean(), buf.readBoolean()));
                 return new QuestStatePayload(open, entries);
             });
 

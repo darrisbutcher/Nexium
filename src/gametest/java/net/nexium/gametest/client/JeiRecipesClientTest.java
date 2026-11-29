@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 
 import java.util.List;
 
-/** With JEI installed (run with -PwithJei): JEI has a crafting recipe for every battery and cell, the upgrade ones that keep charge included. */
+/** With JEI installed (run with -PwithJei): JEI has a crafting recipe for every battery and cell and the AIOT merges, the upgrade ones that keep charge included. */
 public class JeiRecipesClientTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext ctx) {
@@ -18,7 +18,7 @@ public class JeiRecipesClientTest implements FabricClientGameTest {
         ctx.getInput().resizeWindow(1280, 720);
         try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
             ctx.waitTicks(40);
-            List<String> want = List.of("iron_battery", "gold_battery", "diamond_battery", "nexium_battery", "iron_cell", "gold_cell", "diamond_cell", "nexium_cell");
+            List<String> want = List.of("iron_battery", "gold_battery", "diamond_battery", "nexium_battery", "nexium_aiot", "diamond_aiot", "stone_aiot", "iron_cell", "gold_cell", "diamond_cell", "nexium_cell");
             List<String> found = ctx.computeOnClient(mc -> JeiCheck.craftingRecipesFor(want));
             if (found == null) {
                 System.out.println("[nexium] JEI is not installed: skipping");

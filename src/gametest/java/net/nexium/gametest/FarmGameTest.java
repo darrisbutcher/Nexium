@@ -386,6 +386,30 @@ public class FarmGameTest {
     }
 
     @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 20)
+    public void piglinBarterRarelyGivesAncientDebris(GameTestHelper h) {
+        FarmBlockEntity farm = farm(h, FarmKind.PIGLIN_BARTER);
+        h.assertTrue(Math.abs(FarmBlockEntity.DEBRIS_CHANCE - 1F / 250F) < 1e-6, "about one barter in 250");
+        net.minecraft.util.RandomSource always = new net.minecraft.util.RandomSource() {
+            final net.minecraft.util.RandomSource real = net.minecraft.util.RandomSource.create(1);
+            public net.minecraft.util.RandomSource fork() { return real.fork(); }
+            public net.minecraft.world.level.levelgen.PositionalRandomFactory forkPositional() { return real.forkPositional(); }
+            public void setSeed(long seed) { real.setSeed(seed); }
+            public int nextInt() { return real.nextInt(); }
+            public int nextInt(int bound) { return real.nextInt(bound); }
+            public long nextLong() { return real.nextLong(); }
+            public boolean nextBoolean() { return real.nextBoolean(); }
+            public float nextFloat() { return 0F; }
+            public double nextDouble() { return real.nextDouble(); }
+            public double nextGaussian() { return real.nextGaussian(); }
+        };
+        farm.cycle(h.getLevel(), FarmKind.PIGLIN_BARTER, always);
+        boolean found = false;
+        for (int i = 0; i < FarmBlockEntity.OUTPUT_SLOTS; i++) if (farm.getItem(i).is(net.minecraft.world.item.Items.ANCIENT_DEBRIS)) found = true;
+        h.assertTrue(found, "the lucky barter gave an Ancient Debris");
+        h.succeed();
+    }
+
+    @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 20)
     public void villagerBreederMakesABabyVillagerWithoutFood(GameTestHelper h) {
         FarmBlockEntity farm = farm(h, FarmKind.VILLAGER_BREEDER);
         cycles(h, farm, 1);
