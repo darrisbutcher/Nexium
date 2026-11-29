@@ -119,16 +119,15 @@ public final class Quests {
     }
 
     /**
-     * How many chapters are open: the first always is, and each next one opens when every quest of the one before is finished.
-     * (A quest finished before the chapters were put in order stays finished, whatever its chapter.)
+     * Whether a quest is open: every chapter is open from the start, but the quests of a chapter go in order, so a quest opens when
+     * every quest before it in its chapter is done. (A quest finished before the quests were put in order stays finished.)
      */
-    public static int openChapters(Set<String> done) {
-        int open = 0;
-        for (Chapter chapter : QuestBook.chapters()) {
-            open++;
-            if (!chapter.quests().stream().allMatch(q -> done.contains(q.key()))) break;
+    public static boolean isOpen(Chapter chapter, Quest quest, Set<String> done) {
+        for (Quest q : chapter.quests()) {
+            if (q == quest) return true;
+            if (!done.contains(q.key())) return false;
         }
-        return open;
+        return true;
     }
 
     /** The keys of the finished quests whose reward waits to be collected. */
@@ -172,19 +171,22 @@ public final class Quests {
         Set<String> done = done(player);
         Set<String> waiting = unclaimed(player);
         {
-            boolean open = true;
             for (Chapter chapter : QuestBook.chapters()) {
+                boolean open = true;
                 boolean wasComplete = chapter.quests().stream().allMatch(q -> done.contains(q.key()));
                 for (Quest q : chapter.quests()) {
-                    // A chapter opens when the one before it is done: until then its quests wait, whatever the player already has
-                    if (!open || done.contains(q.key()) || progress(player, q) < q.count()) continue;
+                    // A quest opens when the ones before it in its chapter are done: until then it waits, whatever the player already has
+                    if (done.contains(q.key())) continue;
+                    if (!open || progress(player, q) < q.count()) {
+                        open = false;
+                        continue;
+                    }
                     done.add(q.key());
                     waiting.add(q.key());
                     finished.add(q);
                     player.sendSystemMessage(Component.translatable("quest.nexium.completed", Component.translatable(q.nameKey())));
                 }
                 boolean complete = chapter.quests().stream().allMatch(q -> done.contains(q.key()));
-                open &= complete;
                 if (complete && !wasComplete) {
                     player.sendSystemMessage(Component.translatable("quest.nexium.chapter_completed", Component.translatable(chapter.nameKey())));
                 }

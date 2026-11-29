@@ -34,7 +34,7 @@ public class QuestClientTest implements FabricClientGameTest {
                     var q = chapters.get(0).quests().get(i);
                     player.getInventory().add(new ItemStack(q.item(), q.count()));
                 }
-                // A later chapter's item, held: it waits, the chapter is closed until the first is done
+                // The fourth quest of the second chapter, held: it waits for the three before it
                 var later = chapters.get(1).quests().get(3);
                 player.getInventory().add(new ItemStack(later.item(), later.count()));
                 Quests.check(player);
@@ -58,13 +58,14 @@ public class QuestClientTest implements FabricClientGameTest {
             check(holdsIt || !ctx.computeOnClient(mc -> ((QuestScreen) mc.gui.screen()).done(unmet)), "one not met is not ticked");
             System.out.println("[nexus] quests chapter 1: " + ctx.takeScreenshot("nexus_quests_storage"));
 
-            // Every chapter can be looked at, but a later one is closed: the item held for it does not count yet
+            // Every chapter is open; its quests go in order, so the held item of a later quest of the chapter waits
             ctx.runOnClient(mc -> ((QuestScreen) mc.gui.screen()).showChapter(1));
             ctx.waitTicks(3);
-            check(ctx.computeOnClient(mc -> ((QuestScreen) mc.gui.screen()).chapterIndex() == 1), "the second chapter can be looked at with the first unfinished");
-            check(ctx.computeOnClient(mc -> ((QuestScreen) mc.gui.screen()).locked(1)), "but it is closed");
-            check(!ctx.computeOnClient(mc -> ((QuestScreen) mc.gui.screen()).done(chapters.get(1).quests().get(3))), "and the item held for it does not count yet");
-            System.out.println("[nexus] quests, a closed chapter: " + ctx.takeScreenshot("nexus_quests_locked"));
+            check(ctx.computeOnClient(mc -> ((QuestScreen) mc.gui.screen()).chapterIndex() == 1), "the second chapter opens at once");
+            check(ctx.computeOnClient(mc -> ((QuestScreen) mc.gui.screen()).locked(chapters.get(0), chapters.get(0).quests().get(5))), "a quest behind unfinished ones is closed");
+            check(!ctx.computeOnClient(mc -> ((QuestScreen) mc.gui.screen()).locked(chapters.get(1), chapters.get(1).quests().getFirst())), "the first quest of a chapter is open");
+            check(!ctx.computeOnClient(mc -> ((QuestScreen) mc.gui.screen()).done(chapters.get(1).quests().get(3))), "and the item held for a closed quest does not count yet");
+            System.out.println("[nexus] quests, closed quests in a chapter: " + ctx.takeScreenshot("nexus_quests_locked"));
             ctx.runOnClient(mc -> ((QuestScreen) mc.gui.screen()).showChapter(5));
             ctx.waitTicks(3);
             System.out.println("[nexus] quests autocrafting chapter: " + ctx.takeScreenshot("nexus_quests_autocrafting"));

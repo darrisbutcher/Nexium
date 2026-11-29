@@ -3,6 +3,10 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.4
+
+* **Quests go in order inside each chapter.** Every chapter is open from the start again, but the quests of a chapter now go one after another: a quest opens when every quest before it in its chapter is done (the first of each chapter is always open; the rest are greyed and marked Locked). Each chapter was reordered from the simplest things to the biggest, for example Power: Combustion Generator, Energy Conduits, Conduit Wrench, Solar Panel, Iron Battery, Power Meter, Nexus Furnace, Thermal Generator, Gold Battery, Fuel Rods, Redstone Reactor, Diamond Battery. This replaces the chapter-by-chapter unlocking of 1.35.3. Quests finished before this version stay finished.
+
 ## 1.35.3
 
 * **Quests go in order.** The book has 13 chapters (a new Disks chapter was split off Storage, and Backpack moved up to second): Storage, Backpack, Disks, Power, Batteries, Fluids, Farms, More Farms, Mobs & Brews, Autocrafting, Tools, World Tweaks, Nexium. A chapter opens when every quest of the one before it is done; inside a chapter the quests go in any order. The first chapters need nothing from the mod and each next one uses what the earlier ones made. A closed chapter can be looked at (greyed, quests marked Locked). Quests finished before this version stay finished, and the four quests that moved (the two disks, the Advanced Filter, the Crafting Storage Tablet) keep their state.

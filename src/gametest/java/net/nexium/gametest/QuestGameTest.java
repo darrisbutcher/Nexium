@@ -64,37 +64,39 @@ public class QuestGameTest {
     }
 
     @GameTest(maxTicks = 80)
-    public void chaptersOpenOneAfterAnotherAndCountWhatIsAlreadyDone(GameTestHelper h) {
+    public void everyChapterIsOpenButItsQuestsGoInOrder(GameTestHelper h) {
         ServerPlayer player = h.makeMockServerPlayerInLevel();
         List<Chapter> chapters = QuestBook.chapters();
         h.assertTrue(Quests.done(player).isEmpty(), "nothing is done at the start");
-        h.assertValueEqual(Quests.openChapters(Quests.done(player)), 1, "only the first chapter is open");
-        // An item of the fourth chapter, held with nothing done before it: it waits
-        Quest later = chapters.get(3).quests().getFirst();
-        player.getInventory().add(new ItemStack(later.item(), later.count()));
-        h.assertTrue(Quests.check(player).isEmpty(), "a later chapter's quest does not count while the chapters before it are not done");
-        // The first chapter, held: done, and the second opens in the same pass (its items are not held yet)
-        player.getInventory().clearContent();
-        give(player, chapters.get(0));
+        Chapter first = chapters.getFirst();
+        // The third quest's item, held with nothing before it done: it waits
+        Quest third = first.quests().get(2);
+        player.getInventory().add(new ItemStack(third.item(), third.count()));
+        h.assertTrue(Quests.check(player).isEmpty(), "a quest does not count while the ones before it in its chapter are not done");
+        h.assertTrue(!Quests.isOpen(first, third, Quests.done(player)), "it is closed");
+        h.assertTrue(Quests.isOpen(first, first.quests().getFirst(), Quests.done(player)), "the first of a chapter is always open");
+        // The first quest's item: it finishes, the second opens, and the third (held all along) is still waiting for the second
+        Quest one = first.quests().getFirst(), two = first.quests().get(1);
+        player.getInventory().add(new ItemStack(one.item(), one.count()));
+        List<Quest> done = Quests.check(player);
+        h.assertTrue(done.size() == 1 && done.getFirst() == one, "only the first finishes: " + done);
+        h.assertTrue(Quests.isOpen(first, two, Quests.done(player)), "the second is open now");
+        // The second: and then the third, which was held, finishes in the same pass
+        player.getInventory().add(new ItemStack(two.item(), two.count()));
         Quests.check(player);
-        for (Quest q : chapters.get(0).quests()) h.assertTrue(Quests.done(player).contains(q.key()), "the first chapter's quest " + q.key() + " is done");
-        h.assertValueEqual(Quests.openChapters(Quests.done(player)), 2, "the second chapter is open now");
-        h.assertTrue(Quests.check(player).isEmpty(), "nothing is done twice");
-        // The second and the third chapter held at once: both finish in one check, one after the other
+        h.assertTrue(Quests.done(player).contains(two.key()) && Quests.done(player).contains(third.key()), "the second and the held third finish together");
+        // Another chapter is open from the start: its first quest counts at once
+        Quest other = chapters.get(5).quests().getFirst();
         player.getInventory().clearContent();
-        give(player, chapters.get(1));
-        give(player, chapters.get(2));
-        Quests.check(player);
-        for (int c = 1; c <= 2; c++) for (Quest q : chapters.get(c).quests()) h.assertTrue(Quests.done(player).contains(q.key()), "quest " + q.key() + " is done");
-        h.assertValueEqual(Quests.openChapters(Quests.done(player)), 4, "the fourth chapter is open");
-        // The rest, one chapter at a time: the book finishes in order
-        for (int c = 3; c < chapters.size(); c++) {
+        player.getInventory().add(new ItemStack(other.item(), other.count()));
+        h.assertTrue(Quests.check(player).stream().anyMatch(q -> q.key().equals(other.key())), "a later chapter's first quest counts too");
+        // The whole book, one chapter at a time, in the chapters' own order
+        for (Chapter c : chapters) {
             player.getInventory().clearContent();
-            give(player, chapters.get(c));
+            give(player, c);
             Quests.check(player);
-            for (Quest q : chapters.get(c).quests()) h.assertTrue(Quests.done(player).contains(q.key()), "quest " + q.key() + " is done");
+            for (Quest q : c.quests()) h.assertTrue(Quests.done(player).contains(q.key()), "quest " + q.key() + " is done");
         }
-        h.assertValueEqual(Quests.openChapters(Quests.done(player)), chapters.size(), "every chapter is open at the end");
         h.succeed();
     }
 
@@ -262,10 +264,12 @@ public class QuestGameTest {
         }
         // Crafted: a poplar drawer, not the oak one the quest names
         ServerPlayer crafted = h.makeMockServerPlayerInLevel();
+        crafted.awardStat(Stats.ITEM_CRAFTED.get(net.nexium.registry.ModBlocks.STORAGE_CONNECTOR.asItem())); // the quest before it in the chapter
         crafted.awardStat(Stats.ITEM_CRAFTED.get(ModBlocks.DRAWERS.get(DrawerWood.POPLAR)[0].asItem()));
         h.assertTrue(Quests.check(crafted).stream().anyMatch(q -> q.key().equals("storage.drawer")), "crafting a poplar drawer finishes the quest");
         // Held: a spruce 2x2 drawer
         ServerPlayer held = h.makeMockServerPlayerInLevel();
+        held.getInventory().add(new ItemStack(net.nexium.registry.ModBlocks.STORAGE_CONNECTOR));
         held.getInventory().add(new ItemStack(ModBlocks.DRAWERS.get(DrawerWood.SPRUCE)[2]));
         h.assertTrue(Quests.check(held).stream().anyMatch(q -> q.key().equals("storage.drawer")), "so does holding a spruce 2x2 drawer");
         // Anything else does not
