@@ -53,10 +53,10 @@ public class FeaturesGameTest {
         return n;
     }
 
-    /** chest - bus (facing the chest) - cable - connector - chest: the left chest is outside the network, the right one in. */
+    /** chest - bus (facing the chest) - conduit - connector - chest: the left chest is outside the network, the right one in. */
     private static NetworkBusBlockEntity busLayout(GameTestHelper h, boolean export) {
         h.setBlock(SOURCE, Blocks.CHEST);
-        h.setBlock(CABLE, ModBlocks.INVENTORY_CABLE);
+        TestConduits.place(h, CABLE);
         h.setBlock(CONNECTOR, ModBlocks.STORAGE_CONNECTOR);
         h.setBlock(STORE, Blocks.CHEST);
         h.setBlock(BUS, ModBlocks.NETWORK_BUS.defaultBlockState()
@@ -86,7 +86,7 @@ public class FeaturesGameTest {
         NetworkBusBlockEntity bus = busLayout(h, false);
         BlockPos south = BUS.south();
         h.assertValueEqual(bus.workableFaces(), 1 << Direction.WEST.get3DDataValue(), "only the chest beside it is worth facing");
-        h.assertTrue(!bus.face(Direction.EAST), "it cannot face the cable (a network block)");
+        h.assertTrue(!bus.face(Direction.EAST), "it cannot face the conduit (it carries the network)");
         h.assertTrue(!bus.face(Direction.SOUTH), "or an empty side");
         h.assertValueEqual(h.getBlockState(BUS).getValue(NetworkBusBlock.FACING), Direction.WEST, "so it still faces the chest");
 
@@ -97,7 +97,7 @@ public class FeaturesGameTest {
         h.assertValueEqual(state.getValue(NetworkBusBlock.FACING), Direction.SOUTH, "and faces it");
         h.assertTrue(!state.getValue(NetworkBusBlock.PROPS.get(Direction.SOUTH)), "the side it faces has its own snout, not an arm");
         h.assertTrue(state.getValue(NetworkBusBlock.PROPS.get(Direction.WEST)), "the chest it left gets an ordinary arm");
-        h.assertTrue(state.getValue(NetworkBusBlock.PROPS.get(Direction.EAST)), "and the cable keeps its arm");
+        h.assertTrue(state.getValue(NetworkBusBlock.PROPS.get(Direction.EAST)), "and the conduit keeps its arm");
         h.assertTrue(!bus.face(Direction.SOUTH), "turning to the side it already faces does nothing");
 
         // It now works on the new chest

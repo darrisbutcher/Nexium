@@ -60,12 +60,6 @@
           "count": 1
         },
         {
-          "id": "cable",
-          "goal": "get",
-          "item": "nexium:inventory_cable",
-          "count": 8
-        },
-        {
           "id": "compacting",
           "goal": "get",
           "item": "nexium:compacting_drawer",

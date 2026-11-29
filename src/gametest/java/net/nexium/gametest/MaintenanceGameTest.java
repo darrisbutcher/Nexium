@@ -62,8 +62,8 @@ public class MaintenanceGameTest {
 
     @GameTest(environment = EssentialsEnvironment.ID)
     public void aStorageNetworkScanStopsAtTheEdgeOfWhatIsLoaded(GameTestHelper h) {
-        // A line of cables with a connector at x 2 and a chest beside it at x 3 (the chest is the inventory the network would reach)
-        for (int x = 1; x <= 5; x++) h.setBlock(new BlockPos(x, 2, 1), ModBlocks.INVENTORY_CABLE);
+        // A line of conduits with a connector at x 2 and a chest beside it at x 3 (the chest is the inventory the network would reach)
+        for (int x = 1; x <= 5; x++) TestConduits.place(h, new BlockPos(x, 2, 1));
         h.setBlock(new BlockPos(2, 2, 1), ModBlocks.STORAGE_CONNECTOR);
         h.setBlock(new BlockPos(2, 2, 2), Blocks.CHEST);
         ServerLevel level = h.getLevel();
@@ -81,7 +81,7 @@ public class MaintenanceGameTest {
         // And if the chest's own chunk is the one that is not loaded, it is left out
         int chestZ = h.absolutePos(new BlockPos(2, 2, 2)).getZ();
         StorageNetwork noChest = StorageNetwork.scan(level, start, pos -> pos.getZ() < chestZ);
-        h.assertValueEqual(noChest.nodeCount(), 5, "the cables are all still there");
+        h.assertValueEqual(noChest.nodeCount(), 5, "the conduits are all still there");
         h.assertValueEqual(noChest.inventoryCount(), 0, "but an inventory in an unloaded chunk is not reached");
         h.succeed();
     }

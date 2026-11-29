@@ -24,7 +24,6 @@
     "bar_netherite": {"type": "shaped", "pattern": ["NEN", "EBE", "NEN"], "key": {"N": "minecraft:netherite_ingot", "E": "minecraft:emerald", "B": "minecraft:emerald_block"}, "result": {"id": "nexium:netherite_barrel_upgrade"}},
     "connector": {"type": "shaped", "pattern": ["IRI", "CHC", "IRI"], "key": {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "C": "minecraft:chest", "H": "minecraft:hopper"}, "result": {"id": "nexium:storage_connector"}},
     "filtered": {"type": "shapeless", "ingredients": ["nexium:storage_connector", "minecraft:comparator"], "result": {"id": "nexium:filtered_connector"}},
-    "cable": {"type": "shaped", "pattern": ["IRI"], "key": {"I": "minecraft:iron_ingot", "R": "minecraft:redstone"}, "result": {"id": "nexium:inventory_cable", "count": 4}},
     "terminal": {"type": "shaped", "pattern": ["IGI", "RSR", "ITI"], "key": {"I": "minecraft:iron_ingot", "G": "minecraft:glass", "R": "minecraft:redstone", "S": "nexium:storage_connector", "T": "minecraft:crafting_table"}, "result": {"id": "nexium:crafting_terminal"}},
     "bus": {"type": "shaped", "pattern": ["IHI", "CSC", "III"], "key": {"I": "minecraft:iron_ingot", "H": "minecraft:hopper", "C": "minecraft:copper_ingot", "S": "nexium:storage_connector"}, "result": {"id": "nexium:import_export_bus"}},
     "emitter": {"type": "shaped", "pattern": ["IRI", "RSR", "IGI"], "key": {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "G": "minecraft:glass", "S": "nexium:storage_connector"}, "result": {"id": "nexium:level_emitter"}},

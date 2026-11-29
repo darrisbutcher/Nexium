@@ -83,8 +83,8 @@ on). What is inside stays inside.
   (block ids and `#tags`; it starts with the machines above and `#nexium:machines`): take an entry off to connect to that block.
   Both have a priority: items go into the highest priority inventory that takes them, even if a lower
   one already holds some, and come out of the lowest first. At the same priority, items join their own kind first. A Drawer
-  Controller behind a connector only fills drawers that already hold the item or are locked to it. **Inventory Cable**
-  links connectors and terminals. No power.
+  Controller behind a connector only fills drawers that already hold the item or are locked to it. **Every conduit**
+  carries the storage network along, linking connectors, terminals and other conduits. No power.
 * **Import/Export Bus**: placed on an inventory or tank, **Import** pulls items and fluids into the network and
   **Export** pushes them out (32 items or a bucket every half second). An optional filter limits what moves. It faces the
   block it was placed against; to change that, open its screen and press one of the six side buttons (D, U, N, S, W, E).
@@ -132,7 +132,7 @@ menu and crafting results keep vanilla's clicks.
 Digital storage for the network, counted like Refined Storage: a disk holds a number of items, of any kinds.
 
 * **Disk Drive** (`IGI / R R / IRI`: iron, glass, redstone): a network block that holds **8 disks**. Place it against a
-  cable, connector or terminal. Right-click it for its screen, or right-click it holding a disk to put the disk in. Each
+  conduit, connector or terminal. Right-click it for its screen, or right-click it holding a disk to put the disk in. Each
   bay's light is green (room), yellow (over 75% full) or red (full).
 * **Item disks**: 16k (16,000 items), 64k, 256k, 1M and Nexium (4,000,000). **Fluid disks**: 64, 256, 1,024, 4,096 and
   16,384 buckets. What a disk holds is saved with the world under the disk's id, so it stays with the disk when it is
@@ -734,7 +734,7 @@ crafting grid).
 * **Add from inventory** moves everything it still needs out of your inventory. Shift-clicking items, or hoppers and pipes
   above or beside it, add them too. It only takes what is still needed, in any mix of kinds and in any order.
 * **From network**, the button under it, takes what the target still needs out of a **storage network**. Link the Assembler by
-  touching it: put a **Storage Connector, an Inventory Cable** or any other network block against it (the connectors never take
+  touching it: put a **Storage Connector, a conduit** or any other network block against it (the connectors never take
   the Assembler for storage, they just link it). The button is greyed out until a network touches it. It pulls only what the target
   still needs (spawn eggs or Captured Mobs, blocks, everything on its list), only when you press it, and the finished item stays in
   the output slot as before.
@@ -840,7 +840,7 @@ Generators give energy to the machines touching them; **Energy Conduits** carry 
   form one network with a **shared pool**: each segment holds 10,000 NE (Tier 1) or 200,000 (Tier 2), added together, so a
   long run keeps a reserve. Generators on its sides fill the pool and machines draw from it, highest priority first
   and equal priorities evenly. **Batteries are the backup**: they give only what the generators leave short of what the machines
-  want, and they take whatever is left over, so a Battery neither starves a farm nor drains itself into the cable. Sides can be set to extract or insert as with the other conduits; energy ignores colour
+  want, and they take whatever is left over, so a Battery neither starves a farm nor drains itself into the conduits. Sides can be set to extract or insert as with the other conduits; energy ignores colour
   channels. A broken conduit loses its share of the pool.
 * **Jade** (optional): with Jade installed, looking at any of these blocks, or an Energy Conduit (its whole network), shows
   the energy it holds.

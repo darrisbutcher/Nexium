@@ -139,8 +139,13 @@ public class FluidIntakeBlockEntity extends BlockEntity {
                     moved = net.insertFluid(buffer.variant, buffer.amount, tx);
                 } else {
                     Storage<FluidVariant> target = FluidStorage.SIDED.find(level, np, d.getOpposite());
-                    if (target == null) continue;
-                    moved = target.insert(buffer.variant, buffer.amount, tx);
+                    moved = target == null ? 0 : target.insert(buffer.variant, buffer.amount, tx);
+                    // Against a conduit (which carries the storage network along) with no fluid conduit to take it: into the network
+                    if (moved == 0 && level.getBlockState(np).getBlock() instanceof net.nexium.conduit.ConduitBundleBlock) {
+                        StorageNetwork net = StorageNetwork.find(level, np);
+                        if (net != null) moved = net.insertFluid(buffer.variant, buffer.amount, tx);
+                    }
+                    if (target == null && moved == 0) continue;
                 }
                 if (moved > 0) {
                     buffer.extract(buffer.variant, moved, tx);

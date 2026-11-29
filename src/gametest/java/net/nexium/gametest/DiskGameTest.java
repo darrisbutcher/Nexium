@@ -231,26 +231,26 @@ public class DiskGameTest {
         h.succeed();
     }
 
-    /** Connectors and cables reach out to a drive, whichever is placed first, as a player places them. */
+    /** Connectors and conduits reach out to a drive, whichever is placed first. */
     @GameTest
-    public void connectorsAndCablesConnectToTheDrive(GameTestHelper h) {
+    public void connectorsAndConduitsConnectToTheDrive(GameTestHelper h) {
         @SuppressWarnings("removal")
         ServerPlayer player = h.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.CREATIVE);
         drive(h, DRIVE);
-        BlockPos connector = DRIVE.east(), cable = DRIVE.west();
-        for (BlockPos below : List.of(connector.below(), cable.below())) h.setBlock(below, Blocks.STONE);
+        BlockPos connector = DRIVE.east(), conduit = DRIVE.west();
+        for (BlockPos below : List.of(connector.below())) h.setBlock(below, Blocks.STONE);
         place(h, player, ModBlocks.STORAGE_CONNECTOR.asItem(), connector.below());
-        place(h, player, ModBlocks.INVENTORY_CABLE.asItem(), cable.below());
+        TestConduits.place(h, conduit);
         h.assertBlockProperty(connector, net.nexium.network.ArmedNetworkBlock.PROPS.get(Direction.WEST), true);
-        h.assertBlockProperty(cable, net.nexium.network.InventoryCableBlock.PROPS.get(Direction.EAST), true);
+        h.assertBlockProperty(conduit, net.nexium.conduit.ConduitBundleBlock.CONNECTIONS.get(Direction.EAST), true);
         // And a drive placed after them: both turn to it
         BlockPos second = new BlockPos(2, 1, 3);
         h.setBlock(second.east(), ModBlocks.STORAGE_CONNECTOR);
-        h.setBlock(second.west(), ModBlocks.INVENTORY_CABLE);
+        TestConduits.place(h, second.west());
         drive(h, second);
         h.assertBlockProperty(second.east(), net.nexium.network.ArmedNetworkBlock.PROPS.get(Direction.WEST), true);
-        h.assertBlockProperty(second.west(), net.nexium.network.InventoryCableBlock.PROPS.get(Direction.EAST), true);
+        h.assertBlockProperty(second.west(), net.nexium.conduit.ConduitBundleBlock.CONNECTIONS.get(Direction.EAST), true);
         h.succeed();
     }
 

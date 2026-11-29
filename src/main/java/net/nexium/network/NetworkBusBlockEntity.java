@@ -69,7 +69,7 @@ public class NetworkBusBlockEntity extends BlockEntity {
         int mask = 0;
         for (Direction d : Direction.values()) {
             BlockPos target = worldPosition.relative(d);
-            if (level.getBlockState(target).getBlock() instanceof NetworkBlock) continue;
+            if (StorageNetwork.linksNetwork(level.getBlockState(target).getBlock())) continue;
             if (ItemStorage.SIDED.find(level, target, d.getOpposite()) != null
                     || FluidStorage.SIDED.find(level, target, d.getOpposite()) != null) {
                 mask |= 1 << d.get3DDataValue();
@@ -102,7 +102,7 @@ public class NetworkBusBlockEntity extends BlockEntity {
     public void run(Level level, BlockPos pos, BlockState state) {
         Direction face = state.getValue(NetworkBusBlock.FACING);
         BlockPos target = pos.relative(face);
-        if (level.getBlockState(target).getBlock() instanceof NetworkBlock) return;
+        if (StorageNetwork.linksNetwork(level.getBlockState(target).getBlock())) return;
         StorageNetwork net = StorageNetwork.find(level, pos);
         if (net == null) return;
         FilterData filter = filterData();

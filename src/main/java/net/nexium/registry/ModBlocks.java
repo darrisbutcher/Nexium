@@ -26,7 +26,6 @@ import net.nexium.freezer.FreezerBlock;
 import net.nexium.fluid.FluidIntakeBlock;
 import net.nexium.fluid.LavaSpringBlock;
 import net.nexium.network.FilteredConnectorBlock;
-import net.nexium.network.InventoryCableBlock;
 import net.nexium.network.LevelEmitterBlock;
 import net.nexium.network.NetworkBusBlock;
 import net.nexium.network.StorageConnectorBlock;
@@ -91,7 +90,6 @@ public final class ModBlocks {
     public static final FilteredConnectorBlock FILTERED_CONNECTOR = register("filtered_connector", FilteredConnectorBlock::new, metal(), true);
     public static final NetworkBusBlock NETWORK_BUS = register("import_export_bus", NetworkBusBlock::new, metal(), true);
     public static final LevelEmitterBlock LEVEL_EMITTER = register("level_emitter", LevelEmitterBlock::new, metal(), true);
-    public static final InventoryCableBlock INVENTORY_CABLE = register("inventory_cable", InventoryCableBlock::new, cable(), true);
     /** Autocrafting: holds patterns and carries them out on Nexus Energy; part of a storage network. */
     public static final net.nexium.autocraft.AutocrafterBlock AUTOCRAFTER = register("autocrafter", net.nexium.autocraft.AutocrafterBlock::new, metal(), true);
     /** Writes crafting and processing patterns. */
@@ -208,10 +206,6 @@ public final class ModBlocks {
 
     private static BlockBehaviour.Properties glassy() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f).sound(SoundType.GLASS).noOcclusion();
-    }
-
-    private static BlockBehaviour.Properties cable() {
-        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.5f).sound(SoundType.METAL).noOcclusion();
     }
 
     private static <T extends Block> T register(String name, Function<BlockBehaviour.Properties, T> factory,

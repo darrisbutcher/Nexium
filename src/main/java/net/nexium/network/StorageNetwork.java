@@ -87,7 +87,7 @@ public final class StorageNetwork {
 
     /** The network containing the network block at {@code start}, or null if there is none. */
     public static @Nullable StorageNetwork find(Level level, BlockPos start) {
-        if (!(level.getBlockState(start).getBlock() instanceof NetworkBlock)) return null;
+        if (!linksNetwork(level.getBlockState(start).getBlock())) return null;
         CacheKey key = new CacheKey(level.dimension(), start.immutable());
         CacheEntry e = CACHE.get(key);
         long v = StorageEvents.storageVersion();
@@ -102,6 +102,11 @@ public final class StorageNetwork {
     }
 
     /** Drops every cached network; called when the server stops so nothing outlives its world. */
+    /** Whether a block is part of a storage network: a network block, or a conduit (every conduit carries the network along, like a cable). */
+    public static boolean linksNetwork(net.minecraft.world.level.block.Block block) {
+        return block instanceof NetworkBlock || block instanceof ConduitBundleBlock;
+    }
+
     public static void clearCache() {
         CACHE.clear();
     }
@@ -128,7 +133,7 @@ public final class StorageNetwork {
                 if (visited.contains(next)) continue;
                 // Never look into a chunk that is not loaded: asking for a block there would load it. The network ends at its edge for now.
                 if (!loaded.test(next)) continue;
-                if (level.getBlockState(next).getBlock() instanceof NetworkBlock) {
+                if (linksNetwork(level.getBlockState(next).getBlock())) {
                     visited.add(next);
                     queue.add(next);
                 }
