@@ -5,9 +5,9 @@ Pull requests are squash merged, so each one is a single commit on `main`.
 
 ## 1.34.9
 
-* **Tiered quest rewards.** Every quest still gives 3 items, but now one of each tier: one random item of **tier 1** (basic parts, iron-tier tools, cables, early farms), one of **tier 2** (gold and diamond things, most machines and the
-  autocrafting blocks) and one of **tier 3** (Nexium, netherite, the Redstone Reactor and other top machines). The tiers are in `data/nexium/quest_reward_tiers.json` (38 items in tier 3, 73 in tier 2, 48 in tier 1); a game test makes sure
-  every reward item is in exactly one. The unencoded Pattern is no longer a possible reward.
+* **Weighted quest rewards.** Every quest still gives 3 different items, but the pick is weighted: each item has a weight in `data/nexium/quest_reward_weights.json` and its chance is its weight over the total. Basic parts and early tools weigh 10
+  (48 items), mid-game things such as gold and diamond gear, most machines and the autocrafting blocks weigh 5 (73 items), and the best things (Nexium, netherite, the Redstone Reactor and other top machines) weigh 1 (38 items), so a top item
+  comes up about a tenth as often as a basic one. An item the file does not list weighs 5; a game test makes sure the file is complete. The unencoded Pattern is no longer a possible reward.
 
 ## 1.34.8
 

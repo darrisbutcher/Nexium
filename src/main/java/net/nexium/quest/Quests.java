@@ -133,7 +133,7 @@ public final class Quests {
     /** Gives the random items for a finished quest and says so in chat. */
     private static void reward(ServerPlayer player, Chapter chapter, Quest quest) {
         RandomSource random = player.getRandom();
-        List<ItemStack> given = rollTiered(random);
+        List<ItemStack> given = rollDistinct(random, REWARD_ITEMS);
         Component list = Component.empty();
         for (int i = 0; i < given.size(); i++) {
             ItemStack stack = given.get(i);
@@ -147,46 +147,65 @@ public final class Quests {
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.2F);
     }
 
-    private static java.util.Map<Integer, List<Item>> tiers;
+    /** How many items a quest gives. */
+    public static final int REWARD_ITEMS = 3;
+
+    /** The weight of an item that the data file does not list. */
+    public static final int DEFAULT_WEIGHT = 5;
+    private static java.util.Map<Item, Integer> weights;
 
     /**
-     * The reward items of tier 1, 2 and 3, from {@code data/nexium/quest_reward_tiers.json}: basic parts and iron-tier things in 1, gold and
-     * diamond-tier things and most machines in 2, Nexium, netherite and the top machines in 3. An item of the reward pool that is not listed
-     * counts as tier 2 (a game test keeps the list complete).
+     * How likely each reward item is, from {@code data/nexium/quest_reward_weights.json}: an item's chance is its weight over the total of the
+     * pool's. Basic parts and early tools weigh 10, mid-game things 5 and the top ones (Nexium, netherite, the Redstone Reactor) 1. An item of
+     * the pool that is not listed weighs {@value #DEFAULT_WEIGHT} (a game test keeps the file complete).
      */
-    public static synchronized java.util.Map<Integer, List<Item>> rewardTiers() {
-        if (tiers == null) {
-            java.util.Map<Integer, List<Item>> out = new java.util.HashMap<>();
-            for (int t = 1; t <= 3; t++) out.put(t, new ArrayList<>());
-            java.util.Set<Item> listed = new java.util.HashSet<>();
-            try (java.io.InputStream in = Quests.class.getResourceAsStream("/data/nexium/quest_reward_tiers.json")) {
-                if (in == null) throw new java.io.IOException("quest_reward_tiers.json is missing");
+    public static synchronized java.util.Map<Item, Integer> rewardWeights() {
+        if (weights == null) {
+            java.util.Map<Item, Integer> out = new java.util.LinkedHashMap<>();
+            java.util.Map<String, Integer> listed = new java.util.HashMap<>();
+            try (java.io.InputStream in = Quests.class.getResourceAsStream("/data/nexium/quest_reward_weights.json")) {
+                if (in == null) throw new java.io.IOException("quest_reward_weights.json is missing");
                 com.google.gson.JsonObject root = new com.google.gson.Gson().fromJson(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8), com.google.gson.JsonObject.class);
-                for (int t = 1; t <= 3; t++) {
-                    for (var e : root.getAsJsonArray(String.valueOf(t))) {
-                        Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse("nexium:" + e.getAsString()));
-                        if (rewardPool().contains(item) && listed.add(item)) out.get(t).add(item);
-                    }
-                }
+                for (var e : root.getAsJsonObject("weights").entrySet()) listed.put(e.getKey(), e.getValue().getAsInt());
             } catch (java.io.IOException | RuntimeException e) {
-                Nexium.LOG.error("Could not read the quest reward tiers", e);
+                Nexium.LOG.error("Could not read the quest reward weights", e);
             }
-            for (Item item : rewardPool()) if (!listed.contains(item)) out.get(2).add(item);
-            java.util.Map<Integer, List<Item>> frozen = new java.util.HashMap<>();
-            out.forEach((t, list) -> frozen.put(t, List.copyOf(list)));
-            tiers = frozen;
+            for (Item item : rewardPool()) {
+                String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath();
+                out.put(item, Math.max(1, listed.getOrDefault(path, DEFAULT_WEIGHT)));
+            }
+            weights = java.util.Collections.unmodifiableMap(out);
         }
-        return tiers;
+        return weights;
     }
 
-    /** A quest's reward: one random item of tier 1, one of tier 2 and one of tier 3. */
-    public static List<ItemStack> rollTiered(RandomSource random) {
+    /** One item from the pool, picked by weight. */
+    private static ItemStack roll(RandomSource random) {
+        var all = rewardWeights();
+        int total = 0;
+        for (int w : all.values()) total += w;
+        int pick = random.nextInt(total);
+        for (var e : all.entrySet()) {
+            pick -= e.getValue();
+            if (pick < 0) return new ItemStack(e.getKey());
+        }
+        throw new IllegalStateException("weights add up to " + total);
+    }
+
+    /** A quest's reward: {@code count} weighted random items, all different (a roll that repeats an item is rolled again). */
+    public static List<ItemStack> rollDistinct(RandomSource random, int count) {
         List<ItemStack> out = new ArrayList<>();
-        for (int t = 1; t <= 3; t++) {
-            List<Item> items = rewardTiers().get(t);
-            if (!items.isEmpty()) out.add(new ItemStack(items.get(random.nextInt(items.size()))));
+        for (int i = 0; i < Math.min(count, rewardPool().size()); i++) {
+            ItemStack stack = roll(random);
+            while (contains(out, stack)) stack = roll(random);
+            out.add(stack);
         }
         return out;
+    }
+
+    private static boolean contains(List<ItemStack> stacks, ItemStack stack) {
+        for (ItemStack have : stacks) if (ItemStack.isSameItemSameComponents(have, stack)) return true;
+        return false;
     }
 
     /** Sends the player the state of the whole book. {@code open} makes the client open the screen. */

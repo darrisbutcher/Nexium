@@ -116,35 +116,43 @@ public class QuestGameTest {
     }
 
     @GameTest
-    public void aRewardIsOneItemOfEachTier(GameTestHelper h) {
+    public void aRewardIsThreeDifferentItemsOneOfEach(GameTestHelper h) {
         net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(7);
-        var tiers = Quests.rewardTiers();
         for (int run = 0; run < 2000; run++) {
-            List<ItemStack> given = Quests.rollTiered(random);
+            List<ItemStack> given = Quests.rollDistinct(random, Quests.REWARD_ITEMS);
             h.assertValueEqual(given.size(), 3, "three items");
-            for (int t = 1; t <= 3; t++) {
-                ItemStack stack = given.get(t - 1);
-                h.assertValueEqual(stack.getCount(), 1, "one of each");
-                h.assertTrue(tiers.get(t).contains(stack.getItem()), "item " + (t) + " is from tier " + t + ": " + stack);
+            for (int i = 0; i < given.size(); i++) {
+                h.assertValueEqual(given.get(i).getCount(), 1, "one of each, never combined");
+                for (int j = i + 1; j < given.size(); j++) h.assertTrue(given.get(i).getItem() != given.get(j).getItem(), "no item twice in one reward");
             }
         }
         h.succeed();
     }
 
     @GameTest
-    public void everyRewardItemIsInExactlyOneTier(GameTestHelper h) {
-        var tiers = Quests.rewardTiers();
-        for (Item item : Quests.rewardPool()) {
-            int in = 0;
-            for (int t = 1; t <= 3; t++) if (tiers.get(t).contains(item)) in++;
-            h.assertValueEqual(in, 1, "in exactly one tier: " + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item));
+    public void heavierItemsAreRolledMoreOften(GameTestHelper h) {
+        var weights = Quests.rewardWeights();
+        h.assertValueEqual(weights.size(), Quests.rewardPool().size(), "every reward item has a weight");
+        for (var e : weights.entrySet()) h.assertTrue(e.getValue() >= 1, "a positive weight: " + e.getKey());
+        long basic = weights.values().stream().filter(w -> w == 10).count(), top = weights.values().stream().filter(w -> w == 1).count();
+        h.assertTrue(basic >= 20 && top >= 20, "basic and top things are both listed: " + basic + " and " + top);
+        // Over many rewards, the share of a weight-10 item is about ten times a weight-1 item's
+        net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(11);
+        int basicRolls = 0, topRolls = 0;
+        for (int run = 0; run < 20_000; run++) {
+            for (ItemStack stack : Quests.rollDistinct(random, 3)) {
+                int w = weights.get(stack.getItem());
+                if (w == 10) basicRolls++;
+                else if (w == 1) topRolls++;
+            }
         }
-        for (int t = 1; t <= 3; t++) h.assertTrue(tiers.get(t).size() >= 20, "tier " + t + " has plenty of items: " + tiers.get(t).size());
-        // The list in the data file names only items that are rewards, so none falls back to a default tier by mistake
+        double perBasic = (double) basicRolls / basic, perTop = (double) topRolls / top;
+        h.assertTrue(perBasic > perTop * 6 && perBasic < perTop * 14, "a basic item comes up about ten times as often as a top one: " + perBasic + " vs " + perTop);
+        // Every item of the data file is a reward item and none is missing
         int listed = 0;
-        try (var in = Quests.class.getResourceAsStream("/data/nexium/quest_reward_tiers.json")) {
+        try (var in = Quests.class.getResourceAsStream("/data/nexium/quest_reward_weights.json")) {
             var root = new com.google.gson.Gson().fromJson(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8), com.google.gson.JsonObject.class);
-            for (int t = 1; t <= 3; t++) listed += root.getAsJsonArray(String.valueOf(t)).size();
+            listed = root.getAsJsonObject("weights").size();
         } catch (java.io.IOException e) {
             throw new AssertionError(e);
         }
