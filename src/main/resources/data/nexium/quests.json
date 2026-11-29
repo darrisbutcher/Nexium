@@ -18,6 +18,12 @@
           "count": 1
         },
         {
+          "id": "controller",
+          "goal": "get",
+          "item": "nexium:drawer_controller",
+          "count": 1
+        },
+        {
           "id": "terminal",
           "goal": "get",
           "item": "nexium:crafting_terminal",
@@ -36,9 +42,9 @@
           "count": 1
         },
         {
-          "id": "controller",
+          "id": "compacting",
           "goal": "get",
-          "item": "nexium:drawer_controller",
+          "item": "nexium:compacting_drawer",
           "count": 1
         },
         {
@@ -51,12 +57,6 @@
           "id": "emitter",
           "goal": "get",
           "item": "nexium:level_emitter",
-          "count": 1
-        },
-        {
-          "id": "compacting",
-          "goal": "get",
-          "item": "nexium:compacting_drawer",
           "count": 1
         }
       ]
@@ -78,27 +78,27 @@
           "count": 1
         },
         {
-          "id": "feeding",
-          "goal": "get",
-          "item": "nexium:feeding_module",
-          "count": 1
-        },
-        {
-          "id": "compacting",
-          "goal": "get",
-          "item": "nexium:compacting_module",
-          "count": 1
-        },
-        {
           "id": "restocking",
           "goal": "get",
           "item": "nexium:restocking_module",
           "count": 1
         },
         {
+          "id": "feeding",
+          "goal": "get",
+          "item": "nexium:feeding_module",
+          "count": 1
+        },
+        {
           "id": "crafting",
           "goal": "get",
           "item": "nexium:crafting_module",
+          "count": 1
+        },
+        {
+          "id": "compacting",
+          "goal": "get",
+          "item": "nexium:compacting_module",
           "count": 1
         },
         {
@@ -126,15 +126,15 @@
           "count": 1
         },
         {
-          "id": "tablet",
-          "goal": "get",
-          "item": "nexium:crafting_storage_tablet",
-          "count": 1
-        },
-        {
           "id": "bigdisk",
           "goal": "get",
           "item": "nexium:256k_storage_disk",
+          "count": 1
+        },
+        {
+          "id": "tablet",
+          "goal": "get",
+          "item": "nexium:crafting_storage_tablet",
           "count": 1
         }
       ]
@@ -186,15 +186,15 @@
           "count": 1
         },
         {
-          "id": "reactor",
-          "goal": "get",
-          "item": "nexium:redstone_reactor",
-          "count": 1
-        },
-        {
           "id": "thermal",
           "goal": "get",
           "item": "nexium:thermal_generator",
+          "count": 1
+        },
+        {
+          "id": "gold_battery",
+          "goal": "get",
+          "item": "nexium:gold_battery",
           "count": 1
         },
         {
@@ -204,9 +204,9 @@
           "count": 9
         },
         {
-          "id": "gold_battery",
+          "id": "reactor",
           "goal": "get",
-          "item": "nexium:gold_battery",
+          "item": "nexium:redstone_reactor",
           "count": 1
         },
         {
@@ -240,15 +240,15 @@
           "count": 1
         },
         {
-          "id": "diamond_cell",
-          "goal": "get",
-          "item": "nexium:diamond_cell",
-          "count": 1
-        },
-        {
           "id": "jetpack",
           "goal": "get",
           "item": "nexium:jetpack",
+          "count": 1
+        },
+        {
+          "id": "diamond_cell",
+          "goal": "get",
+          "item": "nexium:diamond_cell",
           "count": 1
         },
         {
@@ -276,15 +276,15 @@
           "count": 1
         },
         {
-          "id": "fluid_drawer",
-          "goal": "get",
-          "item": "nexium:fluid_drawer_1x1",
-          "count": 1
-        },
-        {
           "id": "intake",
           "goal": "get",
           "item": "nexium:fluid_intake",
+          "count": 1
+        },
+        {
+          "id": "fluid_drawer",
+          "goal": "get",
+          "item": "nexium:fluid_drawer_1x1",
           "count": 1
         },
         {
@@ -330,15 +330,15 @@
           "count": 1
         },
         {
-          "id": "iron",
-          "goal": "get",
-          "item": "nexium:iron_farm",
-          "count": 1
-        },
-        {
           "id": "crop",
           "goal": "get",
           "item": "nexium:crop_farm",
+          "count": 1
+        },
+        {
+          "id": "iron",
+          "goal": "get",
+          "item": "nexium:iron_farm",
           "count": 1
         },
         {
@@ -348,15 +348,15 @@
           "count": 1
         },
         {
-          "id": "xp",
-          "goal": "get",
-          "item": "nexium:xp_farm",
-          "count": 1
-        },
-        {
           "id": "hostile_switch",
           "goal": "get",
           "item": "nexium:hostile_mob_switch",
+          "count": 1
+        },
+        {
+          "id": "xp",
+          "goal": "get",
+          "item": "nexium:xp_farm",
           "count": 1
         }
       ]
@@ -384,9 +384,9 @@
           "count": 1
         },
         {
-          "id": "slime",
+          "id": "generator",
           "goal": "get",
-          "item": "nexium:slime_farm",
+          "item": "nexium:generator_farm",
           "count": 1
         },
         {
@@ -396,15 +396,15 @@
           "count": 1
         },
         {
-          "id": "nether_mob",
+          "id": "slime",
           "goal": "get",
-          "item": "nexium:nether_mob_farm",
+          "item": "nexium:slime_farm",
           "count": 1
         },
         {
-          "id": "generator",
+          "id": "nether_mob",
           "goal": "get",
-          "item": "nexium:generator_farm",
+          "item": "nexium:nether_mob_farm",
           "count": 1
         },
         {
@@ -438,6 +438,12 @@
           "count": 1
         },
         {
+          "id": "zombified",
+          "goal": "get",
+          "item": "nexium:zombified_piglin_farm",
+          "count": 1
+        },
+        {
           "id": "witch",
           "goal": "get",
           "item": "nexium:witch_farm",
@@ -447,12 +453,6 @@
           "id": "wither",
           "goal": "get",
           "item": "nexium:wither_skeleton_farm",
-          "count": 1
-        },
-        {
-          "id": "zombified",
-          "goal": "get",
-          "item": "nexium:zombified_piglin_farm",
           "count": 1
         },
         {
@@ -522,30 +522,6 @@
           "count": 1
         },
         {
-          "id": "diamond_aiot",
-          "goal": "get",
-          "item": "nexium:diamond_aiot",
-          "count": 1
-        },
-        {
-          "id": "link",
-          "goal": "get",
-          "item": "nexium:nexus_link_module",
-          "count": 1
-        },
-        {
-          "id": "builder",
-          "goal": "get",
-          "item": "nexium:iron_builder",
-          "count": 1
-        },
-        {
-          "id": "grindstone",
-          "goal": "get",
-          "item": "nexium:enchanted_grindstone",
-          "count": 1
-        },
-        {
           "id": "copper_aiot",
           "goal": "get",
           "item": "nexium:copper_aiot",
@@ -564,9 +540,33 @@
           "count": 1
         },
         {
+          "id": "diamond_aiot",
+          "goal": "get",
+          "item": "nexium:diamond_aiot",
+          "count": 1
+        },
+        {
           "id": "netherite_aiot",
           "goal": "get",
           "item": "nexium:netherite_aiot",
+          "count": 1
+        },
+        {
+          "id": "link",
+          "goal": "get",
+          "item": "nexium:nexus_link_module",
+          "count": 1
+        },
+        {
+          "id": "builder",
+          "goal": "get",
+          "item": "nexium:iron_builder",
+          "count": 1
+        },
+        {
+          "id": "grindstone",
+          "goal": "get",
+          "item": "nexium:enchanted_grindstone",
           "count": 1
         }
       ]
@@ -594,6 +594,12 @@
           "count": 1
         },
         {
+          "id": "giant_sponge",
+          "goal": "get",
+          "item": "nexium:giant_sponge",
+          "count": 1
+        },
+        {
           "id": "freezer",
           "goal": "get",
           "item": "nexium:freezer",
@@ -609,12 +615,6 @@
           "id": "anchor",
           "goal": "get",
           "item": "nexium:dimensional_anchor",
-          "count": 1
-        },
-        {
-          "id": "giant_sponge",
-          "goal": "get",
-          "item": "nexium:giant_sponge",
           "count": 1
         }
       ]
@@ -636,33 +636,27 @@
           "count": 1
         },
         {
-          "id": "aiot",
+          "id": "sword",
           "goal": "get",
-          "item": "nexium:nexium_aiot",
+          "item": "nexium:nexium_sword",
           "count": 1
         },
         {
-          "id": "builder",
+          "id": "spear",
           "goal": "get",
-          "item": "nexium:nexium_builder",
-          "count": 1
-        },
-        {
-          "id": "disk",
-          "goal": "get",
-          "item": "nexium:nexium_storage_disk",
-          "count": 1
-        },
-        {
-          "id": "chestplate",
-          "goal": "get",
-          "item": "nexium:nexium_chestplate",
+          "item": "nexium:nexium_spear",
           "count": 1
         },
         {
           "id": "helmet",
           "goal": "get",
           "item": "nexium:nexium_helmet",
+          "count": 1
+        },
+        {
+          "id": "chestplate",
+          "goal": "get",
+          "item": "nexium:nexium_chestplate",
           "count": 1
         },
         {
@@ -678,21 +672,27 @@
           "count": 1
         },
         {
-          "id": "sword",
-          "goal": "get",
-          "item": "nexium:nexium_sword",
-          "count": 1
-        },
-        {
-          "id": "spear",
-          "goal": "get",
-          "item": "nexium:nexium_spear",
-          "count": 1
-        },
-        {
           "id": "dog_armor",
           "goal": "get",
           "item": "nexium:nexium_dog_armor",
+          "count": 1
+        },
+        {
+          "id": "aiot",
+          "goal": "get",
+          "item": "nexium:nexium_aiot",
+          "count": 1
+        },
+        {
+          "id": "builder",
+          "goal": "get",
+          "item": "nexium:nexium_builder",
+          "count": 1
+        },
+        {
+          "id": "disk",
+          "goal": "get",
+          "item": "nexium:nexium_storage_disk",
           "count": 1
         }
       ]

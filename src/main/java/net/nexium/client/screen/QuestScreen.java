@@ -67,22 +67,13 @@ public class QuestScreen extends Screen {
         return e != null && e.done();
     }
 
-    /** Whether a chapter is still closed: every quest of the chapters before it has to be done first. */
-    public boolean locked(int index) {
-        List<Chapter> chapters = QuestBook.chapters();
-        for (int i = 0; i < index && i < chapters.size(); i++) {
-            if (!chapters.get(i).quests().stream().allMatch(this::done)) return true;
+    /** Whether a quest is still closed: the quests before it in its chapter have to be done first. */
+    public boolean locked(Chapter chapter, Quest quest) {
+        for (Quest q : chapter.quests()) {
+            if (q == quest) return false;
+            if (!done(q)) return true;
         }
         return false;
-    }
-
-    /** The first chapter that has to be finished before chapter {@code index} opens. */
-    private Chapter blocker(int index) {
-        List<Chapter> chapters = QuestBook.chapters();
-        for (int i = 0; i < index && i < chapters.size(); i++) {
-            if (!chapters.get(i).quests().stream().allMatch(this::done)) return chapters.get(i);
-        }
-        return chapters.get(Math.max(0, index - 1));
     }
 
     /** Whether the quest is finished and its reward waits to be claimed. */
@@ -154,7 +145,7 @@ public class QuestScreen extends Screen {
             b.active = i != chapter;
             Component name = Component.translatable(c.nameKey());
             net.minecraft.network.chat.MutableComponent label = Component.literal(name.getString() + "  " + done + "/" + c.quests().size());
-            b.setMessage(locked(i) ? label.withStyle(ChatFormatting.DARK_GRAY) : label);
+            b.setMessage(label);
         }
         int total = QuestBook.chapters().get(chapter).quests().size();
         scroll = Mth.clamp(scroll, 0, Math.max(0, total - rows));
@@ -225,18 +216,17 @@ public class QuestScreen extends Screen {
         long done = c.quests().stream().filter(this::done).count();
         Component count = Component.translatable("screen.nexium.quests.progress", done, c.quests().size());
         g.text(font, count, left + PANEL_W - PAD - 8 - font.width(count), top + 10, done == c.quests().size() ? GREEN : DIM, false);
-        boolean closed = locked(chapter);
-        if (closed) g.text(font, font.plainSubstrByWidth(Component.translatable("screen.nexium.quests.locked_hint", Component.translatable(blocker(chapter).nameKey())).getString(), w), x, top + 22, 0xFFE05050, false);
-        else g.text(font, font.plainSubstrByWidth(Component.translatable(c.descKey()).getString(), w), x, top + 22, DIM, false);
+        g.text(font, font.plainSubstrByWidth(Component.translatable(c.descKey()).getString(), w), x, top + 22, DIM, false);
 
         for (int i = 0; i < rows && scroll + i < c.quests().size(); i++) {
             Quest q = c.quests().get(scroll + i);
             int y = top + 36 + i * ROW;
             boolean isDone = done(q);
             boolean claimable = claimable(q);
+            boolean closed = locked(c, q);
             g.fill(x - 2, y, x + w + 2, y + ROW - 4, claimable ? 0x40806A20 : isDone ? 0x40305A38 : closed ? 0x18FFFFFF : 0x30FFFFFF);
             g.item(new ItemStack(q.item()), x + 2, y + 4);
-            g.text(font, Component.translatable(q.nameKey()).withStyle(isDone ? ChatFormatting.GREEN : ChatFormatting.WHITE), x + 24, y + 3, TEXT, false);
+            g.text(font, Component.translatable(q.nameKey()).withStyle(isDone ? ChatFormatting.GREEN : closed ? ChatFormatting.GRAY : ChatFormatting.WHITE), x + 24, y + 3, TEXT, false);
             if (claimable) {
                 int[] r = claimRect(i);
                 boolean hover = mouseX >= r[0] && mouseX < r[2] && mouseY >= r[1] && mouseY < r[3];
