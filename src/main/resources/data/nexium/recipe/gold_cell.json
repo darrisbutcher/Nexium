@@ -2,7 +2,7 @@
   "type": "nexium:charge_keeping_shaped",
   "category": "misc",
   "key": {
-    "G": "minecraft:gold_ingot",
+    "G": "minecraft:gold_nugget",
     "C": "nexium:iron_cell",
     "R": "minecraft:redstone_block"
   },

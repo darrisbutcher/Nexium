@@ -584,15 +584,15 @@ public class BackpackGameTest {
     @GameTest(environment = EssentialsEnvironment.ID)
     public void theBackpackAndEveryModuleCraftFromTheirRecipes(GameTestHelper h) {
         h.assertTrue(craft(h, "LLLLCLLLL", java.util.Map.of('L', Items.LEATHER, 'C', Items.CHEST)).is(ModItems.BACKPACK), "8 leather around a chest make a Backpack");
-        h.assertTrue(craft(h, "ITITLTITI", java.util.Map.of('I', Items.IRON_INGOT, 'T', Items.TORCH, 'L', Items.REDSTONE_LAMP))
+        h.assertTrue(craft(h, "ITITLTITI", java.util.Map.of('I', Items.COPPER_NUGGET, 'T', Items.TORCH, 'L', Items.REDSTONE_LAMP))
                 .is(ModItems.BACKPACK_MODULES.get(BackpackModuleType.AUTO_TORCH)), "iron, 4 torches and a redstone lamp make the Auto Torch module");
-        h.assertTrue(craft(h, "ITITCTITI", java.util.Map.of('I', Items.IRON_INGOT, 'T', Items.TORCH, 'C', Items.CHEST)).isEmpty(),
+        h.assertTrue(craft(h, "ITITCTITI", java.util.Map.of('I', Items.COPPER_NUGGET, 'T', Items.TORCH, 'C', Items.CHEST)).isEmpty(),
                 "the retired Torch Stack module has no recipe any more");
-        h.assertTrue(craft(h, "IHICDCIHI", java.util.Map.of('I', Items.IRON_INGOT, 'H', Items.HOPPER, 'C', Items.CHEST, 'D', Items.DIAMOND))
+        h.assertTrue(craft(h, "IHICDCIHI", java.util.Map.of('I', Items.COPPER_NUGGET, 'H', Items.HOPPER, 'C', Items.CHEST, 'D', Items.DIAMOND))
                 .is(ModItems.BACKPACK_MODULES.get(BackpackModuleType.RESTOCKING)), "iron, 2 hoppers, 2 chests and a diamond make the Restocking module");
-        h.assertTrue(craft(h, "IBIBGBIBI", java.util.Map.of('I', Items.IRON_INGOT, 'B', Items.BREAD, 'G', Items.GOLDEN_CARROT))
+        h.assertTrue(craft(h, "IBIBGBIBI", java.util.Map.of('I', Items.COPPER_NUGGET, 'B', Items.BREAD, 'G', Items.GOLDEN_CARROT))
                 .is(ModItems.BACKPACK_MODULES.get(BackpackModuleType.FEEDING)), "iron, 4 bread and a golden carrot make the Feeding module");
-        h.assertTrue(craft(h, "IPIPTPIPI", java.util.Map.of('I', Items.IRON_INGOT, 'P', Items.PISTON, 'T', Items.CRAFTING_TABLE))
+        h.assertTrue(craft(h, "IPIPTPIPI", java.util.Map.of('I', Items.COPPER_NUGGET, 'P', Items.PISTON, 'T', Items.CRAFTING_TABLE))
                 .is(ModItems.BACKPACK_MODULES.get(BackpackModuleType.COMPACTING)), "iron, 4 pistons and a crafting table make the Compacting module");
         h.succeed();
     }

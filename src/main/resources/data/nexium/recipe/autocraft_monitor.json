@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "I": "minecraft:iron_ingot",
+    "I": "minecraft:iron_nugget",
     "G": "minecraft:glass_pane",
     "R": "minecraft:redstone",
     "S": "nexium:storage_connector"

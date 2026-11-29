@@ -160,7 +160,7 @@ place it or right-click it to outline those chunks for a minute.
 
 ### Fluid Tanks
 * **Iron** (16 buckets), **Gold** (64) and **Diamond** (256) **Fluid Tank**: a glass cube with a tier-coloured frame that holds one fluid and
-  shows it inside, filled to its level (lava glows). Iron: `IGI / GCG / IGI` (iron ingots, glass, a cauldron); Gold: gold ingots and glass
+  shows it inside, filled to its level (lava glows). Iron: `IGI / GCG / IGI` (iron nuggets, glass, a cauldron); Gold: gold nuggets and glass
   around an Iron tank; Diamond: diamonds and glass around a Gold tank.
 * Every side is open to conduits, Fluid Intakes and machines (thermal generators, the Dimensional Input/Output). Right-click with a bucket, or
   another tank in your hand, to fill or empty it; a comparator reads how full it is. Broken, it keeps its fluid in the item, which shows a
@@ -178,7 +178,7 @@ place it or right-click it to outline those chunks for a minute.
 * **One Conduit** carries items, fluids and Nexus Energy together (`N C N / R H B / N G N`: iron nuggets, a copper ingot,
   redstone, a hopper, a bucket and glass make 8). Every side has its own mode, colours, filter and redstone setting for each of
   the three. Tier 1: 4 items every half second, 100 mB/tick, 2,500 NE/tick. An **Advanced Conduit Upgrade** (`R I R / I P I / R I R`:
-  redstone, iron ingots, an ender pearl; makes 4) makes a conduit Tier 2 (16 items every half second, 2000 mB/tick, 50,000 NE/tick) two
+  redstone, iron nuggets, an ender pearl; makes 4) makes a conduit Tier 2 (16 items every half second, 2000 mB/tick, 50,000 NE/tick) two
   ways: right-click it on a placed conduit, or put it in the middle of a crafting grid with **8 Conduits** around it (`C C C / C U C / C C C`) to
   make 8 separate **Advanced Conduits**, which place as Tier 2 (and are what a Tier 2 conduit drops when broken). Conduits placed before the Conduit became one item keep working; carrying an old one swaps it for
   a Conduit (and an Advanced Conduit Upgrade for a Tier 2 one), and a Conduit used on one that lacks a type adds it.
@@ -201,7 +201,7 @@ place it or right-click it to outline those chunks for a minute.
   both the input and the fuel slot without clogging either. A filter sitting in a conduit side, the Import/Export Bus, a Connector or
   the Disk Drive is edited in place with the **Edit** button beside its slot (it never leaves the slot, and closing the editor returns
   to that screen).
-* **Conduit Scanner** (spyglass, comparator, 2 iron ingots, redstone): right-click any conduit with it to see everything on
+* **Conduit Scanner** (spyglass, comparator, 2 iron nuggets, redstone): right-click any conduit with it to see everything on
   that conduit network. For each block touching a conduit it shows the side, whether that side takes **Out**, puts **In** or
   both, its channel colours, and its priority and filter. There is a tab for each conduit type the network carries (Item,
   Fluid, Energy), and a button switches between a list grouped by channel colour and a flat list. A red `!` marks a dead end
@@ -296,7 +296,7 @@ freshly placed block: a crop is planted, not grown, and candles or snow layers a
 is placed as one and uses two slabs.
 
 * **Tiers**: Iron places up to **9** blocks a click, Diamond **27**, Netherite **64**, Nexium **128** (and never breaks).
-  Each block costs 1 durability. Iron: `PLP / IGI / I I` (paper, lapis lazuli, iron ingots, a gold nugget). Add a
+  Each block costs 1 durability. Iron: `PLP / IGI / I I` (paper, lapis lazuli, iron nuggets, a gold nugget). Add a
   **diamond** in a crafting grid for Diamond; at a smithing table (template slot empty), a **netherite ingot**
   makes Netherite and a **Nexium ingot** makes Nexium. Upgrades keep its settings and module.
 * **Modes**: **Extend** (the whole connected face), **Line** (one row, along the way you look) and **Exchange** (swaps
@@ -391,7 +391,7 @@ vanilla. Endermen never pick up blocks.
 * The slots are saved with your player and drop on death like the rest of your inventory (unless keepInventory).
 
 ### Magnet
-* Crafted from 5 iron ingots, 1 redstone and 1 lapis lazuli:
+* Crafted from 5 iron nuggets, 1 redstone and 1 lapis lazuli:
   ```
   R . L
   I . I
@@ -415,7 +415,7 @@ vanilla. Endermen never pick up blocks.
   keepInventory is on), and can be kept in a chest.
 * It has **5 module slots** at the right of its screen. Each module fits once, and the button beside it switches it
   on or off. Modules only work while the Backpack is worn.
-* **Auto Torch Module** (4 torches around a redstone lamp, with iron ingots in the corners): places torches taken
+* **Auto Torch Module** (4 torches around a redstone lamp, with copper nuggets in the corners): places torches taken
   straight from the Backpack wherever a hostile mob could still spawn within **32 blocks** of you in every direction:
   in the open, in caves behind walls, even in caves nobody has seen. It reads the real block light and only lights
   ground that is dark, and the torches are spaced as far apart as they can be and still leave no dark block (a torch
@@ -425,7 +425,7 @@ vanilla. Endermen never pick up blocks.
   ones placed.
 * **Torch Stack Module** (retired): every stackable item stacks to **1,024** in the Backpack's slots now, with no module. The item
   stays in the game so a Backpack that holds one still loads, but it does nothing, has no recipe and no longer fits a slot.
-* **Feeding Module** (4 bread around a golden carrot, with iron ingots in the corners): eats for you. Once a second it
+* **Feeding Module** (4 bread around a golden carrot, with copper nuggets in the corners): eats for you. Once a second it
   checks how much of your hunger bar is missing and eats the food in the Backpack that restores the most without any of it
   being wasted. It never eats foods with side effects (rotten flesh, pufferfish, golden apples, chorus fruit and the like),
   and does nothing in creative mode. It works while the Backpack's screen is open too. A **Feeding** panel under the module
@@ -433,13 +433,13 @@ vanilla. Endermen never pick up blocks.
   below, 19 at first (as soon as any hunger is missing); a click steps it lower (18, 16, 14 ... 2, then back to 19) and a
   shift-click steps it higher. **No waste** (the default) eats only food that restores no more than is missing; **May waste**
   eats at that level whatever is missing: the best-fitting food, or the smallest if every food is bigger than what is missing.
-* **Compacting Module** (4 pistons around a crafting table, with iron ingots in the corners): packs what the Backpack
+* **Compacting Module** (4 pistons around a crafting table, with copper nuggets in the corners): packs what the Backpack
   holds into storage blocks once a second: 9 iron ingots into an iron block, 9 nuggets into an ingot, 9 wheat into a hay
   bale. It finds what packs into what from the crafting recipes, the way the Compacting Drawer does, and only uses packs that
   craft straight back, so nothing is lost or changed (sand never becomes sandstone) and modded blocks work too. The blocks
   go in the Backpack's own free slots, and renamed or enchanted items are left alone. It packs while the Backpack's screen is
   open too: the blocks appear on the screen a moment after the last ingot goes in.
-* **Restocking Module** (iron ingots in the corners, 2 hoppers, 2 chests and a diamond in the middle: `IHI / CDC / IHI`): tops up
+* **Restocking Module** (copper nuggets in the corners, 2 hoppers, 2 chests and a diamond in the middle: `IHI / CDC / IHI`): tops up
   what you are using. A stack in the hotbar or the offhand that is being used up (blocks you place, arrows you shoot) is refilled
   to a full stack from the Backpack when it gets down to 8 (the `restockTopUpAt` setting), or when the last
   one is used. Only use counts: a stack you move or throw away whole is left alone (as is the hotbar for half a second after any click in a menu, such as a shift-click or Space + click), and it does nothing in creative mode. When the
@@ -447,7 +447,7 @@ vanilla. Endermen never pick up blocks.
   Double Compressed, then Compressed, then stone, an iron block becomes ingots, and what was not needed stays in the Backpack.
   Which block unpacks into what comes from the crafting recipes, as for the Compacting Module (only packs that craft straight
   back), and renamed or enchanted items are never unpacked. It works while the Backpack's screen is open too.
-* **Crafting Module** (iron ingots in the corners, any planks on the four sides, a crafting table in the middle: `IPI / PTP / IPI`):
+* **Crafting Module** (copper nuggets in the corners, any planks on the four sides, a crafting table in the middle: `IPI / PTP / IPI`):
   gives the Backpack's screen a **3x3 crafting grid** with a result slot, in a panel at its right (the screen is centred with it).
   Put items in the grid by hand or open the **recipe book** (its button is under the grid): the book lists what the Backpack's
   slots and your inventory can make, and a recipe you click, or a recipe viewer's JEI or REI "+", fills the grid from the Backpack
@@ -629,7 +629,7 @@ A block that **turns hostile mob spawning off for the whole world**. Make it at 
 
 ### Elevator
 
-A flat Nexium platform, a quarter of a block tall. **Craft:** chiseled deepslate across the top, iron ingots at the
+A flat Nexium platform, a quarter of a block tall. **Craft:** chiseled deepslate across the top, iron nuggets at the
 sides and bottom corners, a block of redstone in the middle (makes 2).
 
 * Put elevators at different heights **in the same column** (same X and Z), anywhere from the bottom of the world to the top.
@@ -872,8 +872,8 @@ Generators give energy to the machines touching them; **Energy Conduits** carry 
   beside it and a diamond block in the centre.
 
 ### Nexus Furnace
-A furnace for Nexus Energy with **eight smelting slots that run at once**. **Recipe**: 3 iron ingots on top, then a furnace,
-a blast furnace and a smoker, then a redstone block, an iron ingot and a copper block (`III / FBS / RIC`).
+A furnace for Nexus Energy with **eight smelting slots that run at once**. **Recipe**: 3 iron nuggets on top, then a furnace,
+a blast furnace and a smoker, then a redstone block, an iron nugget and a copper block (`III / FBS / RIC`).
 
 * **Eight inputs, eight outputs**: each input slot has an output slot of its own. It cooks anything a furnace, a blast
   furnace or a smoker does, each item in **2.5 seconds**.
@@ -892,7 +892,7 @@ a blast furnace and a smoker, then a redstone block, an iron ingot and a copper 
 * No redstone control and no comparator output. It shows up in Jade with its energy.
 
 ### Freezer
-* **Recipe**: 3 packed ice, 5 iron ingots and a cauldron (`PPP / ICI / III`).
+* **Recipe**: 3 packed ice, 5 iron nuggets and a cauldron (`PPP / ICI / III`).
 * **Fill it with water** with a water bucket or a pipe (fluid conduit, Dimensional Output). The tank holds 8 buckets and
   only takes water. It freezes **ice** (1 bucket, 5 seconds), and its button switches it to **packed ice** (9 buckets,
   22.5 seconds) or **blue ice** (81 buckets, 45 seconds). The water is used up steadily while it works, so a tank that runs

@@ -3,6 +3,14 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.5
+
+* **Cheaper recipes: nuggets instead of ingots.** The shapes are unchanged; the metal in them is a ninth of what it was.
+  * **Copper nuggets instead of iron ingots:** the Storage Connector (so the Filtered Connector is cheaper too) and the Auto Torch, Compacting, Crafting, Feeding and Restocking Backpack modules.
+  * **Iron nuggets instead of iron ingots:** Import/Export Bus, Level Emitter, Disk Drive, Disk Casing, Pattern Encoder, Autocrafter, Autocrafting Monitor, Compacting Drawer, Combustion Generator, Iron Cell, Nexus Furnace, Jetpack, Conduit Wrench, Iron Fluid Tank, Fluid Drawer, Fluid Intake, Conduit Scanner, Advanced Conduit Upgrade, Conduit Speed Upgrade, Magnet, Iron Builder, Iron Capacity Upgrade, Iron Barrel Upgrade, Freezer and Elevator.
+  * **Gold nuggets instead of gold ingots:** Drawer Controller (slave), Advanced Filter, Gold Cell, Gold Fluid Tank, Conduit Speed Upgrade (its gold ingot), Transfer Speed Upgrade, Gold Capacity Upgrade and Gold Barrel Upgrade.
+  * The Crafting Terminal, Crafting Storage Tablet, Power Meter, Solar Panel, Batteries, Charging Station, Thermal Generator, Nexus Link and the rest keep their recipes.
+
 ## 1.35.4
 
 * **Quests go in order inside each chapter.** Every chapter is open from the start again, but the quests of a chapter now go one after another: a quest opens when every quest before it in its chapter is done (the first of each chapter is always open; the rest are greyed and marked Locked). Each chapter was reordered from the simplest things to the biggest, for example Power: Combustion Generator, Energy Conduits, Conduit Wrench, Solar Panel, Iron Battery, Power Meter, Nexus Furnace, Thermal Generator, Gold Battery, Fuel Rods, Redstone Reactor, Diamond Battery. This replaces the chapter-by-chapter unlocking of 1.35.3. Quests finished before this version stay finished.

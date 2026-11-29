@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "I": "minecraft:iron_ingot",
+    "I": "minecraft:copper_nugget",
     "T": "minecraft:torch",
     "L": "minecraft:redstone_lamp"
   },

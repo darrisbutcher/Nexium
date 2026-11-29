@@ -7,7 +7,7 @@
     "IGI"
   ],
   "key": {
-    "I": "minecraft:iron_ingot",
+    "I": "minecraft:iron_nugget",
     "R": "minecraft:redstone",
     "G": "minecraft:glass",
     "S": "nexium:storage_connector"
