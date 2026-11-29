@@ -61,6 +61,8 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
 
     /** Skull, ingot and shell odds are vanilla's plus Looting V: 2.5% + 5 x 1%, and 50% + 5 x 6.25%. */
     private static final float SKULL_CHANCE = 0.075F, INGOT_CHANCE = 0.075F, SHELL_CHANCE = 0.8125F;
+    /** A barter gives one Ancient Debris about once in 250 trades. */
+    public static final float DEBRIS_CHANCE = 1F / 250F;
     /** The Monster Farm's Totem of Undying: this often per cycle, not the evoker's every time. */
     public static final float TOTEM_CHANCE = 0.02F;
 
@@ -167,6 +169,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
                 for (ItemStack loot : level.getServer().reloadableRegistries().getLootTable(BuiltInLootTables.PIGLIN_BARTERING).getRandomItems(params)) {
                     insert(loot);
                 }
+                if (random.nextFloat() < DEBRIS_CHANCE) insert(new ItemStack(Items.ANCIENT_DEBRIS));
             }
             case ZOMBIFIED_PIGLIN -> {
                 // Gold nuggets 0-1 plus Looting V's 0-5, and the rare ingot

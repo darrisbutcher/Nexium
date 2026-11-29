@@ -777,7 +777,7 @@ A comparator reads how full the output is, and 15 once the farm has stopped for 
 | Farm | Recipe | Makes |
 |---|---|---|
 | **Villager Breeder** | 2 villagers, 4 beds, 2 composters, 8 hay bales, 2 emerald blocks, 576 planks | A baby villager (a Captured Mob) every 10 minutes. |
-| **Piglin Barter Farm** | 2 piglins, 9 gold blocks, 16 soul sand, 16 planks, 576 netherrack | Every 6 seconds: the vanilla piglin barter loot |
+| **Piglin Barter Farm** | 2 piglins, 9 gold blocks, 16 soul sand, 16 planks, 576 netherrack | Every 6 seconds: the vanilla piglin barter loot, and about once in 250 barters an Ancient Debris |
 | **Zombified Piglin Farm** | 4 zombified piglins, 8 magma blocks, 20 nether bricks, 16 gold ingots, 576 netherrack | Every 4 seconds: gold nuggets (0-6, about 3) and a 7.5% gold ingot, like Looting V with no player needed. No rotten flesh |
 | **Wither Skeleton Farm** | 4 wither skeletons, 16 nether brick fences, 8 soul sand, 4 coal blocks, 4 magma blocks, 576 netherrack | Every 6 seconds: 0-1 coal, 0-2 bones and a 7.5% wither skeleton skull |
 | **Shulker Farm** | 4 shulkers, 32 purpur blocks, 8 end rods, 8 ender pearls, 576 end stone bricks | Every 30 seconds: a shulker shell about 4 times in 5 (81%) |
@@ -904,7 +904,7 @@ a blast furnace and a smoker, then a redstone block, an iron ingot and a copper 
 
 A quest book with twelve chapters and 104 quests (Storage, Power, Farms, Tools, Backpack, Autocrafting, Fluids, Batteries, More Farms, World Tweaks, Mobs & Brews, Nexium), opened with the **Quests** button at the top of the
 Codex or the *Open Quests* key (no key until you pick one). Each quest asks you to make or have an item and counts what you have
-already done (crafting statistics, or what you hold). Nothing is locked: every chapter and quest is open from the start, in any order. Every quest gives
+already done (crafting statistics, or what you hold). Nothing is locked: every chapter and quest is open from the start, in any order. A quest finishes by itself when its goal is met, but its reward is collected by hand: the quest shows a **Claim** button in the book. Every quest gives
 3 different random items from the mod, picked by weight (basic things come up often, the top ones rarely; the weights are in `data/nexium/quest_reward_weights.json`), never a Compressed block or a drawer. A quest can take a whole item tag instead of one item (the Drawer
 quest takes a drawer of any wood or size). No recipe is ever locked, and **every Nexium recipe is put in your recipe book when you join
 a world** (and after a `/reload`). Progress is saved on the player. The quests are in `data/nexium/quests.json` in the mod.

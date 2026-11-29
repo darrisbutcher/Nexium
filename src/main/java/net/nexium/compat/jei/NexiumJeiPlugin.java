@@ -107,6 +107,40 @@ public class NexiumJeiPlugin implements IModPlugin {
                         grid.createAndSetOutputs(builder, d.result());
                     }
                 });
+        addAiotMergeExtension(registration);
+    }
+
+    /** The AIOT merge recipes are a class of ours (a ShapelessRecipe underneath): JEI needs an extension for them too. */
+    private static void addAiotMergeExtension(mezz.jei.api.registration.IVanillaCategoryExtensionRegistration registration) {
+        registration.getCraftingCategory().addExtension(net.nexium.aiot.AiotMergeRecipe.class,
+                new mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension<net.nexium.aiot.AiotMergeRecipe>() {
+                    private net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay display(RecipeHolder<net.nexium.aiot.AiotMergeRecipe> holder) {
+                        return (net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay) holder.value().display().getFirst();
+                    }
+
+                    @Override
+                    public List<net.minecraft.world.item.crafting.display.SlotDisplay> getIngredients(RecipeHolder<net.nexium.aiot.AiotMergeRecipe> holder) {
+                        return display(holder).ingredients();
+                    }
+
+                    @Override
+                    public int getWidth(RecipeHolder<net.nexium.aiot.AiotMergeRecipe> holder) {
+                        return 0;
+                    }
+
+                    @Override
+                    public int getHeight(RecipeHolder<net.nexium.aiot.AiotMergeRecipe> holder) {
+                        return 0;
+                    }
+
+                    @Override
+                    public void setRecipe(RecipeHolder<net.nexium.aiot.AiotMergeRecipe> holder, mezz.jei.api.gui.builder.IRecipeLayoutBuilder builder,
+                                          mezz.jei.api.gui.ingredient.ICraftingGridHelper grid, mezz.jei.api.recipe.IFocusGroup focuses) {
+                        var d = display(holder);
+                        grid.createAndSetIngredientsFromDisplays(builder, d.ingredients(), 0, 0);
+                        grid.createAndSetOutputs(builder, d.result());
+                    }
+                });
     }
 
     @Override

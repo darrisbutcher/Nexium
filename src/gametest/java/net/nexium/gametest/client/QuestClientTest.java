@@ -43,6 +43,15 @@ public class QuestClientTest implements FabricClientGameTest {
             ctx.waitTicks(5);
             check(ctx.computeOnClient(mc -> mc.gui.screen() instanceof QuestScreen), "the quest book opens");
             check(ctx.computeOnClient(mc -> ((QuestScreen) mc.gui.screen()).done(chapters.get(0).quests().get(0))), "a quest already met is ticked");
+            check(ctx.computeOnClient(mc -> ((QuestScreen) mc.gui.screen()).claimable(chapters.get(0).quests().get(0))), "its reward waits to be claimed");
+            System.out.println("[nexus] quests with Claim buttons: " + ctx.takeScreenshot("nexus_quests_claim"));
+            // A real click on its Claim button collects the reward
+            int before = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getInventory().getNonEquipmentItems().stream().mapToInt(ItemStack::getCount).sum());
+            check(ctx.computeOnClient(mc -> ((QuestScreen) mc.gui.screen()).claim(chapters.get(0).quests().get(0))), "the Claim button works");
+            ctx.waitTicks(10);
+            int after = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getInventory().getNonEquipmentItems().stream().mapToInt(ItemStack::getCount).sum());
+            check(after >= before + 3, "claiming gave three items: " + before + " -> " + after);
+            check(!ctx.computeOnClient(mc -> ((QuestScreen) mc.gui.screen()).claimable(chapters.get(0).quests().get(0))), "a claimed quest has no Claim button");
             // One not met is not ticked (unless a random reward happened to be that very item, which does count)
             var unmet = chapters.get(0).quests().get(5);
             boolean holdsIt = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getInventory().countItem(unmet.item()) >= unmet.count());

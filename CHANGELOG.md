@@ -3,6 +3,12 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.1
+
+* **Quest rewards are claimed by hand.** A quest still finishes by itself when its goal is met (it counts for the chapter at once), but nothing is given until you press the gold **Claim** button on it in the quest book. The 3 weighted random items are rolled when you claim. A finished quest's reward waits, also through death and relogging; quests finished before this version were already paid.
+* **The Piglin Barter Farm sometimes gives Ancient Debris**: about once in 250 barters, on top of the usual barter loot.
+* **The AIOT merge recipes show in JEI** (all seven, the Nexium AIOT included). JEI only lists a crafting recipe it has an extension for, and the merge recipe is a class of ours, like the Battery ones fixed in 1.34.5.
+
 ## 1.35.0
 
 * **Every conduit is a storage network cable.** A conduit now links the network blocks (terminals, connectors, buses, the Disk Drive, the Farm Assembler and the rest) and the other conduits beside it, so a run of conduits carries the storage network along with the items, fluids and energy it already moved. No setting: a conduit shows an arm towards a network block like it does towards any other neighbour. Taking a conduit out cuts the network there. A Fluid Intake or Dimensional Output against a conduit puts what no fluid or item conduit takes into the network.

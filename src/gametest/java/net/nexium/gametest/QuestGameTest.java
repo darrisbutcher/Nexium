@@ -102,6 +102,12 @@ public class QuestGameTest {
         player.getInventory().clearContent();
         player.getInventory().add(new ItemStack(q.item(), q.count()));
         Quests.check(player);
+        // Finishing a quest gives nothing yet: the reward waits to be claimed
+        h.assertTrue(Quests.unclaimed(player).contains(q.key()), "a finished quest's reward waits to be claimed");
+        h.assertValueEqual(player.getInventory().countItem(q.item()), q.count(), "nothing is given until it is claimed");
+        h.assertTrue(Quests.claim(player, q.key()), "claiming gives the reward");
+        h.assertTrue(!Quests.claim(player, q.key()), "a reward can be claimed only once");
+        h.assertTrue(!Quests.unclaimed(player).contains(q.key()), "and is no longer waiting");
         Set<Item> allowed = new java.util.HashSet<>(Quests.rewardPool());
         // A roll can be the very item the quest asks for (it then joins that stack), so count everything held beyond what the test put in
         int held = 0;
@@ -177,8 +183,8 @@ public class QuestGameTest {
 
     @GameTest(maxTicks = 20)
     public void theStateTravelsToTheScreen(GameTestHelper h) {
-        QuestStatePayload payload = new QuestStatePayload(true, List.of(new QuestStatePayload.Entry("storage.connector", 1, true),
-                new QuestStatePayload.Entry("power.conduit", 3, false)));
+        QuestStatePayload payload = new QuestStatePayload(true, List.of(new QuestStatePayload.Entry("storage.connector", 1, true, true),
+                new QuestStatePayload.Entry("power.conduit", 3, false, false)));
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
         QuestStatePayload.STREAM_CODEC.encode(buf, payload);
         QuestStatePayload back = QuestStatePayload.STREAM_CODEC.decode(buf);
