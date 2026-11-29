@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "I": "minecraft:iron_ingot",
+    "I": "minecraft:copper_nugget",
     "P": "minecraft:piston",
     "T": "minecraft:crafting_table"
   },

@@ -271,7 +271,7 @@ public class DiskGameTest {
 
     @GameTest
     public void recipes(GameTestHelper h) {
-        ItemStack g = new ItemStack(Items.GLASS), r = new ItemStack(Items.REDSTONE), i = new ItemStack(Items.IRON_INGOT),
+        ItemStack g = new ItemStack(Items.GLASS), r = new ItemStack(Items.REDSTONE), i = new ItemStack(Items.IRON_NUGGET),
                 c = new ItemStack(Items.COPPER_NUGGET), e = ItemStack.EMPTY;
         ItemStack casing = craft(h, List.of(g, r, g, g, e, g, i, i, i));
         h.assertTrue(casing.is(ModItems.DISK_CASING) && casing.getCount() == 2, "glass, redstone and iron make 2 casings");

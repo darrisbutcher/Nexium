@@ -10,7 +10,7 @@
     "S": "minecraft:stone",
     "C": "minecraft:comparator",
     "D": "#nexium:drawers",
-    "G": "minecraft:gold_ingot"
+    "G": "minecraft:gold_nugget"
   },
   "result": {
     "id": "nexium:controller_slave",

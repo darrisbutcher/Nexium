@@ -41,7 +41,7 @@ public class ConduitUnifiedGameTest {
                 'B', Items.BUCKET, 'G', Items.GLASS);
         ItemStack conduits = craft(h, "NCNRHBNGN", key);
         h.assertTrue(conduits.is(ModItems.CONDUIT) && conduits.getCount() == 8, "the Conduit makes 8: " + conduits);
-        var up = Map.<Character, Item>of('R', Items.REDSTONE, 'I', Items.IRON_INGOT, 'P', Items.ENDER_PEARL);
+        var up = Map.<Character, Item>of('R', Items.REDSTONE, 'I', Items.IRON_NUGGET, 'P', Items.ENDER_PEARL);
         ItemStack upgrades = craft(h, "RIRIPIRIR", up);
         h.assertTrue(upgrades.is(ModItems.ADVANCED_CONDUIT_UPGRADE) && upgrades.getCount() == 4, "the Advanced Conduit Upgrade makes 4: " + upgrades);
         var old = Map.<Character, Item>of('N', Items.IRON_NUGGET, 'G', Items.GLASS, 'H', Items.HOPPER);

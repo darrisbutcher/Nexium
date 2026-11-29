@@ -9,7 +9,7 @@
   "key": {
     "G": "minecraft:glass",
     "R": "minecraft:redstone",
-    "I": "minecraft:iron_ingot"
+    "I": "minecraft:iron_nugget"
   },
   "result": {
     "id": "nexium:disk_casing",

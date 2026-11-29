@@ -222,8 +222,8 @@ public class FreezerGameTest {
     @GameTest
     public void freezerRecipeAndIceRecipes(GameTestHelper h) {
         ItemStack freezer = craft(h, List.of(new ItemStack(Items.PACKED_ICE), new ItemStack(Items.PACKED_ICE), new ItemStack(Items.PACKED_ICE),
-                new ItemStack(Items.IRON_INGOT), new ItemStack(Items.CAULDRON), new ItemStack(Items.IRON_INGOT),
-                new ItemStack(Items.IRON_INGOT), new ItemStack(Items.IRON_INGOT), new ItemStack(Items.IRON_INGOT)));
+                new ItemStack(Items.IRON_NUGGET), new ItemStack(Items.CAULDRON), new ItemStack(Items.IRON_NUGGET),
+                new ItemStack(Items.IRON_NUGGET), new ItemStack(Items.IRON_NUGGET), new ItemStack(Items.IRON_NUGGET)));
         h.assertTrue(freezer.is(ModBlocks.FREEZER.asItem()), "the Freezer recipe");
         // Forwards (vanilla) and backwards (ours)
         h.assertValueEqual(craft(h, repeat(Items.ICE, 9)).getItem(), Items.PACKED_ICE, "9 ice make packed ice");

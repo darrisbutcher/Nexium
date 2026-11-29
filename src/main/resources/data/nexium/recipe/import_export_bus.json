@@ -7,7 +7,7 @@
     "III"
   ],
   "key": {
-    "I": "minecraft:iron_ingot",
+    "I": "minecraft:iron_nugget",
     "H": "minecraft:hopper",
     "C": "minecraft:copper_ingot",
     "S": "nexium:storage_connector"

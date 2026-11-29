@@ -10,7 +10,7 @@
     "S": "minecraft:stone",
     "P": "minecraft:piston",
     "D": "#nexium:drawers",
-    "I": "minecraft:iron_ingot"
+    "I": "minecraft:iron_nugget"
   },
   "result": {
     "id": "nexium:compacting_drawer",

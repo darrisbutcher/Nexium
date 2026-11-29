@@ -202,7 +202,7 @@ public class RecipeTweaksGameTest {
                 "obsidian, lava buckets and an eye of ender make the Infinite Lava Source");
         h.assertTrue(craft(h, 3, 3, grid("OLOLSLOLO", lava)).isEmpty(), "a nether star no longer does");
 
-        var elevator = java.util.Map.<Character, Item>of('B', Items.CHISELED_DEEPSLATE, 'I', Items.IRON_INGOT, 'R', Items.REDSTONE_BLOCK,
+        var elevator = java.util.Map.<Character, Item>of('B', Items.CHISELED_DEEPSLATE, 'I', Items.IRON_NUGGET, 'R', Items.REDSTONE_BLOCK,
                 'P', Items.POLISHED_BLACKSTONE);
         h.assertTrue(makesItem(craft(h, 3, 3, grid("BBBIRII I", elevator)), net.nexium.registry.ModBlocks.ELEVATOR.asItem(), 2),
                 "chiseled deepslate, iron and a redstone block make 2 Elevators");

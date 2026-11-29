@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "I": "minecraft:iron_ingot",
+    "I": "minecraft:iron_nugget",
     "L": "minecraft:lapis_lazuli",
     "R": "minecraft:redstone"
   },

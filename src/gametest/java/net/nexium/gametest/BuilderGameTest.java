@@ -421,7 +421,7 @@ public class BuilderGameTest {
 
     @GameTest
     public void recipesUpgradeAndKeepSettings(GameTestHelper h) {
-        ItemStack paper = new ItemStack(Items.PAPER), lapis = new ItemStack(Items.LAPIS_LAZULI), iron = new ItemStack(Items.IRON_INGOT);
+        ItemStack paper = new ItemStack(Items.PAPER), lapis = new ItemStack(Items.LAPIS_LAZULI), iron = new ItemStack(Items.IRON_NUGGET);
         ItemStack ironBuilder = craft(h, List.of(paper, lapis, paper, iron, new ItemStack(Items.GOLD_NUGGET), iron, iron, ItemStack.EMPTY, iron));
         h.assertTrue(ironBuilder.is(BuilderItem.of(BuilderTier.IRON)), "paper, lapis, gold nugget and iron make an Iron builder");
         BuilderSettings.cycleMode(ironBuilder);
