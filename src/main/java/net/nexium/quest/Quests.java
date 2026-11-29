@@ -34,7 +34,7 @@ public final class Quests {
             b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
 
     /** Items that make no sense as a gift. */
-    private static final java.util.Set<String> NOT_REWARDS = java.util.Set.of("guide", "captured_mob", "spent_fuel_rod");
+    private static final java.util.Set<String> NOT_REWARDS = java.util.Set.of("guide", "captured_mob", "spent_fuel_rod", "pattern");
 
     private static List<Item> pool;
 
@@ -133,7 +133,7 @@ public final class Quests {
     /** Gives the random items for a finished quest and says so in chat. */
     private static void reward(ServerPlayer player, Chapter chapter, Quest quest) {
         RandomSource random = player.getRandom();
-        List<ItemStack> given = rollDistinct(random, chapter.tier());
+        List<ItemStack> given = rollTiered(random);
         Component list = Component.empty();
         for (int i = 0; i < given.size(); i++) {
             ItemStack stack = given.get(i);
@@ -147,29 +147,46 @@ public final class Quests {
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.2F);
     }
 
+    private static java.util.Map<Integer, List<Item>> tiers;
+
     /**
-     * {@code count} random items from the pool, all different: a roll that lands on an item already rolled is rolled again (one item each,
-     * never a stack of two).
+     * The reward items of tier 1, 2 and 3, from {@code data/nexium/quest_reward_tiers.json}: basic parts and iron-tier things in 1, gold and
+     * diamond-tier things and most machines in 2, Nexium, netherite and the top machines in 3. An item of the reward pool that is not listed
+     * counts as tier 2 (a game test keeps the list complete).
      */
-    public static List<ItemStack> rollDistinct(RandomSource random, int count) {
-        List<Item> items = rewardPool();
+    public static synchronized java.util.Map<Integer, List<Item>> rewardTiers() {
+        if (tiers == null) {
+            java.util.Map<Integer, List<Item>> out = new java.util.HashMap<>();
+            for (int t = 1; t <= 3; t++) out.put(t, new ArrayList<>());
+            java.util.Set<Item> listed = new java.util.HashSet<>();
+            try (java.io.InputStream in = Quests.class.getResourceAsStream("/data/nexium/quest_reward_tiers.json")) {
+                if (in == null) throw new java.io.IOException("quest_reward_tiers.json is missing");
+                com.google.gson.JsonObject root = new com.google.gson.Gson().fromJson(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8), com.google.gson.JsonObject.class);
+                for (int t = 1; t <= 3; t++) {
+                    for (var e : root.getAsJsonArray(String.valueOf(t))) {
+                        Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse("nexium:" + e.getAsString()));
+                        if (rewardPool().contains(item) && listed.add(item)) out.get(t).add(item);
+                    }
+                }
+            } catch (java.io.IOException | RuntimeException e) {
+                Nexium.LOG.error("Could not read the quest reward tiers", e);
+            }
+            for (Item item : rewardPool()) if (!listed.contains(item)) out.get(2).add(item);
+            java.util.Map<Integer, List<Item>> frozen = new java.util.HashMap<>();
+            out.forEach((t, list) -> frozen.put(t, List.copyOf(list)));
+            tiers = frozen;
+        }
+        return tiers;
+    }
+
+    /** A quest's reward: one random item of tier 1, one of tier 2 and one of tier 3. */
+    public static List<ItemStack> rollTiered(RandomSource random) {
         List<ItemStack> out = new ArrayList<>();
-        for (int i = 0; i < Math.min(count, items.size()); i++) {
-            ItemStack stack = roll(random);
-            while (contains(out, stack)) stack = roll(random);
-            out.add(stack);
+        for (int t = 1; t <= 3; t++) {
+            List<Item> items = rewardTiers().get(t);
+            if (!items.isEmpty()) out.add(new ItemStack(items.get(random.nextInt(items.size()))));
         }
         return out;
-    }
-
-    private static boolean contains(List<ItemStack> stacks, ItemStack stack) {
-        for (ItemStack have : stacks) if (ItemStack.isSameItemSameComponents(have, stack)) return true;
-        return false;
-    }
-
-    private static ItemStack roll(RandomSource random) {
-        List<Item> items = rewardPool();
-        return new ItemStack(items.get(random.nextInt(items.size())));
     }
 
     /** Sends the player the state of the whole book. {@code open} makes the client open the screen. */

@@ -202,7 +202,7 @@ public class QuestScreen extends Screen {
             g.fill(left + PANEL_W - 8, thumbY, left + PANEL_W - 5, thumbY + thumb, 0xFF8C8CAA);
         }
         // Footer: the reward, and that nothing is locked
-        g.text(font, Component.translatable("screen.nexium.quests.reward", c.tier()), x, top + panelH - 22, GOLD, false);
+        g.text(font, Component.translatable("screen.nexium.quests.reward"), x, top + panelH - 22, GOLD, false);
         g.text(font, font.plainSubstrByWidth(Component.translatable("screen.nexium.quests.hint").getString(), PANEL_W - PAD * 2), left + PAD, top + panelH - 12, DIM, false);
     }
 }

@@ -3,6 +3,12 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.34.9
+
+* **Tiered quest rewards.** Every quest still gives 3 items, but now one of each tier: one random item of **tier 1** (basic parts, iron-tier tools, cables, early farms), one of **tier 2** (gold and diamond things, most machines and the
+  autocrafting blocks) and one of **tier 3** (Nexium, netherite, the Redstone Reactor and other top machines). The tiers are in `data/nexium/quest_reward_tiers.json` (38 items in tier 3, 73 in tier 2, 48 in tier 1); a game test makes sure
+  every reward item is in exactly one. The unencoded Pattern is no longer a possible reward.
+
 ## 1.34.8
 
 * **An On/Off switch for the Charging Station.** The same button the farms, the Freezer and the Nexus Furnace have, beside the Inventory label of its screen. Off, the station does not charge its cells; the switch is kept when the station is broken and picked up, and when the world saves.
