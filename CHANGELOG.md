@@ -3,6 +3,11 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.2
+
+* **Each quest reward item is given once.** The game remembers on the player which reward items they have received and never rolls one of them again, so every claim brings new items. Once fewer than 3 ordinary items are left to give, they are all forgotten and can come up again. The farms (the one-block farms, the Piglin Barter Farm and the Villager Breeder) are given only once ever, and are never forgotten.
+* **Fewer things as rewards.** The disks, disk parts and casing and the Disk Drive, the barrels, every upgrade, the builders, the filters, the Storage and Filtered Connectors, the Level Emitter, the Import/Export Bus, the Conduit Scanner, the Redstone Fuel Rod and the Diamond Nugget are no longer rewards (103 items remain in the pool, listed in `quest_reward_weights.json`).
+
 ## 1.35.1
 
 * **Quest rewards are claimed by hand.** A quest still finishes by itself when its goal is met (it counts for the chapter at once), but nothing is given until you press the gold **Claim** button on it in the quest book. The 3 weighted random items are rolled when you claim. A finished quest's reward waits, also through death and relogging; quests finished before this version were already paid.
