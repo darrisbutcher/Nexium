@@ -121,6 +121,36 @@ public class QuestGameTest {
         h.succeed();
     }
 
+    @GameTest(maxTicks = 100)
+    public void noRewardItemComesTwiceUntilTheyRunOutAndFarmsNeverRepeat(GameTestHelper h) {
+        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(11);
+        Set<Item> seen = new java.util.HashSet<>();
+        Set<Item> farms = new java.util.HashSet<>();
+        long ordinary = Quests.rewardPool().stream().filter(i -> !Quests.isFarm(i)).count();
+        int rolls = (int) (ordinary / 3) - 1;
+        for (int r = 0; r < rolls; r++) {
+            for (ItemStack s : Quests.rollFor(player, random)) h.assertTrue(seen.add(s.getItem()), s + " was given twice before the items ran out");
+        }
+        // Many more rewards than there are items: ordinary items start over, but a farm never comes twice
+        for (int r = 0; r < 400; r++) {
+            for (ItemStack s : Quests.rollFor(player, random)) if (Quests.isFarm(s.getItem())) h.assertTrue(farms.add(s.getItem()), s + " (a farm) was given twice");
+        }
+        h.assertTrue(farms.stream().allMatch(Quests::isFarm) && !farms.isEmpty(), "farms were given");
+        h.succeed();
+    }
+
+    @GameTest
+    public void someItemsAreNeverRewards(GameTestHelper h) {
+        var paths = Quests.rewardPool().stream().map(i -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i).getPath()).toList();
+        for (String path : paths) {
+            for (String part : List.of("disk", "_part", "barrel", "upgrade", "builder", "filter", "connector", "scanner", "emitter", "import_export_bus", "fuel_rod", "diamond_nugget", "drawer_key")) {
+                h.assertTrue(!path.contains(part), path + " is not a reward item");
+            }
+        }
+        h.succeed();
+    }
+
     @GameTest
     public void aRewardIsThreeDifferentItemsOneOfEach(GameTestHelper h) {
         net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(7);

@@ -38,7 +38,20 @@ public final class Quests {
             b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
 
     /** Items that make no sense as a gift. */
-    private static final java.util.Set<String> NOT_REWARDS = java.util.Set.of("guide", "captured_mob", "spent_fuel_rod", "pattern");
+    private static final java.util.Set<String> NOT_REWARDS = java.util.Set.of("guide", "captured_mob", "spent_fuel_rod", "pattern",
+            "conduit_scanner", "level_emitter", "import_export_bus", "redstone_fuel_rod", "diamond_nugget", "drawer_key");
+    /** Parts of a name that keep an item out of the rewards: the disks and their parts, barrels, every upgrade, builders, filters and connectors. */
+    private static final java.util.List<String> NOT_REWARD_NAMES = java.util.List.of("disk", "_part", "barrel", "upgrade", "builder", "filter", "connector");
+
+    /** Whether an item is a farm (a one-block farm or the barter and breeder farms): each is given as a reward only once, ever. */
+    public static boolean isFarm(Item item) {
+        String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath();
+        return path.endsWith("_farm") || path.equals("piglin_barter") || path.equals("villager_breeder");
+    }
+
+    /** The reward items this player has received (kept through death). Farms stay in it for good; the rest are forgotten once the pool runs low. */
+    private static final AttachmentType<List<String>> RECEIVED = AttachmentRegistry.create(Nexium.id("quest_rewards_received"),
+            b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
 
     private static List<Item> pool;
 
@@ -59,6 +72,7 @@ public final class Quests {
         // Bulk blocks make poor gifts: no Compressed, Double and Triple Compressed blocks, and no drawers (the wooden ones, the Fluid
         // Drawer, the Compacting Drawer and the Drawer Controller)
         if (path.contains("compressed") || path.contains("drawer")) return;
+        for (String part : NOT_REWARD_NAMES) if (path.contains(part)) return;
         if (!NOT_REWARDS.contains(path) && !out.contains(item)) out.add(item);
     }
 
@@ -161,7 +175,7 @@ public final class Quests {
     /** Gives the random items for a finished quest and says so in chat. */
     private static void reward(ServerPlayer player, Chapter chapter, Quest quest) {
         RandomSource random = player.getRandom();
-        List<ItemStack> given = rollDistinct(random, REWARD_ITEMS);
+        List<ItemStack> given = rollFor(player, random);
         Component list = Component.empty();
         for (int i = 0; i < given.size(); i++) {
             ItemStack stack = given.get(i);
@@ -207,12 +221,13 @@ public final class Quests {
     }
 
     /** One item from the pool, picked by weight. */
-    private static ItemStack roll(RandomSource random) {
+    private static ItemStack roll(RandomSource random, Set<Item> excluded) {
         var all = rewardWeights();
         int total = 0;
-        for (int w : all.values()) total += w;
+        for (var e : all.entrySet()) if (!excluded.contains(e.getKey())) total += e.getValue();
         int pick = random.nextInt(total);
         for (var e : all.entrySet()) {
+            if (excluded.contains(e.getKey())) continue;
             pick -= e.getValue();
             if (pick < 0) return new ItemStack(e.getKey());
         }
@@ -221,13 +236,43 @@ public final class Quests {
 
     /** A quest's reward: {@code count} weighted random items, all different (a roll that repeats an item is rolled again). */
     public static List<ItemStack> rollDistinct(RandomSource random, int count) {
+        return rollDistinct(random, count, Set.of());
+    }
+
+    /** Like {@link #rollDistinct(RandomSource, int)}, but never an item of {@code excluded}. */
+    public static List<ItemStack> rollDistinct(RandomSource random, int count, Set<Item> excluded) {
+        Set<Item> skip = new java.util.HashSet<>(excluded);
         List<ItemStack> out = new ArrayList<>();
-        for (int i = 0; i < Math.min(count, rewardPool().size()); i++) {
-            ItemStack stack = roll(random);
-            while (contains(out, stack)) stack = roll(random);
+        for (int i = 0; i < count; i++) {
+            if (skip.size() >= rewardPool().size()) break;
+            ItemStack stack = roll(random, skip);
             out.add(stack);
+            skip.add(stack.getItem());
         }
         return out;
+    }
+
+    /**
+     * What a player has not been given yet is rolled from: every item they have not received. Once fewer than a reward's worth of
+     * ordinary items are left, the ordinary ones are forgotten and can come up again; farms are never forgotten.
+     */
+    public static Set<Item> receivedItems(ServerPlayer player) {
+        Set<Item> out = new java.util.HashSet<>();
+        for (String id : player.getAttachedOrElse(RECEIVED, List.<String>of())) {
+            net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.parse(id)).ifPresent(out::add);
+        }
+        return out;
+    }
+
+    /** Rolls a reward for a player from the items they have not received, and remembers it. */
+    public static List<ItemStack> rollFor(ServerPlayer player, RandomSource random) {
+        Set<Item> received = receivedItems(player);
+        long ordinaryLeft = rewardPool().stream().filter(i -> !isFarm(i) && !received.contains(i)).count();
+        if (ordinaryLeft < REWARD_ITEMS) received.removeIf(i -> !isFarm(i));
+        List<ItemStack> given = rollDistinct(random, REWARD_ITEMS, received);
+        for (ItemStack s : given) received.add(s.getItem());
+        player.setAttached(RECEIVED, received.stream().map(i -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i).toString()).sorted().toList());
+        return given;
     }
 
     private static boolean contains(List<ItemStack> stacks, ItemStack stack) {
