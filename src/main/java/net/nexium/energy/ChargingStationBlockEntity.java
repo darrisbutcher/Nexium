@@ -46,6 +46,12 @@ public class ChargingStationBlockEntity extends BlockEntity implements ExtendedM
 
     public EnergyBuffer energy() { return energy; }
 
+    /** The battery cell in the screen's slot: backup power when the buffer runs low. */
+    private final net.nexium.energy.MachineCell cell = new net.nexium.energy.MachineCell(this::setChanged);
+
+    public net.nexium.energy.MachineCell cell() { return cell; }
+
+
     public SimpleContainer slots() { return slots; }
 
     /** Switched off from its screen: the cells are not charged (kept in the dropped item). */
@@ -59,7 +65,10 @@ public class ChargingStationBlockEntity extends BlockEntity implements ExtendedM
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, ChargingStationBlockEntity station) {
-        if (!station.off) station.charge();
+        if (!station.off) {
+            station.cell.topUp(station.energy);
+            station.charge();
+        }
     }
 
     /** How many slots hold something that can still take charge. */
@@ -108,13 +117,17 @@ public class ChargingStationBlockEntity extends BlockEntity implements ExtendedM
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
-        if (level != null) Containers.dropContents(level, pos, slots);
+        if (level != null) {
+            Containers.dropContents(level, pos, slots);
+            cell.drop(level, pos);
+        }
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putLong("energy", energy.stored());
+        cell.save(output);
         output.putBoolean("off", off);
         List<ItemStack> list = new ArrayList<>();
         for (int i = 0; i < SLOTS; i++) list.add(slots.getItem(i));
@@ -125,6 +138,7 @@ public class ChargingStationBlockEntity extends BlockEntity implements ExtendedM
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         energy.set(input.getLongOr("energy", 0L));
+        cell.load(input);
         off = input.getBooleanOr("off", false);
         List<ItemStack> list = input.read("slots", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of());
         for (int i = 0; i < SLOTS; i++) slots.setItem(i, i < list.size() ? list.get(i) : ItemStack.EMPTY);

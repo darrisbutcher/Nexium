@@ -41,7 +41,7 @@ public class QuestGameTest {
     @GameTest
     public void theQuestBookIsCompleteAndHasText(GameTestHelper h) {
         List<Chapter> chapters = QuestBook.chapters();
-        h.assertTrue(chapters.size() == 12, "twelve chapters, found " + chapters.size());
+        h.assertTrue(chapters.size() == 13, "thirteen chapters, found " + chapters.size());
         JsonObject lang = lang();
         Set<String> keys = new HashSet<>();
         for (Chapter c : chapters) {
@@ -63,34 +63,38 @@ public class QuestGameTest {
         for (Quest q : c.quests()) p.getInventory().add(new ItemStack(q.item(), q.count()));
     }
 
-    @GameTest(maxTicks = 40)
-    public void nothingIsLockedAndQuestsCountWhatIsAlreadyDone(GameTestHelper h) {
+    @GameTest(maxTicks = 80)
+    public void chaptersOpenOneAfterAnotherAndCountWhatIsAlreadyDone(GameTestHelper h) {
         ServerPlayer player = h.makeMockServerPlayerInLevel();
         List<Chapter> chapters = QuestBook.chapters();
         h.assertTrue(Quests.done(player).isEmpty(), "nothing is done at the start");
-        // A quest of the fourth chapter counts at once, with nothing done in the first three
+        h.assertValueEqual(Quests.openChapters(Quests.done(player)), 1, "only the first chapter is open");
+        // An item of the fourth chapter, held with nothing done before it: it waits
         Quest later = chapters.get(3).quests().getFirst();
         player.getInventory().add(new ItemStack(later.item(), later.count()));
-        List<Quest> done = Quests.check(player);
-        h.assertTrue(done.stream().anyMatch(q -> q.key().equals(later.key())), "a later chapter's quest counts with nothing done before it: " + done);
-        h.assertTrue(Quests.done(player).contains(later.key()), "and is remembered");
-        // Any other quest, in any order: one from the last chapter, and one from the second
-        Quest last = chapters.getLast().quests().get(2);
-        Quest second = chapters.get(1).quests().get(3);
-        player.getInventory().clearContent(); // the first check's random rewards may have filled the inventory
-        player.getInventory().add(new ItemStack(last.item(), last.count()));
-        player.getInventory().add(new ItemStack(second.item(), second.count()));
-        List<Quest> more = Quests.check(player);
-        // (The first check paid random rewards, and one of them can be the very item of one of these two quests, which then finished
-        // at once and is not in this result: what counts is that both are done.)
-        h.assertTrue(Quests.done(player).contains(last.key()) && Quests.done(player).contains(second.key()),
-                "quests of the last and the second chapter count too, in any order: " + more + ", done: " + Quests.done(player));
-        // A whole chapter, then nothing is done twice (a random reward can finish a quest too, so the check goes round until nothing is left)
-        player.getInventory().clearContent(); // earlier steps (and their rewards) must not crowd out the whole chapter
+        h.assertTrue(Quests.check(player).isEmpty(), "a later chapter's quest does not count while the chapters before it are not done");
+        // The first chapter, held: done, and the second opens in the same pass (its items are not held yet)
+        player.getInventory().clearContent();
         give(player, chapters.get(0));
         Quests.check(player);
         for (Quest q : chapters.get(0).quests()) h.assertTrue(Quests.done(player).contains(q.key()), "the first chapter's quest " + q.key() + " is done");
+        h.assertValueEqual(Quests.openChapters(Quests.done(player)), 2, "the second chapter is open now");
         h.assertTrue(Quests.check(player).isEmpty(), "nothing is done twice");
+        // The second and the third chapter held at once: both finish in one check, one after the other
+        player.getInventory().clearContent();
+        give(player, chapters.get(1));
+        give(player, chapters.get(2));
+        Quests.check(player);
+        for (int c = 1; c <= 2; c++) for (Quest q : chapters.get(c).quests()) h.assertTrue(Quests.done(player).contains(q.key()), "quest " + q.key() + " is done");
+        h.assertValueEqual(Quests.openChapters(Quests.done(player)), 4, "the fourth chapter is open");
+        // The rest, one chapter at a time: the book finishes in order
+        for (int c = 3; c < chapters.size(); c++) {
+            player.getInventory().clearContent();
+            give(player, chapters.get(c));
+            Quests.check(player);
+            for (Quest q : chapters.get(c).quests()) h.assertTrue(Quests.done(player).contains(q.key()), "quest " + q.key() + " is done");
+        }
+        h.assertValueEqual(Quests.openChapters(Quests.done(player)), chapters.size(), "every chapter is open at the end");
         h.succeed();
     }
 
@@ -117,7 +121,7 @@ public class QuestGameTest {
             held += stack.getCount();
         }
         int rewards = held - q.count();
-        h.assertTrue(rewards >= 3, "three items were given: " + rewards);
+        h.assertTrue(rewards >= Quests.REWARD_ITEMS, "the reward was given: " + rewards);
         h.succeed();
     }
 
@@ -128,7 +132,7 @@ public class QuestGameTest {
         Set<Item> seen = new java.util.HashSet<>();
         Set<Item> farms = new java.util.HashSet<>();
         long ordinary = Quests.rewardPool().stream().filter(i -> !Quests.isFarm(i)).count();
-        int rolls = (int) (ordinary / 3) - 1;
+        int rolls = (int) ordinary / Quests.REWARD_ITEMS - 1;
         for (int r = 0; r < rolls; r++) {
             for (ItemStack s : Quests.rollFor(player, random)) h.assertTrue(seen.add(s.getItem()), s + " was given twice before the items ran out");
         }
@@ -137,6 +141,32 @@ public class QuestGameTest {
             for (ItemStack s : Quests.rollFor(player, random)) if (Quests.isFarm(s.getItem())) h.assertTrue(farms.add(s.getItem()), s + " (a farm) was given twice");
         }
         h.assertTrue(farms.stream().allMatch(Quests::isFarm) && !farms.isEmpty(), "farms were given");
+        h.succeed();
+    }
+
+    @GameTest
+    public void toolAndArmorRewardsHaveEveryEnchantment(GameTestHelper h) {
+        var registries = h.getLevel().registryAccess();
+        net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(5);
+        var enchantments = registries.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        for (Item item : List.of(Items.DIAMOND_PICKAXE, Items.DIAMOND_SWORD, Items.DIAMOND_CHESTPLATE, Items.BOW, net.nexium.registry.ModItems.NEXIUM_BOOTS)) {
+            ItemStack stack = new ItemStack(item);
+            Quests.enchantFully(stack, registries, random);
+            var held = stack.getEnchantments();
+            h.assertTrue(!held.isEmpty(), item + " is enchanted");
+            enchantments.listElements().forEach(e -> {
+                if (e.is(net.minecraft.tags.EnchantmentTags.CURSE) || !e.value().canEnchant(new ItemStack(item))) return;
+                boolean blocked = false;
+                for (var other : held.keySet()) if (!net.minecraft.world.item.enchantment.Enchantment.areCompatible(e, other)) blocked = true;
+                h.assertTrue(held.getLevel(e) == e.value().getMaxLevel() || blocked, item + " has " + e.getRegisteredName() + " at its top level or a rival of it");
+            });
+        }
+        ItemStack aiot = new ItemStack(net.nexium.registry.ModItems.AIOTS.get(net.nexium.aiot.AiotTier.DIAMOND));
+        Quests.enchantFully(aiot, registries, random);
+        h.assertTrue(!aiot.getEnchantments().isEmpty() && aiot.has(net.nexium.registry.ModComponents.INACTIVE_ENCHANTMENTS), "an AIOT keeps Fortune and Silk Touch, one of them inactive");
+        ItemStack stick = new ItemStack(Items.STICK);
+        Quests.enchantFully(stick, registries, random);
+        h.assertTrue(stick.getEnchantments().isEmpty(), "things that are not tools are left alone");
         h.succeed();
     }
 
@@ -155,7 +185,7 @@ public class QuestGameTest {
     public void aRewardIsThreeDifferentItemsOneOfEach(GameTestHelper h) {
         net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(7);
         for (int run = 0; run < 2000; run++) {
-            List<ItemStack> given = Quests.rollDistinct(random, Quests.REWARD_ITEMS);
+            List<ItemStack> given = Quests.rollDistinct(random, 3);
             h.assertValueEqual(given.size(), 3, "three items");
             for (int i = 0; i < given.size(); i++) {
                 h.assertValueEqual(given.get(i).getCount(), 1, "one of each, never combined");

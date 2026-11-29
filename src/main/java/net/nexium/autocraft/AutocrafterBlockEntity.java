@@ -72,6 +72,12 @@ public class AutocrafterBlockEntity extends BlockEntity implements ExtendedMenuP
 
     public EnergyBuffer energy() { return energy; }
 
+    /** The battery cell in the screen's slot: backup power when the buffer runs low. */
+    private final net.nexium.energy.MachineCell cell = new net.nexium.energy.MachineCell(this::setChanged);
+
+    public net.nexium.energy.MachineCell cell() { return cell; }
+
+
     public SimpleContainer patterns() { return patterns; }
 
     public int started() { return started; }
@@ -101,6 +107,7 @@ public class AutocrafterBlockEntity extends BlockEntity implements ExtendedMenuP
 
     private void tick() {
         if (pending.isEmpty()) return;
+        cell.topUp(energy);
         if (ticksLeft > 0) {
             ticksLeft--;
             return;
@@ -258,6 +265,7 @@ public class AutocrafterBlockEntity extends BlockEntity implements ExtendedMenuP
         super.preRemoveSideEffects(pos, state);
         if (level != null) {
             Containers.dropContents(level, pos, patterns);
+            cell.drop(level, pos);
             for (ItemStack stack : pending) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
         }
     }
@@ -266,6 +274,7 @@ public class AutocrafterBlockEntity extends BlockEntity implements ExtendedMenuP
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putLong("energy", energy.stored());
+        cell.save(output);
         List<ItemStack> list = new ArrayList<>();
         for (int i = 0; i < SLOTS; i++) list.add(patterns.getItem(i));
         output.store("patterns", ItemStack.OPTIONAL_CODEC.listOf(), list);
@@ -278,6 +287,7 @@ public class AutocrafterBlockEntity extends BlockEntity implements ExtendedMenuP
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         energy.set(input.getLongOr("energy", 0L));
+        cell.load(input);
         List<ItemStack> list = input.read("patterns", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of());
         for (int i = 0; i < SLOTS; i++) patterns.setItem(i, i < list.size() ? list.get(i) : ItemStack.EMPTY);
         pending.clear();

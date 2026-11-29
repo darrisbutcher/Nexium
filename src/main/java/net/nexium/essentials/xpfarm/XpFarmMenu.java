@@ -4,6 +4,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
@@ -18,10 +20,12 @@ import org.jspecify.annotations.Nullable;
  * player's own. Values travel as 16-bit numbers, so the bank and the energy are each sent as two halves of 15 bits.
  */
 public class XpFarmMenu extends AbstractContainerMenu {
-    public static final int WIDTH = 176, HEIGHT = 204;
+    public static final int WIDTH = 176, HEIGHT = 224;
     /** Switches the machine off or on. */
     public static final int BTN_SWITCH = 9;
-    public static final int INVENTORY_TOP = 122;
+    public static final int INVENTORY_TOP = 142;
+    /** The slot for a battery cell (backup power), in a row of its own under the buttons. */
+    public static final int CELL_X = 8, CELL_Y = 112;
     /** Buttons: collect everything, or just enough for 1 or 10 levels. */
     public static final int BTN_COLLECT_ALL = 0, BTN_LEVEL_1 = 1, BTN_LEVEL_10 = 2;
     /** Menu buttons: step the overclock forward or back. */
@@ -36,15 +40,15 @@ public class XpFarmMenu extends AbstractContainerMenu {
 
     /** Client side. */
     public XpFarmMenu(int id, Inventory inventory, BlockPos pos) {
-        this(id, inventory, null, pos);
+        this(id, inventory, null, new SimpleContainer(1), pos);
     }
 
     /** Server side. */
     public XpFarmMenu(int id, Inventory inventory, XpFarmBlockEntity farm) {
-        this(id, inventory, farm, farm.getBlockPos());
+        this(id, inventory, farm, farm.cell().container(), farm.getBlockPos());
     }
 
-    private XpFarmMenu(int id, Inventory inventory, @Nullable XpFarmBlockEntity farm, BlockPos pos) {
+    private XpFarmMenu(int id, Inventory inventory, @Nullable XpFarmBlockEntity farm, Container cellContainer, BlockPos pos) {
         super(ModMenus.XP_FARM, id);
         this.farm = farm;
         this.pos = pos;
@@ -52,6 +56,7 @@ public class XpFarmMenu extends AbstractContainerMenu {
             for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, INVENTORY_TOP + row * 18));
         }
         for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, INVENTORY_TOP + 58));
+        addSlot(net.nexium.energy.MachineCell.slot(cellContainer, CELL_X, CELL_Y));
         data = farm == null ? new SimpleContainerData(D_COUNT) : new ContainerData() {
             @Override
             public int get(int index) {
@@ -120,6 +125,20 @@ public class XpFarmMenu extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        return ItemStack.EMPTY;
+        int cell = slots.size() - 1;
+        Slot slot = slots.get(index);
+        if (!slot.hasItem()) return ItemStack.EMPTY;
+        ItemStack stack = slot.getItem();
+        ItemStack original = stack.copy();
+        if (index == cell) {
+            if (!moveItemStackTo(stack, 0, cell, true)) return ItemStack.EMPTY;
+        } else if (stack.getItem() instanceof net.nexium.energy.BatteryCellItem) {
+            if (!moveItemStackTo(stack, cell, cell + 1, false)) return ItemStack.EMPTY;
+        } else {
+            return ItemStack.EMPTY;
+        }
+        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
+        else slot.setChanged();
+        return stack.getCount() == original.getCount() ? ItemStack.EMPTY : original;
     }
 }

@@ -20,6 +20,8 @@ public class NexusFurnaceMenu extends AbstractContainerMenu {
     public static final int BTN_SWITCH = 9;
     public static final int INPUT_X = 16, INPUT_Y = 18, OUTPUT_Y = 44;
     public static final int INVENTORY_TOP = 108;
+    /** The slot for a battery cell (backup power), right of the status lines. */
+    public static final int CELL_X = 150, CELL_Y = 78;
     public static final int BTN_COLLECT = 0;
     private static final int SLOTS = NexusFurnaceBlockEntity.SLOTS;
     private static final int FIRST_PLAYER_SLOT = NexusFurnaceBlockEntity.SIZE;
@@ -33,15 +35,15 @@ public class NexusFurnaceMenu extends AbstractContainerMenu {
 
     /** Client side. */
     public NexusFurnaceMenu(int id, Inventory inventory, BlockPos pos) {
-        this(id, inventory, new SimpleContainer(NexusFurnaceBlockEntity.SIZE), null);
+        this(id, inventory, new SimpleContainer(NexusFurnaceBlockEntity.SIZE), new SimpleContainer(1), null);
     }
 
     /** Server side. */
     public NexusFurnaceMenu(int id, Inventory inventory, NexusFurnaceBlockEntity furnace) {
-        this(id, inventory, furnace, furnace);
+        this(id, inventory, furnace, furnace.cell().container(), furnace);
     }
 
-    private NexusFurnaceMenu(int id, Inventory inventory, Container container, @Nullable NexusFurnaceBlockEntity furnace) {
+    private NexusFurnaceMenu(int id, Inventory inventory, Container container, Container cellContainer, @Nullable NexusFurnaceBlockEntity furnace) {
         super(ModMenus.NEXUS_FURNACE, id);
         this.container = container;
         this.furnace = furnace;
@@ -60,6 +62,7 @@ public class NexusFurnaceMenu extends AbstractContainerMenu {
             for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, INVENTORY_TOP + row * 18));
         }
         for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, INVENTORY_TOP + 58));
+        addSlot(net.nexium.energy.MachineCell.slot(cellContainer, CELL_X, CELL_Y));
         data = furnace == null ? new SimpleContainerData(D_COUNT) : new ContainerData() {
             @Override
             public int get(int index) {
@@ -125,8 +128,11 @@ public class NexusFurnaceMenu extends AbstractContainerMenu {
         if (!slot.hasItem()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
-        if (index < FIRST_PLAYER_SLOT) {
-            if (!moveItemStackTo(stack, FIRST_PLAYER_SLOT, slots.size(), true)) return ItemStack.EMPTY;
+        int cell = slots.size() - 1;
+        if (index == cell || index < FIRST_PLAYER_SLOT) {
+            if (!moveItemStackTo(stack, FIRST_PLAYER_SLOT, cell, true)) return ItemStack.EMPTY;
+        } else if (stack.getItem() instanceof net.nexium.energy.BatteryCellItem && !slots.get(cell).hasItem()) {
+            if (!moveItemStackTo(stack, cell, cell + 1, false)) return ItemStack.EMPTY;
         } else {
             if (!shareOut(stack)) return ItemStack.EMPTY;
         }

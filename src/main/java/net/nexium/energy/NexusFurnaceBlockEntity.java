@@ -68,6 +68,12 @@ public class NexusFurnaceBlockEntity extends BaseContainerBlockEntity implements
 
     public EnergyBuffer energy() { return energy; }
 
+    /** The battery cell in the screen's slot: backup power when the buffer runs low. */
+    private final net.nexium.energy.MachineCell cell = new net.nexium.energy.MachineCell(this::setChanged);
+
+    public net.nexium.energy.MachineCell cell() { return cell; }
+
+
     public int progress(int slot) { return progress[slot]; }
 
     public int wanting() { return wanting; }
@@ -107,7 +113,10 @@ public class NexusFurnaceBlockEntity extends BaseContainerBlockEntity implements
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, NexusFurnaceBlockEntity furnace) {
         if (furnace.off) return;
-        if (level instanceof ServerLevel server) furnace.work(server);
+        if (level instanceof ServerLevel server) {
+            furnace.cell.topUp(furnace.energy);
+            furnace.work(server);
+        }
     }
 
     /** How often (in ticks) the input slots are shared out again. */
@@ -397,11 +406,18 @@ public class NexusFurnaceBlockEntity extends BaseContainerBlockEntity implements
     }
 
     @Override
+    public void preRemoveSideEffects(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level != null) cell.drop(level, pos);
+    }
+
+    @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putBoolean("off", off);
         ContainerHelper.saveAllItems(output, items);
         output.putLong("energy", energy.stored());
+        cell.save(output);
         output.putIntArray("progress", progress);
         output.putDouble("experience", experience);
         output.putInt("rotation", rotation);
@@ -414,6 +430,7 @@ public class NexusFurnaceBlockEntity extends BaseContainerBlockEntity implements
         items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(input, items);
         energy.set(input.getLongOr("energy", 0L));
+        cell.load(input);
         int[] saved = input.getIntArray("progress").orElse(new int[0]);
         for (int i = 0; i < SLOTS; i++) progress[i] = i < saved.length ? Math.max(0, Math.min(COOK_TICKS, saved[i])) : 0;
         experience = Math.max(0, input.getDoubleOr("experience", 0.0));

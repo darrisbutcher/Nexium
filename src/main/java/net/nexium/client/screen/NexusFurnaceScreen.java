@@ -88,6 +88,7 @@ public class NexusFurnaceScreen extends AbstractContainerScreen<NexusFurnaceMenu
         g.fill(x + 2, y + h - 2, x + w - 1, y + h - 1, SHADOW);
         g.fill(x + w - 2, y + 2, x + w - 1, y + h - 1, SHADOW);
         for (Slot s : menu.slots) slot(g, leftPos + s.x, topPos + s.y);
+        if (!menu.slots.getLast().hasItem()) net.nexium.client.MachineCellUi.hint(g, leftPos + NexusFurnaceMenu.CELL_X, topPos + NexusFurnaceMenu.CELL_Y);
 
         // A bar under each input slot fills as its item cooks
         for (int i = 0; i < NexusFurnaceBlockEntity.SLOTS; i++) {
@@ -113,6 +114,7 @@ public class NexusFurnaceScreen extends AbstractContainerScreen<NexusFurnaceMenu
     @Override
     protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         super.extractTooltip(g, mouseX, mouseY);
+        if (net.nexium.client.MachineCellUi.tip(g, font, hoveredSlot, menu.slots.getLast(), mouseX, mouseY)) return;
         if (isHovering(BAR_X, BAR_Y, BAR_W, BAR_H, mouseX, mouseY)) {
             net.nexium.client.Tooltips.show(g, font, List.of(
                     Component.translatable("screen.nexium.furnace.energy", number(menu.energy()), number(NexusFurnaceBlockEntity.CAPACITY)),

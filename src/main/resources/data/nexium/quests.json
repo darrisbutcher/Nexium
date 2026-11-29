@@ -36,12 +36,6 @@
           "count": 1
         },
         {
-          "id": "disk",
-          "goal": "get",
-          "item": "nexium:16k_storage_disk",
-          "count": 1
-        },
-        {
           "id": "controller",
           "goal": "get",
           "item": "nexium:drawer_controller",
@@ -63,6 +57,66 @@
           "id": "compacting",
           "goal": "get",
           "item": "nexium:compacting_drawer",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "backpack",
+      "icon": "nexium:backpack",
+      "quests": [
+        {
+          "id": "backpack",
+          "goal": "get",
+          "item": "nexium:backpack",
+          "count": 1
+        },
+        {
+          "id": "torch",
+          "goal": "get",
+          "item": "nexium:auto_torch_module",
+          "count": 1
+        },
+        {
+          "id": "feeding",
+          "goal": "get",
+          "item": "nexium:feeding_module",
+          "count": 1
+        },
+        {
+          "id": "compacting",
+          "goal": "get",
+          "item": "nexium:compacting_module",
+          "count": 1
+        },
+        {
+          "id": "restocking",
+          "goal": "get",
+          "item": "nexium:restocking_module",
+          "count": 1
+        },
+        {
+          "id": "crafting",
+          "goal": "get",
+          "item": "nexium:crafting_module",
+          "count": 1
+        },
+        {
+          "id": "compressed",
+          "goal": "get",
+          "item": "nexium:triple_compressed_stone",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "digital",
+      "icon": "nexium:16k_storage_disk",
+      "quests": [
+        {
+          "id": "disk",
+          "goal": "get",
+          "item": "nexium:16k_storage_disk",
           "count": 1
         },
         {
@@ -164,6 +218,102 @@
       ]
     },
     {
+      "id": "batteries",
+      "icon": "nexium:iron_cell",
+      "quests": [
+        {
+          "id": "iron_cell",
+          "goal": "get",
+          "item": "nexium:iron_cell",
+          "count": 1
+        },
+        {
+          "id": "station",
+          "goal": "get",
+          "item": "nexium:charging_station",
+          "count": 1
+        },
+        {
+          "id": "gold_cell",
+          "goal": "get",
+          "item": "nexium:gold_cell",
+          "count": 1
+        },
+        {
+          "id": "diamond_cell",
+          "goal": "get",
+          "item": "nexium:diamond_cell",
+          "count": 1
+        },
+        {
+          "id": "jetpack",
+          "goal": "get",
+          "item": "nexium:jetpack",
+          "count": 1
+        },
+        {
+          "id": "nexium_cell",
+          "goal": "get",
+          "item": "nexium:nexium_cell",
+          "count": 1
+        },
+        {
+          "id": "nexium_battery",
+          "goal": "get",
+          "item": "nexium:nexium_battery",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "fluids",
+      "icon": "nexium:fluid_conduit",
+      "quests": [
+        {
+          "id": "tank",
+          "goal": "get",
+          "item": "nexium:iron_fluid_tank",
+          "count": 1
+        },
+        {
+          "id": "fluid_drawer",
+          "goal": "get",
+          "item": "nexium:fluid_drawer_1x1",
+          "count": 1
+        },
+        {
+          "id": "intake",
+          "goal": "get",
+          "item": "nexium:fluid_intake",
+          "count": 1
+        },
+        {
+          "id": "scanner",
+          "goal": "get",
+          "item": "nexium:conduit_scanner",
+          "count": 1
+        },
+        {
+          "id": "speed",
+          "goal": "get",
+          "item": "nexium:conduit_speed_upgrade",
+          "count": 1
+        },
+        {
+          "id": "advanced",
+          "goal": "get",
+          "item": "nexium:advanced_conduit_upgrade",
+          "count": 1
+        },
+        {
+          "id": "diamond_tank",
+          "goal": "get",
+          "item": "nexium:diamond_fluid_tank",
+          "count": 1
+        }
+      ]
+    },
+    {
       "id": "farms",
       "icon": "nexium:farm_assembler",
       "quests": [
@@ -208,6 +358,150 @@
           "goal": "get",
           "item": "nexium:hostile_mob_switch",
           "count": 1
+        }
+      ]
+    },
+    {
+      "id": "morefarms",
+      "icon": "nexium:tree_farm",
+      "quests": [
+        {
+          "id": "tree",
+          "goal": "get",
+          "item": "nexium:tree_farm",
+          "count": 1
+        },
+        {
+          "id": "livestock",
+          "goal": "get",
+          "item": "nexium:livestock_farm",
+          "count": 1
+        },
+        {
+          "id": "bee",
+          "goal": "get",
+          "item": "nexium:bee_farm",
+          "count": 1
+        },
+        {
+          "id": "slime",
+          "goal": "get",
+          "item": "nexium:slime_farm",
+          "count": 1
+        },
+        {
+          "id": "ocean",
+          "goal": "get",
+          "item": "nexium:ocean_farm",
+          "count": 1
+        },
+        {
+          "id": "nether_mob",
+          "goal": "get",
+          "item": "nexium:nether_mob_farm",
+          "count": 1
+        },
+        {
+          "id": "generator",
+          "goal": "get",
+          "item": "nexium:generator_farm",
+          "count": 1
+        },
+        {
+          "id": "shulker",
+          "goal": "get",
+          "item": "nexium:shulker_farm",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "mobs",
+      "icon": "nexium:captured_mob",
+      "quests": [
+        {
+          "id": "captured",
+          "goal": "get",
+          "item": "nexium:captured_mob",
+          "count": 1
+        },
+        {
+          "id": "breeder",
+          "goal": "get",
+          "item": "nexium:villager_breeder",
+          "count": 1
+        },
+        {
+          "id": "barter",
+          "goal": "get",
+          "item": "nexium:piglin_barter",
+          "count": 1
+        },
+        {
+          "id": "witch",
+          "goal": "get",
+          "item": "nexium:witch_farm",
+          "count": 1
+        },
+        {
+          "id": "wither",
+          "goal": "get",
+          "item": "nexium:wither_skeleton_farm",
+          "count": 1
+        },
+        {
+          "id": "zombified",
+          "goal": "get",
+          "item": "nexium:zombified_piglin_farm",
+          "count": 1
+        },
+        {
+          "id": "elixir",
+          "goal": "get",
+          "item": "nexium:bedrock_breaker_elixir",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "autocrafting",
+      "icon": "nexium:autocrafter",
+      "quests": [
+        {
+          "id": "blank",
+          "goal": "get",
+          "item": "nexium:blank_pattern",
+          "count": 8
+        },
+        {
+          "id": "encoder",
+          "goal": "get",
+          "item": "nexium:pattern_encoder",
+          "count": 1
+        },
+        {
+          "id": "pattern",
+          "goal": "get",
+          "item": "nexium:pattern",
+          "count": 1
+        },
+        {
+          "id": "autocrafter",
+          "goal": "get",
+          "item": "nexium:autocrafter",
+          "count": 1
+        },
+        {
+          "id": "monitor",
+          "goal": "get",
+          "item": "nexium:autocraft_monitor",
+          "count": 1
+        },
+        {
+          "id": "library",
+          "goal": "get",
+          "item": "nexium:pattern",
+          "count": 9
         }
       ]
     },
@@ -278,246 +572,6 @@
       ]
     },
     {
-      "id": "backpack",
-      "icon": "nexium:backpack",
-      "quests": [
-        {
-          "id": "backpack",
-          "goal": "get",
-          "item": "nexium:backpack",
-          "count": 1
-        },
-        {
-          "id": "torch",
-          "goal": "get",
-          "item": "nexium:auto_torch_module",
-          "count": 1
-        },
-        {
-          "id": "feeding",
-          "goal": "get",
-          "item": "nexium:feeding_module",
-          "count": 1
-        },
-        {
-          "id": "compacting",
-          "goal": "get",
-          "item": "nexium:compacting_module",
-          "count": 1
-        },
-        {
-          "id": "restocking",
-          "goal": "get",
-          "item": "nexium:restocking_module",
-          "count": 1
-        },
-        {
-          "id": "crafting",
-          "goal": "get",
-          "item": "nexium:crafting_module",
-          "count": 1
-        },
-        {
-          "id": "compressed",
-          "goal": "get",
-          "item": "nexium:triple_compressed_stone",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "id": "autocrafting",
-      "icon": "nexium:autocrafter",
-      "quests": [
-        {
-          "id": "blank",
-          "goal": "get",
-          "item": "nexium:blank_pattern",
-          "count": 8
-        },
-        {
-          "id": "encoder",
-          "goal": "get",
-          "item": "nexium:pattern_encoder",
-          "count": 1
-        },
-        {
-          "id": "pattern",
-          "goal": "get",
-          "item": "nexium:pattern",
-          "count": 1
-        },
-        {
-          "id": "autocrafter",
-          "goal": "get",
-          "item": "nexium:autocrafter",
-          "count": 1
-        },
-        {
-          "id": "monitor",
-          "goal": "get",
-          "item": "nexium:autocraft_monitor",
-          "count": 1
-        },
-        {
-          "id": "library",
-          "goal": "get",
-          "item": "nexium:pattern",
-          "count": 9
-        }
-      ]
-    },
-    {
-      "id": "fluids",
-      "icon": "nexium:fluid_conduit",
-      "quests": [
-        {
-          "id": "tank",
-          "goal": "get",
-          "item": "nexium:iron_fluid_tank",
-          "count": 1
-        },
-        {
-          "id": "fluid_drawer",
-          "goal": "get",
-          "item": "nexium:fluid_drawer_1x1",
-          "count": 1
-        },
-        {
-          "id": "intake",
-          "goal": "get",
-          "item": "nexium:fluid_intake",
-          "count": 1
-        },
-        {
-          "id": "scanner",
-          "goal": "get",
-          "item": "nexium:conduit_scanner",
-          "count": 1
-        },
-        {
-          "id": "speed",
-          "goal": "get",
-          "item": "nexium:conduit_speed_upgrade",
-          "count": 1
-        },
-        {
-          "id": "advanced",
-          "goal": "get",
-          "item": "nexium:advanced_conduit_upgrade",
-          "count": 1
-        },
-        {
-          "id": "diamond_tank",
-          "goal": "get",
-          "item": "nexium:diamond_fluid_tank",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "id": "batteries",
-      "icon": "nexium:iron_cell",
-      "quests": [
-        {
-          "id": "iron_cell",
-          "goal": "get",
-          "item": "nexium:iron_cell",
-          "count": 1
-        },
-        {
-          "id": "station",
-          "goal": "get",
-          "item": "nexium:charging_station",
-          "count": 1
-        },
-        {
-          "id": "gold_cell",
-          "goal": "get",
-          "item": "nexium:gold_cell",
-          "count": 1
-        },
-        {
-          "id": "diamond_cell",
-          "goal": "get",
-          "item": "nexium:diamond_cell",
-          "count": 1
-        },
-        {
-          "id": "jetpack",
-          "goal": "get",
-          "item": "nexium:jetpack",
-          "count": 1
-        },
-        {
-          "id": "nexium_cell",
-          "goal": "get",
-          "item": "nexium:nexium_cell",
-          "count": 1
-        },
-        {
-          "id": "nexium_battery",
-          "goal": "get",
-          "item": "nexium:nexium_battery",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "id": "morefarms",
-      "icon": "nexium:tree_farm",
-      "quests": [
-        {
-          "id": "tree",
-          "goal": "get",
-          "item": "nexium:tree_farm",
-          "count": 1
-        },
-        {
-          "id": "livestock",
-          "goal": "get",
-          "item": "nexium:livestock_farm",
-          "count": 1
-        },
-        {
-          "id": "bee",
-          "goal": "get",
-          "item": "nexium:bee_farm",
-          "count": 1
-        },
-        {
-          "id": "slime",
-          "goal": "get",
-          "item": "nexium:slime_farm",
-          "count": 1
-        },
-        {
-          "id": "ocean",
-          "goal": "get",
-          "item": "nexium:ocean_farm",
-          "count": 1
-        },
-        {
-          "id": "nether_mob",
-          "goal": "get",
-          "item": "nexium:nether_mob_farm",
-          "count": 1
-        },
-        {
-          "id": "generator",
-          "goal": "get",
-          "item": "nexium:generator_farm",
-          "count": 1
-        },
-        {
-          "id": "shulker",
-          "goal": "get",
-          "item": "nexium:shulker_farm",
-          "count": 1
-        }
-      ]
-    },
-    {
       "id": "world",
       "icon": "nexium:elevator",
       "quests": [
@@ -561,54 +615,6 @@
           "id": "giant_sponge",
           "goal": "get",
           "item": "nexium:giant_sponge",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "id": "mobs",
-      "icon": "nexium:captured_mob",
-      "quests": [
-        {
-          "id": "captured",
-          "goal": "get",
-          "item": "nexium:captured_mob",
-          "count": 1
-        },
-        {
-          "id": "breeder",
-          "goal": "get",
-          "item": "nexium:villager_breeder",
-          "count": 1
-        },
-        {
-          "id": "barter",
-          "goal": "get",
-          "item": "nexium:piglin_barter",
-          "count": 1
-        },
-        {
-          "id": "witch",
-          "goal": "get",
-          "item": "nexium:witch_farm",
-          "count": 1
-        },
-        {
-          "id": "wither",
-          "goal": "get",
-          "item": "nexium:wither_skeleton_farm",
-          "count": 1
-        },
-        {
-          "id": "zombified",
-          "goal": "get",
-          "item": "nexium:zombified_piglin_farm",
-          "count": 1
-        },
-        {
-          "id": "elixir",
-          "goal": "get",
-          "item": "nexium:bedrock_breaker_elixir",
           "count": 1
         }
       ]

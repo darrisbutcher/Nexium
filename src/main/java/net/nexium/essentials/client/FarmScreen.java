@@ -85,7 +85,7 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
             status = Component.translatable("screen.nexium.farm_next", IronFarmItem.time(left));
             colour = MUTED;
         }
-        g.text(font, status, kind0().hasInput() ? BAR_X : FarmMenu.INPUT_X, BAR_Y + BAR_H + 4, colour, false);
+        g.text(font, status, BAR_X, BAR_Y + BAR_H + 4, colour, false);
     }
 
     @Override
@@ -110,9 +110,12 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
             g.fill(ix, iy, ix + 16, iy + 16, 0xB0333333);
         }
 
+        // The battery cell slot: a faded cell shows what it is for
+        if (menu.slots.getLast().getItem().isEmpty()) net.nexium.client.MachineCellUi.hint(g, leftPos + FarmMenu.CELL_X, topPos + FarmMenu.CELL_Y);
+
         // Progress towards the next cycle
-        int barX = leftPos + (kind.hasInput() ? BAR_X : FarmMenu.INPUT_X), barY = topPos + BAR_Y;
-        int barW = kind.hasInput() ? BAR_W : BAR_W + BAR_X - FarmMenu.INPUT_X;
+        int barX = leftPos + BAR_X, barY = topPos + BAR_Y;
+        int barW = BAR_W;
         g.fill(barX - 1, barY - 1, barX + barW + 1, barY + BAR_H + 1, SLOT_DARK);
         g.fill(barX, barY, barX + barW, barY + BAR_H, SLOT_FILL);
         int filled = Math.round(menu.progress() * barW);
@@ -123,9 +126,11 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
     protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         super.extractTooltip(g, mouseX, mouseY);
         FarmKind kind = menu.kind();
-        int barX = kind.hasInput() ? BAR_X : FarmMenu.INPUT_X;
-        int barW = kind.hasInput() ? BAR_W : BAR_W + BAR_X - FarmMenu.INPUT_X;
-        if (isHovering(barX - 1, BAR_Y - 1, barW + 2, BAR_H + 2, mouseX, mouseY)) {
+        int barX = BAR_X;
+        int barW = BAR_W;
+        if (hoveredSlot != null && hoveredSlot == menu.slots.getLast() && !hoveredSlot.hasItem()) {
+            net.nexium.client.Tooltips.show(g, font, net.nexium.client.MachineCellUi.tooltip(), mouseX, mouseY);
+        } else if (isHovering(barX - 1, BAR_Y - 1, barW + 2, BAR_H + 2, mouseX, mouseY)) {
             net.nexium.client.Tooltips.show(g, font, List.of(
                     Component.translatable("screen.nexium.farm_progress", Math.round(menu.progress() * 100)),
                     Component.translatable("tooltip.nexium." + kind.lang("makes")).withStyle(ChatFormatting.GRAY),

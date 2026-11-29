@@ -3,6 +3,14 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.3
+
+* **Quests go in order.** The book has 13 chapters (a new Disks chapter was split off Storage, and Backpack moved up to second): Storage, Backpack, Disks, Power, Batteries, Fluids, Farms, More Farms, Mobs & Brews, Autocrafting, Tools, World Tweaks, Nexium. A chapter opens when every quest of the one before it is done; inside a chapter the quests go in any order. The first chapters need nothing from the mod and each next one uses what the earlier ones made. A closed chapter can be looked at (greyed, quests marked Locked). Quests finished before this version stay finished, and the four quests that moved (the two disks, the Advanced Filter, the Crafting Storage Tablet) keep their state.
+* **One reward item per quest** (it was three), still collected with the Claim button.
+* **Tool and armor rewards are fully enchanted:** every enchantment the item can take, at its top level, no curses. Of enchantments that exclude each other (Sharpness, Smite and Bane of Arthropods; Fortune and Silk Touch; the Protections) a random one is picked; an AIOT keeps both Fortune and Silk Touch, one of them inactive.
+* **A battery cell slot in every farm and machine** (the farms, the Iron and Experience Farms, the Freezer, the Nexus Furnace, the Charging Station and the Autocrafter): backup power. A machine runs on its conduits and generators and only takes Nexus Energy from the cell when its own buffer runs low; it never charges the cell. A faded cell shows in the empty slot; shift-click puts a cell in or takes it out; a broken machine drops it. The Experience Farm and Freezer screens are a little taller to fit the slot.
+* **The Power Meter sees past machines.** A farm or machine that a conduit feeds now also shows what touches its other sides: a generator beside it, or a Battery (listed as fed or filling directly, without the priority and switch).
+
 ## 1.35.2
 
 * **Each quest reward item is given once.** The game remembers on the player which reward items they have received and never rolls one of them again, so every claim brings new items. Once fewer than 3 ordinary items are left to give, they are all forgotten and can come up again. The farms (the one-block farms, the Piglin Barter Farm and the Villager Breeder) are given only once ever, and are never forgotten.

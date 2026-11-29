@@ -188,19 +188,20 @@ public final class EnergyNetwork {
     }
 
     /**
-     * The blocks a Battery on the network touches, for the Power Meter: machines it feeds, and generators that fill it (a generator under a
-     * Battery that a conduit leads away from). They are not on a conduit side, so nothing else sees them.
+     * The blocks that a Battery or a machine on the network touches, for the Power Meter: machines a Battery feeds, generators that fill a
+     * Battery or sit on the far side of a farm or other machine that a conduit feeds, and the Batteries beside such a machine. They are not
+     * on a conduit side, so nothing else sees them.
      */
-    private void addDirect(Level level, BlockPos battery) {
+    private void addDirect(Level level, BlockPos hub, boolean hubIsBattery) {
         for (Direction d : Direction.values()) {
-            BlockPos next = battery.relative(d);
+            BlockPos next = hub.relative(d);
             Seen already = seen.get(next);
             if (already != null) {
                 already.touched = true;
                 continue;
             }
             var be = level.getBlockEntity(next);
-            if (be instanceof ConduitBundleBlockEntity || be instanceof BatteryBlockEntity) continue;
+            if (be instanceof ConduitBundleBlockEntity || (hubIsBattery && be instanceof BatteryBlockEntity)) continue;
             NexusEnergy there = NexusEnergy.SIDED.find(level, next, d.getOpposite());
             if (there == null || !(there.takesIn() || there.givesOut())) continue;
             Seen s = new Seen();
@@ -323,7 +324,14 @@ public final class EnergyNetwork {
                 s.dir = d;
                 s.direct = false;
                 s.touched = true;
-                if (battery) addDirect(level, next);
+                // A Battery or a machine (a farm, the Freezer...) shows what is on its other sides too; looked at a few times a second
+                if (windowTicks % 5 == 0) {
+                    if (battery) addDirect(level, next, true);
+                    else {
+                        NexusEnergy hub = NexusEnergy.SIDED.find(level, next, d.getOpposite());
+                        if (hub != null && hub.takesIn()) addDirect(level, next, false);
+                    }
+                }
                 s.priority = cfg.priority;
                 s.paused = cfg.paused;
                 if (cfg.paused) continue;

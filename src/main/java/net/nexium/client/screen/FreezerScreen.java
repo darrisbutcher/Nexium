@@ -96,6 +96,7 @@ public class FreezerScreen extends AbstractContainerScreen<FreezerMenu> {
         g.fill(x + 2, y + h - 2, x + w - 1, y + h - 1, SHADOW);
         g.fill(x + w - 2, y + 2, x + w - 1, y + h - 1, SHADOW);
         for (Slot s : menu.slots) slot(g, leftPos + s.x, topPos + s.y);
+        if (!menu.slots.getLast().hasItem()) net.nexium.client.MachineCellUi.hint(g, leftPos + FreezerMenu.CELL_X, topPos + FreezerMenu.CELL_Y);
 
         // The tank: water from the bottom up
         int tx = leftPos + TANK_X, ty = topPos + TANK_Y;
@@ -117,6 +118,7 @@ public class FreezerScreen extends AbstractContainerScreen<FreezerMenu> {
     @Override
     protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         super.extractTooltip(g, mouseX, mouseY);
+        if (net.nexium.client.MachineCellUi.tip(g, font, hoveredSlot, menu.slots.getLast(), mouseX, mouseY)) return;
         if (isHovering(TANK_X, TANK_Y, TANK_W, TANK_H, mouseX, mouseY)) {
             net.nexium.client.Tooltips.show(g, font, List.of(
                     Component.translatable("screen.nexium.freezer.water", menu.waterMilli()),

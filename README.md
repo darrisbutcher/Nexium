@@ -846,9 +846,12 @@ Generators give energy to the machines touching them; **Energy Conduits** carry 
   the energy it holds.
 * **Batteries** (iron, gold, diamond, Nexium) hold 250,000, 1,000,000, 10,000,000 and 1,000,000,000 NE. Six cells on the side show the charge and a
   comparator reads it. A broken Battery keeps its charge in the item.
+* **Battery cell slot**: every farm, the Iron and Experience Farms, the Freezer, the Nexus Furnace, the Charging Station and the Autocrafter has a slot for a battery cell in its screen
+  (a faded cell shows in it while it is empty). It is backup power: the machine runs on its conduits and generators, and only when its own buffer runs low does it take Nexus Energy from the cell.
+  The machine never charges the cell, and only its screen (or shift-click) puts a cell in or takes it out. A broken machine drops the cell.
 * **Power Meter** (`IGI / RCR / III`: iron ingots, glass, redstone, a comparator): put it against an Energy Conduit and right-click it
   for a dashboard of that conduit's whole network (the list has three tabs: **Generation**, **Batteries** and **Using power**): what it makes and uses, what is stored and how long it lasts, a minute of history,
-  and every generator, machine and battery on it with its rate (a machine that only a Battery touches is listed too, marked "fed by a Battery", without the priority and switch). Each machine has a **priority** (High, Normal, Low: Low goes without
+  and every generator, machine and battery on it with its rate (a machine that only a Battery touches is listed too, marked "fed by a Battery", without the priority and switch; so is whatever touches the other sides of a farm or machine that a conduit feeds: a generator next to it, or a Battery). Each machine has a **priority** (High, Normal, Low: Low goes without
   first when power runs short) and an **On/Off** switch, which set the conduit sides that feed it.
   Used as a conduit **facade**, it works the same: right-click the conduit with an empty hand for the dashboard (its own network when it
   carries Energy, else an Energy Conduit beside it); sneak + right-click or the wrench opens the conduit's side menu.
@@ -902,10 +905,10 @@ a blast furnace and a smoker, then a redstone block, an iron ingot and a copper 
 
 ## Quests
 
-A quest book with twelve chapters and 104 quests (Storage, Power, Farms, Tools, Backpack, Autocrafting, Fluids, Batteries, More Farms, World Tweaks, Mobs & Brews, Nexium), opened with the **Quests** button at the top of the
+A quest book with thirteen chapters and 104 quests, in order (Storage, Backpack, Disks, Power, Batteries, Fluids, Farms, More Farms, Mobs & Brews, Autocrafting, Tools, World Tweaks, Nexium), opened with the **Quests** button at the top of the
 Codex or the *Open Quests* key (no key until you pick one). Each quest asks you to make or have an item and counts what you have
-already done (crafting statistics, or what you hold). Nothing is locked: every chapter and quest is open from the start, in any order. A quest finishes by itself when its goal is met, but its reward is collected by hand: the quest shows a **Claim** button in the book. Every quest gives
-3 different random items from the mod, picked by weight (basic things come up often, the top ones rarely; the weights are in `data/nexium/quest_reward_weights.json`), never a Compressed block or a drawer, a disk or disk part, a barrel, an upgrade, a builder, a filter, a connector, the Level Emitter, the Import/Export Bus, the Conduit Scanner, a Fuel Rod or a Diamond Nugget. A player never gets the same reward item twice until the pool runs out (then the ordinary items start over); the farms are given only once ever. A quest can take a whole item tag instead of one item (the Drawer
+already done (crafting statistics, or what you hold). A chapter opens when every quest of the one before it is done (the first needs nothing from the mod, each next one uses what the earlier ones made); inside a chapter the quests go in any order, and a quest finished before the chapters were put in order stays finished. A quest finishes by itself when its goal is met, but its reward is collected by hand: the quest shows a **Claim** button in the book. Every quest gives
+1 random item from the mod, picked by weight (basic things come up often, the top ones rarely; the weights are in `data/nexium/quest_reward_weights.json`), never a Compressed block or a drawer, a disk or disk part, a barrel, an upgrade, a builder, a filter, a connector, the Level Emitter, the Import/Export Bus, the Conduit Scanner, a Fuel Rod or a Diamond Nugget. A player never gets the same reward item twice until the pool runs out (then the ordinary items start over); the farms are given only once ever. A tool or piece of armor is given with every enchantment it can take, at its top level (of enchantments that exclude each other, a random one; no curses). A quest can take a whole item tag instead of one item (the Drawer
 quest takes a drawer of any wood or size). No recipe is ever locked, and **every Nexium recipe is put in your recipe book when you join
 a world** (and after a `/reload`). Progress is saved on the player. The quests are in `data/nexium/quests.json` in the mod.
 

@@ -23,7 +23,7 @@ public class IronFarmScreen extends AbstractContainerScreen<IronFarmMenu> {
     private static final int SLOT_FILL = 0xFF333333, SLOT_DARK = 0xFF262626, SLOT_LIGHT = 0xFF6B6B6B;
     private static final int TEXT = 0xFFE0E0E0, MUTED = 0xFFA0A0A0;
     private static final int IRON = 0xFFD8D8D8, BOOSTED = 0xFFE8B23A, COOLDOWN = 0xFF6FC7E8, FULL = 0xFFE05050;
-    private static final int BAR_X = 8, BAR_Y = 21, BAR_W = 160, BAR_H = 6;
+    private static final int BAR_X = 30, BAR_Y = 21, BAR_W = 138, BAR_H = 6;
 
     public IronFarmScreen(IronFarmMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, IronFarmMenu.WIDTH, IronFarmMenu.HEIGHT);
@@ -68,7 +68,7 @@ public class IronFarmScreen extends AbstractContainerScreen<IronFarmMenu> {
             status = Component.translatable("screen.nexium.iron_farm_working", ironPerHour());
             colour = MUTED;
         }
-        g.text(font, status, BAR_X, BAR_Y + BAR_H + 4, colour, false);
+        g.text(font, status, 30, BAR_Y + BAR_H + 4, colour, false);
     }
 
     @Override
@@ -84,6 +84,7 @@ public class IronFarmScreen extends AbstractContainerScreen<IronFarmMenu> {
         for (Slot s : menu.slots) if (s.isActive()) slot(g, leftPos + s.x, topPos + s.y);
 
         // Progress towards the next golem
+        if (!menu.slots.getLast().hasItem()) net.nexium.client.MachineCellUi.hint(g, leftPos + IronFarmMenu.CELL_X, topPos + IronFarmMenu.CELL_Y);
         int barX = leftPos + BAR_X, barY = topPos + BAR_Y;
         g.fill(barX - 1, barY - 1, barX + BAR_W + 1, barY + BAR_H + 1, SLOT_DARK);
         g.fill(barX, barY, barX + BAR_W, barY + BAR_H, SLOT_FILL);
@@ -94,6 +95,7 @@ public class IronFarmScreen extends AbstractContainerScreen<IronFarmMenu> {
     @Override
     protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         super.extractTooltip(g, mouseX, mouseY);
+        if (net.nexium.client.MachineCellUi.tip(g, font, hoveredSlot, menu.slots.getLast(), mouseX, mouseY)) return;
         if (isHovering(BAR_X - 1, BAR_Y - 1, BAR_W + 2, BAR_H + 2, mouseX, mouseY)) {
             net.nexium.client.Tooltips.show(g, font, List.of(
                     Component.translatable("screen.nexium.iron_farm_next", Math.round(menu.progress() * 100)),

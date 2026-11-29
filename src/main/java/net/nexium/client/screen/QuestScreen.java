@@ -67,6 +67,24 @@ public class QuestScreen extends Screen {
         return e != null && e.done();
     }
 
+    /** Whether a chapter is still closed: every quest of the chapters before it has to be done first. */
+    public boolean locked(int index) {
+        List<Chapter> chapters = QuestBook.chapters();
+        for (int i = 0; i < index && i < chapters.size(); i++) {
+            if (!chapters.get(i).quests().stream().allMatch(this::done)) return true;
+        }
+        return false;
+    }
+
+    /** The first chapter that has to be finished before chapter {@code index} opens. */
+    private Chapter blocker(int index) {
+        List<Chapter> chapters = QuestBook.chapters();
+        for (int i = 0; i < index && i < chapters.size(); i++) {
+            if (!chapters.get(i).quests().stream().allMatch(this::done)) return chapters.get(i);
+        }
+        return chapters.get(Math.max(0, index - 1));
+    }
+
     /** Whether the quest is finished and its reward waits to be claimed. */
     public boolean claimable(Quest q) {
         QuestStatePayload.Entry e = state.get(q.key());
@@ -135,7 +153,8 @@ public class QuestScreen extends Screen {
             Button b = chapterButtons.get(i);
             b.active = i != chapter;
             Component name = Component.translatable(c.nameKey());
-            b.setMessage(Component.literal(name.getString() + "  " + done + "/" + c.quests().size()));
+            net.minecraft.network.chat.MutableComponent label = Component.literal(name.getString() + "  " + done + "/" + c.quests().size());
+            b.setMessage(locked(i) ? label.withStyle(ChatFormatting.DARK_GRAY) : label);
         }
         int total = QuestBook.chapters().get(chapter).quests().size();
         scroll = Mth.clamp(scroll, 0, Math.max(0, total - rows));
@@ -206,14 +225,16 @@ public class QuestScreen extends Screen {
         long done = c.quests().stream().filter(this::done).count();
         Component count = Component.translatable("screen.nexium.quests.progress", done, c.quests().size());
         g.text(font, count, left + PANEL_W - PAD - 8 - font.width(count), top + 10, done == c.quests().size() ? GREEN : DIM, false);
-        g.text(font, font.plainSubstrByWidth(Component.translatable(c.descKey()).getString(), w), x, top + 22, DIM, false);
+        boolean closed = locked(chapter);
+        if (closed) g.text(font, font.plainSubstrByWidth(Component.translatable("screen.nexium.quests.locked_hint", Component.translatable(blocker(chapter).nameKey())).getString(), w), x, top + 22, 0xFFE05050, false);
+        else g.text(font, font.plainSubstrByWidth(Component.translatable(c.descKey()).getString(), w), x, top + 22, DIM, false);
 
         for (int i = 0; i < rows && scroll + i < c.quests().size(); i++) {
             Quest q = c.quests().get(scroll + i);
             int y = top + 36 + i * ROW;
             boolean isDone = done(q);
             boolean claimable = claimable(q);
-            g.fill(x - 2, y, x + w + 2, y + ROW - 4, claimable ? 0x40806A20 : isDone ? 0x40305A38 : 0x30FFFFFF);
+            g.fill(x - 2, y, x + w + 2, y + ROW - 4, claimable ? 0x40806A20 : isDone ? 0x40305A38 : closed ? 0x18FFFFFF : 0x30FFFFFF);
             g.item(new ItemStack(q.item()), x + 2, y + 4);
             g.text(font, Component.translatable(q.nameKey()).withStyle(isDone ? ChatFormatting.GREEN : ChatFormatting.WHITE), x + 24, y + 3, TEXT, false);
             if (claimable) {
@@ -227,10 +248,11 @@ public class QuestScreen extends Screen {
             for (int l = 0; l < desc.size() && l < 2; l++) g.text(font, desc.get(l), x + 24, y + 13 + l * 9, DIM, false);
             // Progress bar and count
             int barX = x + 24, barY = y + ROW - 9, barW = w - 70;
-            int cur = isDone ? q.count() : current(q);
+            int cur = isDone ? q.count() : closed ? 0 : current(q);
             g.fill(barX, barY, barX + barW, barY + 3, BAR_BG);
             g.fill(barX, barY, barX + barW * cur / Math.max(1, q.count()), barY + 3, isDone ? GREEN : 0xFF3FB8FF);
-            String label = claimable ? "" : isDone ? Component.translatable("screen.nexium.quests.done").getString() : cur + " / " + q.count();
+            String label = claimable ? "" : isDone ? Component.translatable("screen.nexium.quests.done").getString()
+                    : closed ? Component.translatable("screen.nexium.quests.locked").getString() : cur + " / " + q.count();
             g.text(font, label, x + w - font.width(label) - 2, barY - 3, isDone ? GREEN : DIM, false);
         }
         if (c.quests().size() > rows) {

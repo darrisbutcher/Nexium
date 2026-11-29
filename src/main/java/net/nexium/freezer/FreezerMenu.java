@@ -19,11 +19,13 @@ import org.jspecify.annotations.Nullable;
  * The mode button is menu button 0.
  */
 public class FreezerMenu extends AbstractContainerMenu {
-    public static final int WIDTH = 176, HEIGHT = 166;
+    public static final int WIDTH = 176, HEIGHT = 190;
     /** Switches the machine off or on. */
     public static final int BTN_SWITCH = 9;
     public static final int OUTPUT_X = 116, OUTPUT_Y = 20;
-    public static final int INVENTORY_TOP = 84;
+    public static final int INVENTORY_TOP = 108;
+    /** The slot for a battery cell (backup power), in a row of its own under the tank. */
+    public static final int CELL_X = 8, CELL_Y = 78;
     public static final int BTN_MODE = 0;
     /** Menu buttons: step the overclock forward or back. */
     public static final int BTN_OVERCLOCK = 1, BTN_OVERCLOCK_BACK = 2;
@@ -38,15 +40,15 @@ public class FreezerMenu extends AbstractContainerMenu {
 
     /** Client side. */
     public FreezerMenu(int id, Inventory inventory, BlockPos pos) {
-        this(id, inventory, new SimpleContainer(FreezerBlockEntity.SLOTS), null);
+        this(id, inventory, new SimpleContainer(FreezerBlockEntity.SLOTS), new SimpleContainer(1), null);
     }
 
     /** Server side. */
     public FreezerMenu(int id, Inventory inventory, FreezerBlockEntity freezer) {
-        this(id, inventory, freezer, freezer);
+        this(id, inventory, freezer, freezer.cell().container(), freezer);
     }
 
-    private FreezerMenu(int id, Inventory inventory, Container container, @Nullable FreezerBlockEntity freezer) {
+    private FreezerMenu(int id, Inventory inventory, Container container, Container cellContainer, @Nullable FreezerBlockEntity freezer) {
         super(ModMenus.FREEZER, id);
         this.container = container;
         this.freezer = freezer;
@@ -65,6 +67,7 @@ public class FreezerMenu extends AbstractContainerMenu {
             }
         }
         for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, INVENTORY_TOP + 58));
+        addSlot(net.nexium.energy.MachineCell.slot(cellContainer, CELL_X, CELL_Y));
 
         data = freezer == null ? new SimpleContainerData(D_COUNT) : new ContainerData() {
             @Override
@@ -144,10 +147,17 @@ public class FreezerMenu extends AbstractContainerMenu {
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = slots.get(index);
-        if (!slot.hasItem() || index >= FIRST_PLAYER_SLOT) return ItemStack.EMPTY;
+        if (!slot.hasItem()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
-        if (!moveItemStackTo(stack, FIRST_PLAYER_SLOT, slots.size(), true)) return ItemStack.EMPTY;
+        int cell = slots.size() - 1;
+        if (index == cell || index < FIRST_PLAYER_SLOT) {
+            if (!moveItemStackTo(stack, FIRST_PLAYER_SLOT, cell, true)) return ItemStack.EMPTY;
+        } else if (stack.getItem() instanceof net.nexium.energy.BatteryCellItem) {
+            if (!moveItemStackTo(stack, cell, cell + 1, false)) return ItemStack.EMPTY;
+        } else {
+            return ItemStack.EMPTY;
+        }
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
         else slot.setChanged();
         if (stack.getCount() == original.getCount()) return ItemStack.EMPTY;

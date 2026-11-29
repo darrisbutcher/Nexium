@@ -66,6 +66,12 @@ public class FreezerBlockEntity extends BaseContainerBlockEntity implements Worl
 
     public net.nexium.energy.EnergyBuffer energy() { return energy; }
 
+    /** The battery cell in the screen's slot: backup power when the buffer runs low. */
+    private final net.nexium.energy.MachineCell cell = new net.nexium.energy.MachineCell(this::setChanged);
+
+    public net.nexium.energy.MachineCell cell() { return cell; }
+
+
     /** The overclock level: 0 off, 1 is 2x, 2 is 4x, 3 is 8x. */
     private int overclock;
 
@@ -115,6 +121,7 @@ public class FreezerBlockEntity extends BaseContainerBlockEntity implements Worl
     }
 
     private void work() {
+        cell.topUp(energy);
         full = !hasRoom();
         long cost = mode.cost();
         int ticks = Math.max(1, mode.ticks());
@@ -267,6 +274,12 @@ public class FreezerBlockEntity extends BaseContainerBlockEntity implements Worl
     // ---------------------------------------------------------------- saving, the item, and the client
 
     @Override
+    public void preRemoveSideEffects(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level != null) cell.drop(level, pos);
+    }
+
+    @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putBoolean("off", off);
@@ -278,6 +291,7 @@ public class FreezerBlockEntity extends BaseContainerBlockEntity implements Worl
         output.putInt("overclock", overclock);
         output.putInt("color", color);
         output.putLong("energy", energy.stored());
+        cell.save(output);
     }
 
     @Override
@@ -293,6 +307,7 @@ public class FreezerBlockEntity extends BaseContainerBlockEntity implements Worl
         overclock = net.nexium.essentials.farm.Overclock.clamp(input.getIntOr("overclock", 0));
         energy.setCapacity(net.nexium.essentials.farm.Overclock.capacity(ENERGY_PER_TICK, overclock));
         energy.set(input.getLongOr("energy", 0L));
+        cell.load(input);
         int before = color;
         color = input.getIntOr("color", -1);
         // The client draws the body in this colour, so it redraws the block when the colour arrives

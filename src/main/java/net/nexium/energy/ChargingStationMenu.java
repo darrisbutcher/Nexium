@@ -17,6 +17,8 @@ import org.jspecify.annotations.Nullable;
 public class ChargingStationMenu extends BaseMenu {
     public static final int INVENTORY_TOP = 96;
     public static final int SLOT_Y = 24;
+    /** The slot for a battery cell (backup power), beside the four charging slots. */
+    public static final int CELL_X = 152, CELL_Y = 48;
     /** Screen values travel as 16-bit numbers, so the stored amount is sent as two halves of 15 bits. */
     private static final int D_STORED = 0, D_OFF = 2, D_COUNT = 3;
     /** Switches the station off or on. */
@@ -41,6 +43,7 @@ public class ChargingStationMenu extends BaseMenu {
                 @Override public int getMaxStackSize() { return 1; }
             });
         }
+        addCustomSlot(net.nexium.energy.MachineCell.slot(station != null ? station.cell().container() : new SimpleContainer(1), CELL_X, CELL_Y));
         addPlayerSlots(inventory, 8, INVENTORY_TOP);
         data = station == null ? new SimpleContainerData(D_COUNT) : new ContainerData() {
             @Override
