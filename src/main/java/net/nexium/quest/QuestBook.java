@@ -61,8 +61,7 @@ public final class QuestBook {
         }
     }
 
-    /** {@code tier} is how many random Nexium items finishing a quest of this chapter gives. */
-    public record Chapter(String id, Item icon, int tier, List<Quest> quests) {
+    public record Chapter(String id, Item icon, List<Quest> quests) {
         public String nameKey() {
             return "quest.nexium.chapter." + id;
         }
@@ -107,7 +106,7 @@ public final class QuestBook {
                     quests.add(new Quest(chapterId, q.get("id").getAsString(), Goal.valueOf(q.get("goal").getAsString().toUpperCase(java.util.Locale.ROOT)),
                             item(q.get("item").getAsString()), tag, q.get("count").getAsInt()));
                 }
-                out.add(new Chapter(chapterId, item(c.get("icon").getAsString()), c.get("tier").getAsInt(), List.copyOf(quests)));
+                out.add(new Chapter(chapterId, item(c.get("icon").getAsString()), List.copyOf(quests)));
             }
         } catch (IOException | JsonParseException | IllegalArgumentException | NullPointerException e) {
             Nexium.LOG.error("Could not read the quests", e);

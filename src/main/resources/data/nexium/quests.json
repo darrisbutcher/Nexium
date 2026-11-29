@@ -3,7 +3,6 @@
     {
       "id": "storage",
       "icon": "nexium:storage_connector",
-      "tier": 3,
       "quests": [
         {
           "id": "connector",
@@ -95,7 +94,6 @@
     {
       "id": "power",
       "icon": "nexium:combustion_generator",
-      "tier": 3,
       "quests": [
         {
           "id": "generator",
@@ -174,7 +172,6 @@
     {
       "id": "farms",
       "icon": "nexium:farm_assembler",
-      "tier": 3,
       "quests": [
         {
           "id": "assembler",
@@ -223,7 +220,6 @@
     {
       "id": "tools",
       "icon": "nexium:diamond_aiot",
-      "tier": 3,
       "quests": [
         {
           "id": "magnet",
@@ -290,7 +286,6 @@
     {
       "id": "backpack",
       "icon": "nexium:backpack",
-      "tier": 3,
       "quests": [
         {
           "id": "backpack",
@@ -339,7 +334,6 @@
     {
       "id": "autocrafting",
       "icon": "nexium:autocrafter",
-      "tier": 3,
       "quests": [
         {
           "id": "blank",
@@ -382,7 +376,6 @@
     {
       "id": "fluids",
       "icon": "nexium:fluid_conduit",
-      "tier": 3,
       "quests": [
         {
           "id": "tank",
@@ -431,7 +424,6 @@
     {
       "id": "batteries",
       "icon": "nexium:iron_cell",
-      "tier": 3,
       "quests": [
         {
           "id": "iron_cell",
@@ -480,7 +472,6 @@
     {
       "id": "morefarms",
       "icon": "nexium:tree_farm",
-      "tier": 3,
       "quests": [
         {
           "id": "tree",
@@ -535,7 +526,6 @@
     {
       "id": "world",
       "icon": "nexium:elevator",
-      "tier": 3,
       "quests": [
         {
           "id": "elevator",
@@ -584,7 +574,6 @@
     {
       "id": "mobs",
       "icon": "nexium:captured_mob",
-      "tier": 3,
       "quests": [
         {
           "id": "captured",
@@ -633,7 +622,6 @@
     {
       "id": "nexium",
       "icon": "nexium:nexium_ingot",
-      "tier": 3,
       "quests": [
         {
           "id": "ingots",

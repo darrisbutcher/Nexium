@@ -34,7 +34,7 @@ public final class Quests {
             b -> b.persistent(Codec.STRING.listOf()).copyOnDeath());
 
     /** Items that make no sense as a gift. */
-    private static final java.util.Set<String> NOT_REWARDS = java.util.Set.of("guide", "captured_mob", "spent_fuel_rod");
+    private static final java.util.Set<String> NOT_REWARDS = java.util.Set.of("guide", "captured_mob", "spent_fuel_rod", "pattern");
 
     private static List<Item> pool;
 
@@ -133,7 +133,7 @@ public final class Quests {
     /** Gives the random items for a finished quest and says so in chat. */
     private static void reward(ServerPlayer player, Chapter chapter, Quest quest) {
         RandomSource random = player.getRandom();
-        List<ItemStack> given = rollDistinct(random, chapter.tier());
+        List<ItemStack> given = rollDistinct(random, REWARD_ITEMS);
         Component list = Component.empty();
         for (int i = 0; i < given.size(); i++) {
             ItemStack stack = given.get(i);
@@ -147,14 +147,55 @@ public final class Quests {
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.2F);
     }
 
+    /** How many items a quest gives. */
+    public static final int REWARD_ITEMS = 3;
+
+    /** The weight of an item that the data file does not list. */
+    public static final int DEFAULT_WEIGHT = 5;
+    private static java.util.Map<Item, Integer> weights;
+
     /**
-     * {@code count} random items from the pool, all different: a roll that lands on an item already rolled is rolled again (one item each,
-     * never a stack of two).
+     * How likely each reward item is, from {@code data/nexium/quest_reward_weights.json}: an item's chance is its weight over the total of the
+     * pool's. Basic parts and early tools weigh 10, mid-game things 5 and the top ones (Nexium, netherite, the Redstone Reactor) 1. An item of
+     * the pool that is not listed weighs {@value #DEFAULT_WEIGHT} (a game test keeps the file complete).
      */
+    public static synchronized java.util.Map<Item, Integer> rewardWeights() {
+        if (weights == null) {
+            java.util.Map<Item, Integer> out = new java.util.LinkedHashMap<>();
+            java.util.Map<String, Integer> listed = new java.util.HashMap<>();
+            try (java.io.InputStream in = Quests.class.getResourceAsStream("/data/nexium/quest_reward_weights.json")) {
+                if (in == null) throw new java.io.IOException("quest_reward_weights.json is missing");
+                com.google.gson.JsonObject root = new com.google.gson.Gson().fromJson(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8), com.google.gson.JsonObject.class);
+                for (var e : root.getAsJsonObject("weights").entrySet()) listed.put(e.getKey(), e.getValue().getAsInt());
+            } catch (java.io.IOException | RuntimeException e) {
+                Nexium.LOG.error("Could not read the quest reward weights", e);
+            }
+            for (Item item : rewardPool()) {
+                String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath();
+                out.put(item, Math.max(1, listed.getOrDefault(path, DEFAULT_WEIGHT)));
+            }
+            weights = java.util.Collections.unmodifiableMap(out);
+        }
+        return weights;
+    }
+
+    /** One item from the pool, picked by weight. */
+    private static ItemStack roll(RandomSource random) {
+        var all = rewardWeights();
+        int total = 0;
+        for (int w : all.values()) total += w;
+        int pick = random.nextInt(total);
+        for (var e : all.entrySet()) {
+            pick -= e.getValue();
+            if (pick < 0) return new ItemStack(e.getKey());
+        }
+        throw new IllegalStateException("weights add up to " + total);
+    }
+
+    /** A quest's reward: {@code count} weighted random items, all different (a roll that repeats an item is rolled again). */
     public static List<ItemStack> rollDistinct(RandomSource random, int count) {
-        List<Item> items = rewardPool();
         List<ItemStack> out = new ArrayList<>();
-        for (int i = 0; i < Math.min(count, items.size()); i++) {
+        for (int i = 0; i < Math.min(count, rewardPool().size()); i++) {
             ItemStack stack = roll(random);
             while (contains(out, stack)) stack = roll(random);
             out.add(stack);
@@ -165,11 +206,6 @@ public final class Quests {
     private static boolean contains(List<ItemStack> stacks, ItemStack stack) {
         for (ItemStack have : stacks) if (ItemStack.isSameItemSameComponents(have, stack)) return true;
         return false;
-    }
-
-    private static ItemStack roll(RandomSource random) {
-        List<Item> items = rewardPool();
-        return new ItemStack(items.get(random.nextInt(items.size())));
     }
 
     /** Sends the player the state of the whole book. {@code open} makes the client open the screen. */
