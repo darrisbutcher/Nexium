@@ -155,6 +155,26 @@ public class PowerMeterGameTest {
         });
     }
 
+    /** A farm in the middle of a run: a generator and a Battery on its far sides are on the meter's list too. */
+    @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 300)
+    public void theMeterSeesThroughAFarmToWhatTouchesItsOtherSides(GameTestHelper h) {
+        build(h);
+        BlockPos farSide = new BlockPos(5, 2, 2), beside = new BlockPos(4, 2, 3);
+        h.setBlock(farSide, ModBlocks.COMBUSTION_GENERATOR);
+        h.getBlockEntity(farSide, CombustionGeneratorBlockEntity.class).setItem(0, new ItemStack(Items.COAL, 16));
+        h.setBlock(beside, ModBlocks.IRON_BATTERY);
+        BlockPos meter = h.absolutePos(METER), gen = h.absolutePos(farSide), battery = h.absolutePos(beside);
+        h.succeedWhen(() -> {
+            EnergyNetwork network = PowerMeter.networkOf(h.getLevel(), meter);
+            h.assertTrue(network != null, "the meter has a network");
+            EnergyNetwork.Report r = network.report(h.getLevel());
+            EnergyNetwork.Endpoint g = r.endpoints().stream().filter(e -> e.pos().equals(gen)).findFirst().orElse(null);
+            h.assertTrue(g != null, "the generator on the far side of the farm is listed: " + r.endpoints());
+            h.assertTrue(g.direct() && g.role() == EnergyNetwork.Role.PRODUCER, "as a producer the network does not touch");
+            h.assertTrue(r.endpoints().stream().anyMatch(e -> e.pos().equals(battery) && e.role() == EnergyNetwork.Role.BATTERY), "and so is the Battery beside the farm");
+        });
+    }
+
     /** The meter's row for the generator at {@code GENERATOR}, once a full second has been counted; null before that. */
     private static EnergyNetwork.Endpoint generatorRow(GameTestHelper h) {
         EnergyNetwork network = PowerMeter.networkOf(h.getLevel(), h.absolutePos(METER));

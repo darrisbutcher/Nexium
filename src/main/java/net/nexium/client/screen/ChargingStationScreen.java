@@ -36,7 +36,14 @@ public class ChargingStationScreen extends BaseScreen<ChargingStationMenu> {
     }
 
     @Override
+    protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        super.extractTooltip(g, mouseX, mouseY);
+        net.nexium.client.MachineCellUi.tip(g, font, hoveredSlot, menu.getSlot(ChargingStationBlockEntity.SLOTS), mouseX, mouseY);
+    }
+
+    @Override
     protected void renderExtraBg(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        if (!menu.getSlot(ChargingStationBlockEntity.SLOTS).hasItem()) net.nexium.client.MachineCellUi.hint(g, leftPos + ChargingStationMenu.CELL_X, topPos + ChargingStationMenu.CELL_Y);
         for (int i = 0; i < ChargingStationBlockEntity.SLOTS; i++) {
             int x = leftPos + ChargingStationMenu.slotX(i), y = topPos + ChargingStationMenu.SLOT_Y + 20;
             g.fill(x, y, x + 16, y + 4, BAR_BACK);

@@ -94,6 +94,12 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
 
     public net.nexium.energy.EnergyBuffer energy() { return energy; }
 
+    /** The battery cell in the screen's slot: backup power when the buffer runs low. */
+    private final net.nexium.energy.MachineCell cell = new net.nexium.energy.MachineCell(this::setChanged);
+
+    public net.nexium.energy.MachineCell cell() { return cell; }
+
+
     /** The overclock level: 0 off, 1 is 2x, 2 is 4x, 3 is 8x. */
     public int overclock() { return overclock; }
 
@@ -130,6 +136,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
 
     private void work(ServerLevel level) {
         FarmKind kind = kind();
+        cell.topUp(energy);
         boolean wasFull = full;
         full = !hasRoom(kind);
         // A comparator reads 15 while the farm is stopped for lack of room
@@ -488,6 +495,12 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
     // ---------------------------------------------------------------- saving, and keeping the progress in the item
 
     @Override
+    public void preRemoveSideEffects(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level != null) cell.drop(level, pos);
+    }
+
+    @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putBoolean("off", off);
@@ -497,6 +510,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         output.putInt("overclock", overclock);
         output.putInt("boost", boostLeft);
         output.putLong("energy", energy.stored());
+        cell.save(output);
     }
 
     @Override
@@ -511,6 +525,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         overclock = Overclock.clamp(input.getIntOr("overclock", 0));
         energy.setCapacity(Overclock.capacity(kind().energyPerTick(), overclock));
         energy.set(input.getLongOr("energy", 0L));
+        cell.load(input);
         // 1.19 Bee Farms kept honey in a tank: hand it back as bottles (a quarter bucket each)
         long legacy = input.getLongOr("honey", 0L) / (net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants.BUCKET / 4);
         while (legacy > 0) {

@@ -60,6 +60,12 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
 
     public net.nexium.energy.EnergyBuffer energy() { return energy; }
 
+    /** The battery cell in the screen's slot: backup power when the buffer runs low. */
+    private final net.nexium.energy.MachineCell cell = new net.nexium.energy.MachineCell(this::setChanged);
+
+    public net.nexium.energy.MachineCell cell() { return cell; }
+
+
     /** The overclock level: 0 off, 1 is 2x, 2 is 4x, 3 is 8x. */
     private int overclock;
 
@@ -97,6 +103,7 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
     }
 
     private void work(RandomSource random) {
+        cell.topUp(energy);
         NexusConfig config = NexusConfig.get();
         // An older version's bread, and boost and cooldown, are gone: the bread is dropped
         if (!items.get(BREAD_SLOT).isEmpty() && level != null) {
@@ -265,6 +272,12 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
     // ---------------------------------------------------------------- saving, and keeping the timers in the item
 
     @Override
+    public void preRemoveSideEffects(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level != null) cell.drop(level, pos);
+    }
+
+    @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putBoolean("off", off);
@@ -272,6 +285,7 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
         output.store("timers", IronFarmTimers.CODEC, timers());
         output.putInt("overclock", overclock);
         output.putLong("energy", energy.stored());
+        cell.save(output);
     }
 
     @Override
@@ -284,6 +298,7 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
         overclock = net.nexium.essentials.farm.Overclock.clamp(input.getIntOr("overclock", 0));
         energy.setCapacity(net.nexium.essentials.farm.Overclock.capacity(ENERGY_PER_TICK, overclock));
         energy.set(input.getLongOr("energy", 0L));
+        cell.load(input);
     }
 
     private void setTimersQuietly(IronFarmTimers timers) {

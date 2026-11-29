@@ -52,6 +52,12 @@ public class XpFarmBlockEntity extends BlockEntity implements ExtendedMenuProvid
 
     public EnergyBuffer energy() { return energy; }
 
+    /** The battery cell in the screen's slot: backup power when the buffer runs low. */
+    private final net.nexium.energy.MachineCell cell = new net.nexium.energy.MachineCell(this::setChanged);
+
+    public net.nexium.energy.MachineCell cell() { return cell; }
+
+
     /** The overclock level: 0 off, 1 is 2x, 2 is 4x, 3 is 8x. */
     private int overclock;
 
@@ -93,6 +99,7 @@ public class XpFarmBlockEntity extends BlockEntity implements ExtendedMenuProvid
     }
 
     private void work() {
+        cell.topUp(energy);
         int before = comparatorSignal();
         boolean paused = isPaused();
         full = experience >= CAPACITY;
@@ -149,6 +156,7 @@ public class XpFarmBlockEntity extends BlockEntity implements ExtendedMenuProvid
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
+        if (level != null) cell.drop(level, pos);
         if (level instanceof ServerLevel server && experience > 0) {
             ExperienceOrb.award(server, Vec3.atCenterOf(pos), (int) experience);
             experience = 0;
@@ -181,6 +189,7 @@ public class XpFarmBlockEntity extends BlockEntity implements ExtendedMenuProvid
         output.putLong("experience", experience);
         output.putInt("overclock", overclock);
         output.putLong("energy", energy.stored());
+        cell.save(output);
     }
 
     @Override
@@ -191,6 +200,7 @@ public class XpFarmBlockEntity extends BlockEntity implements ExtendedMenuProvid
         overclock = Overclock.clamp(input.getIntOr("overclock", 0));
         energy.setCapacity(Overclock.capacity(ENERGY_PER_TICK, overclock));
         energy.set(input.getLongOr("energy", 0L));
+        cell.load(input);
     }
 
     /** The overclock setting stays in the dropped item. */

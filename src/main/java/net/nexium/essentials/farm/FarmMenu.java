@@ -22,6 +22,8 @@ public class FarmMenu extends AbstractContainerMenu {
     /** Switches the machine off or on. */
     public static final int BTN_SWITCH = 9;
     public static final int INPUT_X = 8, INPUT_Y = 20;
+    /** The slot for a battery cell (backup power), where the input slot used to be. */
+    public static final int CELL_X = 8, CELL_Y = 20;
     public static final int OUTPUT_TOP = 44;
     public static final int INVENTORY_TOP = 112;
     /** Menu buttons: 0 and 1 step the mode forward and back; 2 and 3 step the overclock forward and back. */
@@ -38,16 +40,16 @@ public class FarmMenu extends AbstractContainerMenu {
 
     /** Client side. */
     public FarmMenu(int id, Inventory inventory, BlockPos pos) {
-        this(id, inventory, new SimpleContainer(FarmBlockEntity.SIZE), null,
+        this(id, inventory, new SimpleContainer(FarmBlockEntity.SIZE), new SimpleContainer(1), null,
                 inventory.player.level().getBlockState(pos).getBlock() instanceof FarmBlock block ? block.kind() : FarmKind.ZOMBIFIED_PIGLIN);
     }
 
     /** Server side. */
     public FarmMenu(int id, Inventory inventory, FarmBlockEntity farm) {
-        this(id, inventory, farm, farm, farm.kind());
+        this(id, inventory, farm, farm.cell().container(), farm, farm.kind());
     }
 
-    private FarmMenu(int id, Inventory inventory, Container container, @Nullable FarmBlockEntity farm, FarmKind kind) {
+    private FarmMenu(int id, Inventory inventory, Container container, Container cellContainer, @Nullable FarmBlockEntity farm, FarmKind kind) {
         super(ModMenus.FARM, id);
         this.container = container;
         this.kind = kind;
@@ -78,6 +80,7 @@ public class FarmMenu extends AbstractContainerMenu {
             }
         }
         for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, INVENTORY_TOP + 58));
+        addSlot(net.nexium.energy.MachineCell.slot(cellContainer, CELL_X, CELL_Y));
 
         data = farm == null ? new SimpleContainerData(D_COUNT) : new ContainerData() {
             @Override
@@ -172,8 +175,13 @@ public class FarmMenu extends AbstractContainerMenu {
         if (!slot.hasItem()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
-        if (index < FIRST_PLAYER_SLOT) {
-            if (!moveItemStackTo(stack, FIRST_PLAYER_SLOT, slots.size(), true)) return ItemStack.EMPTY;
+        int cell = slots.size() - 1;
+        if (index == cell) {
+            if (!moveItemStackTo(stack, FIRST_PLAYER_SLOT, cell, true)) return ItemStack.EMPTY;
+        } else if (index < FIRST_PLAYER_SLOT) {
+            if (!moveItemStackTo(stack, FIRST_PLAYER_SLOT, cell, true)) return ItemStack.EMPTY;
+        } else if (stack.getItem() instanceof net.nexium.energy.BatteryCellItem) {
+            if (!moveItemStackTo(stack, cell, cell + 1, false)) return ItemStack.EMPTY;
         } else if (kind.acceptsInput(stack)) {
             if (!moveItemStackTo(stack, FarmBlockEntity.INPUT_SLOT, FarmBlockEntity.INPUT_SLOT + 1, false)) return ItemStack.EMPTY;
         } else {

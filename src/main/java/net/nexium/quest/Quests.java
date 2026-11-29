@@ -103,14 +103,37 @@ public final class Quests {
         });
     }
 
+    /** Quests that moved to another chapter keep what a player had done: the old key counts as the new one. */
+    private static final java.util.Map<String, String> MOVED = java.util.Map.of("storage.disk", "digital.disk", "storage.bigdisk", "digital.bigdisk",
+            "storage.filter", "digital.filter", "storage.tablet", "digital.tablet");
+
+    private static Set<String> keys(List<String> saved) {
+        Set<String> out = new LinkedHashSet<>();
+        for (String key : saved) out.add(MOVED.getOrDefault(key, key));
+        return out;
+    }
+
     /** The keys of the quests this player has finished. */
     public static Set<String> done(ServerPlayer player) {
-        return new LinkedHashSet<>(player.getAttachedOrElse(DONE, List.of()));
+        return keys(player.getAttachedOrElse(DONE, List.of()));
+    }
+
+    /**
+     * How many chapters are open: the first always is, and each next one opens when every quest of the one before is finished.
+     * (A quest finished before the chapters were put in order stays finished, whatever its chapter.)
+     */
+    public static int openChapters(Set<String> done) {
+        int open = 0;
+        for (Chapter chapter : QuestBook.chapters()) {
+            open++;
+            if (!chapter.quests().stream().allMatch(q -> done.contains(q.key()))) break;
+        }
+        return open;
     }
 
     /** The keys of the finished quests whose reward waits to be collected. */
     public static Set<String> unclaimed(ServerPlayer player) {
-        return new LinkedHashSet<>(player.getAttachedOrElse(UNCLAIMED, List.of()));
+        return keys(player.getAttachedOrElse(UNCLAIMED, List.of()));
     }
 
     /** Collects the reward of a finished quest, once. Returns whether anything was given. */
@@ -149,16 +172,19 @@ public final class Quests {
         Set<String> done = done(player);
         Set<String> waiting = unclaimed(player);
         {
+            boolean open = true;
             for (Chapter chapter : QuestBook.chapters()) {
                 boolean wasComplete = chapter.quests().stream().allMatch(q -> done.contains(q.key()));
                 for (Quest q : chapter.quests()) {
-                    if (done.contains(q.key()) || progress(player, q) < q.count()) continue;
+                    // A chapter opens when the one before it is done: until then its quests wait, whatever the player already has
+                    if (!open || done.contains(q.key()) || progress(player, q) < q.count()) continue;
                     done.add(q.key());
                     waiting.add(q.key());
                     finished.add(q);
                     player.sendSystemMessage(Component.translatable("quest.nexium.completed", Component.translatable(q.nameKey())));
                 }
                 boolean complete = chapter.quests().stream().allMatch(q -> done.contains(q.key()));
+                open &= complete;
                 if (complete && !wasComplete) {
                     player.sendSystemMessage(Component.translatable("quest.nexium.chapter_completed", Component.translatable(chapter.nameKey())));
                 }
@@ -179,6 +205,7 @@ public final class Quests {
         Component list = Component.empty();
         for (int i = 0; i < given.size(); i++) {
             ItemStack stack = given.get(i);
+            enchantFully(stack, player.level().registryAccess(), random);
             if (i > 0) list = list.copy().append(", ");
             list = list.copy().append(stack.getCount() + " ").append(stack.getHoverName());
             ItemStack toGive = stack.copy();
@@ -189,7 +216,7 @@ public final class Quests {
     }
 
     /** How many items a quest gives. */
-    public static final int REWARD_ITEMS = 3;
+    public static final int REWARD_ITEMS = 1;
 
     /** The weight of an item that the data file does not list. */
     public static final int DEFAULT_WEIGHT = 5;
@@ -262,6 +289,35 @@ public final class Quests {
             net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.parse(id)).ifPresent(out::add);
         }
         return out;
+    }
+
+    /**
+     * Puts every enchantment the item can take on it, each at its highest level (no curses). Enchantments that cannot go together
+     * (Sharpness, Smite and Bane of Arthropods, Fortune and Silk Touch, the Protections...) are taken in a random order and the first of
+     * each group wins, so a reward is a different but always complete item. An AIOT keeps both Fortune and Silk Touch, one of them inactive.
+     * Items that cannot be enchanted are left alone.
+     */
+    public static void enchantFully(ItemStack stack, net.minecraft.core.HolderLookup.Provider registries, RandomSource random) {
+        if (!stack.isDamageableItem() || !stack.has(net.minecraft.core.component.DataComponents.ENCHANTABLE)) return;
+        var lookup = registries.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        List<net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment>> all = new ArrayList<>();
+        lookup.listElements().forEach(h -> {
+            if (!h.is(net.minecraft.tags.EnchantmentTags.CURSE) && h.value().canEnchant(stack)) all.add(h);
+        });
+        java.util.Collections.shuffle(all, new java.util.Random(random.nextLong()));
+        boolean aiot = stack.getItem() instanceof net.nexium.aiot.AiotItem;
+        List<net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment>> chosen = new ArrayList<>();
+        for (var h : all) {
+            boolean fits = true;
+            for (var c : chosen) {
+                boolean miningPair = aiot && (h.is(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH) || h.is(net.minecraft.world.item.enchantment.Enchantments.FORTUNE))
+                        && (c.is(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH) || c.is(net.minecraft.world.item.enchantment.Enchantments.FORTUNE));
+                if (!miningPair && !net.minecraft.world.item.enchantment.Enchantment.areCompatible(h, c)) { fits = false; break; }
+            }
+            if (fits) chosen.add(h);
+        }
+        for (var h : chosen) stack.enchant(h, h.value().getMaxLevel());
+        if (aiot) net.nexium.aiot.AiotEnchanting.normalize(stack, null);
     }
 
     /** Rolls a reward for a player from the items they have not received, and remembers it. */

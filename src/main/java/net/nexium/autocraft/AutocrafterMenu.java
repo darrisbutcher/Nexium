@@ -16,6 +16,8 @@ import org.jspecify.annotations.Nullable;
 /** The Autocrafter's screen: its nine pattern slots, what it holds, and the player inventory. */
 public class AutocrafterMenu extends BaseMenu {
     public static final int INVENTORY_TOP = 108, GRID_X = 8, GRID_Y = 20;
+    /** The slot for a battery cell (backup power), under the pattern grid. */
+    public static final int CELL_X = 150, CELL_Y = 82;
     private static final int D_STORED = 0, D_COUNT = 2;
 
     private final ContainerData data;
@@ -37,6 +39,7 @@ public class AutocrafterMenu extends BaseMenu {
                 @Override public int getMaxStackSize() { return 1; }
             });
         }
+        addCustomSlot(net.nexium.energy.MachineCell.slot(crafter != null ? crafter.cell().container() : new SimpleContainer(1), CELL_X, CELL_Y));
         addPlayerSlots(inventory, 8, INVENTORY_TOP);
         data = crafter == null ? new SimpleContainerData(D_COUNT) : new ContainerData() {
             @Override

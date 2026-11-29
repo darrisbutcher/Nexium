@@ -122,6 +122,7 @@ public class XpFarmScreen extends AbstractContainerScreen<XpFarmMenu> {
         PALETTE.panel(g, leftPos, topPos, imageWidth, imageHeight);
         for (Slot s : menu.slots) PALETTE.slot(g, leftPos + s.x, topPos + s.y);
 
+        if (!menu.slots.getLast().hasItem()) net.nexium.client.MachineCellUi.hint(g, leftPos + XpFarmMenu.CELL_X, topPos + XpFarmMenu.CELL_Y);
         bar(g, XP_Y, XP_H, (float) menu.experience() / XpFarmBlockEntity.CAPACITY, XP, XP_TOP);
         bar(g, ENERGY_Y, ENERGY_H, (float) menu.energy() / energyCapacity(), ENERGY, ENERGY_TOP);
     }
@@ -140,6 +141,7 @@ public class XpFarmScreen extends AbstractContainerScreen<XpFarmMenu> {
     @Override
     protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         super.extractTooltip(g, mouseX, mouseY);
+        if (net.nexium.client.MachineCellUi.tip(g, font, hoveredSlot, menu.slots.getLast(), mouseX, mouseY)) return;
         if (isHovering(BAR_X, ENERGY_Y, BAR_W, ENERGY_H, mouseX, mouseY)) {
             net.nexium.client.Tooltips.show(g, font, List.of(
                     Component.translatable("screen.nexium.xp_farm.energy", number(menu.energy()), number(energyCapacity())),
