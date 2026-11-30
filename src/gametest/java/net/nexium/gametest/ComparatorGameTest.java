@@ -127,8 +127,12 @@ public class ComparatorGameTest {
         for (int i = 0; i < 13; i++) farm.setItem(i, new ItemStack(Items.SUGAR_CANE, 64));
         farm.setItem(13, new ItemStack(Items.SUGAR_CANE, 32));
         h.assertValueEqual(signal(h, POS), 8, "half full");
-        // No empty slot left: the farm stops, and reads 15 even though the last stacks are not full
-        for (int i = 13; i < FarmBlockEntity.OUTPUT_SLOTS; i++) farm.setItem(i, new ItemStack(Items.SUGAR_CANE, 1));
+        // Every slot a full stack: the farm stops, and reads 15
+        for (int i = 13; i < FarmBlockEntity.OUTPUT_SLOTS; i++) farm.setItem(i, new ItemStack(Items.SUGAR_CANE, 64));
+        farm.setItem(13, new ItemStack(Items.SUGAR_CANE, 63));
+        FarmBlockEntity.serverTick(h.getLevel(), farm.getBlockPos(), farm.getBlockState(), farm);
+        h.assertTrue(!farm.isFull(), "one stack is still half full: it keeps working");
+        farm.setItem(13, new ItemStack(Items.SUGAR_CANE, 64));
         FarmBlockEntity.serverTick(h.getLevel(), farm.getBlockPos(), farm.getBlockState(), farm);
         h.assertTrue(farm.isFull(), "stopped for lack of room");
         h.assertValueEqual(signal(h, POS), 15, "stopped");

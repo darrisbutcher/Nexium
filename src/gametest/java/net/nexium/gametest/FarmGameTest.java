@@ -287,31 +287,37 @@ public class FarmGameTest {
         h.succeed();
     }
 
-    /**
-     * Every farm says how many empty output slots a cycle needs. With exactly that many free and every other slot full
-     * of something else, nothing a cycle makes may be left without room: 60 cycles of each kind, on each of its inputs.
-     */
-    @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 100)
-    public void noCycleMakesMoreThanItsFreeSlotsHold(GameTestHelper h) {
-        for (FarmKind kind : FarmKind.values()) {
-            List<ItemStack> inputs = List.of(ItemStack.EMPTY);
-            int modes = Math.max(1, kind.modes().size());
-            for (ItemStack input : inputs) {
-                for (int mode = 0; mode < modes; mode++) {
-                    FarmBlockEntity farm = farm(h, kind);
-                    farm.setMode(mode);
-                    for (int cycle = 0; cycle < 60; cycle++) {
-                        for (int i = 0; i < FarmBlockEntity.OUTPUT_SLOTS; i++) {
-                            farm.setItem(i, i < kind.slotsNeeded() ? ItemStack.EMPTY : new ItemStack(Items.BEDROCK, 64));
-                        }
-                        if (!input.isEmpty()) farm.setItem(FarmBlockEntity.INPUT_SLOT, input.copy());
-                        farm.cycle(h.getLevel(), kind, h.getLevel().getRandom());
-                    }
-                    h.assertValueEqual(farm.overflow(), 0, kind + " (mode " + mode + ", input " + input.getItem() + "): items that found no room");
-                    h.setBlock(FARM, net.minecraft.world.level.block.Blocks.AIR);
-                }
-            }
-        }
+    /** The farms keep working until every slot is a full stack, and what does not fit is lost. */
+    @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 40)
+    public void aFarmRunsUntilEveryStackIsFullAndLosesTheRest(GameTestHelper h) {
+        FarmBlockEntity farm = farm(h, FarmKind.SUGAR_CANE);
+        for (int i = 0; i < FarmBlockEntity.OUTPUT_SLOTS; i++) farm.setItem(i, new ItemStack(Items.BEDROCK, 64));
+        farm.setItem(5, new ItemStack(Items.BEDROCK, 63));
+        FarmBlockEntity.serverTick(h.getLevel(), farm.getBlockPos(), farm.getBlockState(), farm);
+        h.assertTrue(!farm.isFull(), "one stack is not full yet: the farm keeps working");
+        farm.cycle(h.getLevel(), FarmKind.SUGAR_CANE, h.getLevel().getRandom());
+        h.assertTrue(farm.overflow() == 3, "the cane that fitted nowhere is lost: " + farm.overflow());
+        farm.setItem(5, new ItemStack(Items.BEDROCK, 64));
+        FarmBlockEntity.serverTick(h.getLevel(), farm.getBlockPos(), farm.getBlockState(), farm);
+        h.assertTrue(farm.isFull(), "every stack full: it stops");
+        h.succeed();
+    }
+
+    /** A mob's worn gear can drop, damaged and fully enchanted. */
+    @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 40)
+    public void aMobsWornGearDropsDamagedAndFullyEnchanted(GameTestHelper h) {
+        var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.SPAWNER);
+        zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+        zombie.setGuaranteedDrop(net.minecraft.world.entity.EquipmentSlot.CHEST);
+        var drops = FarmBlockEntity.gearDrops(h.getLevel(), zombie);
+        h.assertTrue(drops.size() == 1 && drops.getFirst().is(Items.IRON_CHESTPLATE), "the chestplate drops: " + drops);
+        ItemStack plate = drops.getFirst();
+        h.assertTrue(plate.getDamageValue() > 0 && plate.getDamageValue() < plate.getMaxDamage(), "worn out but not broken: " + plate.getDamageValue());
+        h.assertTrue(plate.getEnchantments().size() >= 4, "and carries the armor's enchantments: " + plate.getEnchantments());
+        var plain = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.SPAWNER);
+        plain.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+        plain.setDropChance(net.minecraft.world.entity.EquipmentSlot.CHEST, 0.0F);
+        h.assertTrue(FarmBlockEntity.gearDrops(h.getLevel(), plain).isEmpty(), "a piece with no drop chance stays on the mob");
         h.succeed();
     }
 

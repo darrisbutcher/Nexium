@@ -299,6 +299,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         if (!(mob instanceof LivingEntity)) return;
         if (setup != null) setup.accept(mob);
         mob.setPos(worldPosition.getX() + 0.5, worldPosition.getY(), worldPosition.getZ() + 0.5);
+        if (mob instanceof net.minecraft.world.entity.Mob gear) dropWornGear(level, gear);
         var table = mob.getLootTable();
         if (table.isEmpty()) return;
         var killer = FakePlayer.get(level);
@@ -315,6 +316,37 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         }
     }
 
+    /**
+     * What a mob wears and holds can drop when it is killed by a player: the mob gets its natural random gear, and each piece drops at the
+     * mob's own chance (8.5%, as in vanilla). A piece that drops is worn out as in vanilla (random damage) and carries every enchantment it can take.
+     */
+    private void dropWornGear(ServerLevel level, net.minecraft.world.entity.Mob mob) {
+        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(worldPosition), EntitySpawnReason.SPAWNER, null);
+        // A baby zombie on a chicken, a skeleton on a spider: the mounts and riders finalizing may have made are not wanted
+        for (Entity passenger : new java.util.ArrayList<>(mob.getPassengers())) passenger.discard();
+        if (mob.getVehicle() != null) mob.getVehicle().discard();
+        for (ItemStack drop : gearDrops(level, mob)) insert(drop);
+    }
+
+    /** The pieces a mob drops from what it wears and holds, each at the mob's own chance, worn out and fully enchanted. */
+    public static java.util.List<ItemStack> gearDrops(ServerLevel level, net.minecraft.world.entity.Mob mob) {
+        java.util.List<ItemStack> out = new java.util.ArrayList<>();
+        RandomSource random = level.getRandom();
+        for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.VALUES) {
+            if (slot == net.minecraft.world.entity.EquipmentSlot.BODY || slot == net.minecraft.world.entity.EquipmentSlot.SADDLE) continue;
+            ItemStack worn = mob.getItemBySlot(slot);
+            if (worn.isEmpty() || random.nextFloat() >= mob.getDropChances().byEquipment(slot)) continue;
+            ItemStack drop = worn.copy();
+            if (drop.isDamageableItem()) {
+                int max = drop.getMaxDamage();
+                drop.setDamageValue(Math.min(max - 1, max - random.nextInt(1 + random.nextInt(Math.max(max - 3, 1)))));
+            }
+            net.nexium.quest.Quests.enchantFully(drop, level.registryAccess(), random);
+            out.add(drop);
+        }
+        return out;
+    }
+
     /** A sheep colour: all sixteen, equally likely. */
     public static DyeColor sheepColour(RandomSource random) {
         return DyeColor.byId(random.nextInt(DyeColor.values().length));
@@ -329,11 +361,16 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         return MobCapture.capture(villager);
     }
 
-    /** Whether the output has the empty slots another cycle needs. */
+    /**
+     * Whether the output can still take anything: the farm keeps working until every slot holds a full stack, and a drop that finds no
+     * room is simply lost.
+     */
     private boolean hasRoom(FarmKind kind) {
-        int empty = 0;
-        for (int i = 0; i < OUTPUT_SLOTS; i++) if (items.get(i).isEmpty()) empty++;
-        return empty >= kind.slotsNeeded();
+        for (int i = 0; i < OUTPUT_SLOTS; i++) {
+            ItemStack s = items.get(i);
+            if (s.isEmpty() || s.getCount() < s.getMaxStackSize()) return true;
+        }
+        return false;
     }
 
     /**
@@ -374,11 +411,11 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         for (int i = 0; i < OUTPUT_SLOTS && !stack.isEmpty(); i++) {
             if (items.get(i).isEmpty()) items.set(i, stack.split(stack.getMaxStackSize()));
         }
-        // Never happens while each kind's slotsNeeded covers what a cycle makes; the tests watch this
+        // What does not fit is lost: the farm runs until every slot is a full stack
         overflow += stack.getCount();
     }
 
-    /** How many items have not fitted the output since the farm was placed or loaded (always 0; for the tests). */
+    /** How many items have not fitted the output since the farm was placed or loaded (they are lost; for the tests). */
     public int overflow() { return overflow; }
 
     // ---------------------------------------------------------------- what the screen and tests read
