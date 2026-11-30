@@ -88,6 +88,7 @@ public class XpFarmBlockEntity extends BlockEntity implements ExtendedMenuProvid
 
     public void setOff(boolean off) {
         this.off = off;
+        energy.setClosed(off);
         setChanged();
     }
 
@@ -196,6 +197,7 @@ public class XpFarmBlockEntity extends BlockEntity implements ExtendedMenuProvid
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         off = input.getBooleanOr("off", false);
+        energy.setClosed(off);
         experience = Math.max(0, Math.min(CAPACITY, input.getLongOr("experience", 0L)));
         overclock = Overclock.clamp(input.getIntOr("overclock", 0));
         energy.setCapacity(Overclock.capacity(ENERGY_PER_TICK, overclock));
@@ -214,7 +216,7 @@ public class XpFarmBlockEntity extends BlockEntity implements ExtendedMenuProvid
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        if (components.get(net.nexium.essentials.registry.ModComponents.MACHINE_OFF) != null) off = true;
+        if (components.get(net.nexium.essentials.registry.ModComponents.MACHINE_OFF) != null) { off = true; energy.setClosed(true); }
         Integer saved = components.get(ModComponents.OVERCLOCK);
         if (saved != null) setOverclock(saved);
     }

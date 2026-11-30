@@ -106,6 +106,7 @@ public class NexusFurnaceBlockEntity extends BaseContainerBlockEntity implements
 
     public void setOff(boolean off) {
         this.off = off;
+        energy.setClosed(off);
         setChanged();
     }
 
@@ -427,6 +428,7 @@ public class NexusFurnaceBlockEntity extends BaseContainerBlockEntity implements
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         off = input.getBooleanOr("off", false);
+        energy.setClosed(off);
         items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(input, items);
         energy.set(input.getLongOr("energy", 0L));
@@ -446,7 +448,7 @@ public class NexusFurnaceBlockEntity extends BaseContainerBlockEntity implements
     @Override
     protected void applyImplicitComponents(net.minecraft.core.component.DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        if (components.get(net.nexium.essentials.registry.ModComponents.MACHINE_OFF) != null) off = true;
+        if (components.get(net.nexium.essentials.registry.ModComponents.MACHINE_OFF) != null) { off = true; energy.setClosed(true); }
     }
 
     @Override

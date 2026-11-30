@@ -124,6 +124,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
 
     public void setOff(boolean off) {
         this.off = off;
+        energy.setClosed(off);
         setChanged();
     }
 
@@ -555,6 +556,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         off = input.getBooleanOr("off", false);
+        energy.setClosed(off);
         items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(input, items);
         progress = Math.max(0, input.getIntOr("progress", 0));
@@ -585,7 +587,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        if (components.get(net.nexium.essentials.registry.ModComponents.MACHINE_OFF) != null) off = true;
+        if (components.get(net.nexium.essentials.registry.ModComponents.MACHINE_OFF) != null) { off = true; energy.setClosed(true); }
         Integer saved = components.get(ModComponents.FARM_PROGRESS);
         if (saved != null) progress = Math.max(0, saved);
         Integer savedMode = components.get(ModComponents.FARM_MODE);

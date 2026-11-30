@@ -61,6 +61,7 @@ public class ChargingStationBlockEntity extends BlockEntity implements ExtendedM
 
     public void setOff(boolean off) {
         this.off = off;
+        energy.setClosed(off);
         setChanged();
     }
 
@@ -140,6 +141,7 @@ public class ChargingStationBlockEntity extends BlockEntity implements ExtendedM
         energy.set(input.getLongOr("energy", 0L));
         cell.load(input);
         off = input.getBooleanOr("off", false);
+        energy.setClosed(off);
         List<ItemStack> list = input.read("slots", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of());
         for (int i = 0; i < SLOTS; i++) slots.setItem(i, i < list.size() ? list.get(i) : ItemStack.EMPTY);
     }
@@ -153,7 +155,7 @@ public class ChargingStationBlockEntity extends BlockEntity implements ExtendedM
     @Override
     protected void applyImplicitComponents(net.minecraft.core.component.DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        if (components.get(net.nexium.essentials.registry.ModComponents.MACHINE_OFF) != null) off = true;
+        if (components.get(net.nexium.essentials.registry.ModComponents.MACHINE_OFF) != null) { off = true; energy.setClosed(true); }
     }
 
     @Override
