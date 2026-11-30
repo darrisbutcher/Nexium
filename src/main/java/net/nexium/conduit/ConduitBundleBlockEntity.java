@@ -51,7 +51,7 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
     private final SideConfig[][] configs = new SideConfig[ConduitType.VALUES.length][6];
     private @Nullable BlockState facade;
 
-    private record Target(BlockPos invPos, Direction side, SideConfig cfg, int distance) {}
+    private record Target(BlockPos invPos, Direction side, SideConfig cfg, int distance, BlockPos conduit) {}
 
     private final Map<Integer, List<Target>> targetCache = new HashMap<>();
     /**
@@ -270,13 +270,18 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
                     }
                 } else {
                     SideConfig cfg = b.config(type, d);
-                    if (cfg.mode.inserts() && cfg.channel == channel) out.add(new Target(np, d.getOpposite(), cfg, d0));
+                    if (cfg.mode.inserts() && cfg.channel == channel) out.add(new Target(np, d.getOpposite(), cfg, d0, b.worldPosition));
                 }
             }
         }
         out.sort(Comparator.comparingInt((Target t) -> -t.cfg.priority).thenComparingInt(Target::distance));
         targetCache.put(key, out);
         return out;
+    }
+
+    /** Whether the redstone setting of the inserting side lets it take things in now (the signal at the conduit the side is on). */
+    private boolean open(Target t) {
+        return level != null && t.cfg.redstone.allows(level.hasNeighborSignal(t.conduit));
     }
 
     private static @Nullable FilterData filterOf(SideConfig cfg) {
@@ -302,6 +307,7 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
         FilterData extractFilter = filterOf(cfg);
         for (Target t : ordered(targetsOn(ConduitType.ITEM, cfg.extractChannels), sourcePos, cfg)) {
             if (budget <= 0) break;
+            if (!open(t)) continue;
             Storage<ItemVariant> dest = ItemStorage.SIDED.find(level, t.invPos, t.side);
             if (dest == null) continue;
             FilterData insertFilter = filterOf(t.cfg);
@@ -333,6 +339,7 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
             if (moved >= amount) break;
             FilterData targetFilter = filterOf(t.cfg);
             if (targetFilter != null && !targetFilter.matches(variant)) continue;
+            if (!open(t)) continue;
             Storage<ItemVariant> dest = ItemStorage.SIDED.find(level, t.invPos, t.side);
             if (dest == null) continue;
             long n = dest.insert(variant, amount - moved, tx);
@@ -389,6 +396,7 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
         FilterData extractFilter = filterOf(cfg);
         for (Target t : ordered(targetsOn(ConduitType.FLUID, cfg.extractChannels), sourcePos, cfg)) {
             if (budget <= 0) break;
+            if (!open(t)) continue;
             Storage<FluidVariant> dest = FluidStorage.SIDED.find(level, t.invPos, t.side);
             if (dest == null) continue;
             FilterData insertFilter = filterOf(t.cfg);

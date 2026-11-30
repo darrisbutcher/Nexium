@@ -110,6 +110,7 @@ public class FreezerBlockEntity extends BaseContainerBlockEntity implements Worl
 
     public void setOff(boolean off) {
         this.off = off;
+        energy.setClosed(off);
         setChanged();
     }
 
@@ -298,6 +299,7 @@ public class FreezerBlockEntity extends BaseContainerBlockEntity implements Worl
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         off = input.getBooleanOr("off", false);
+        energy.setClosed(off);
         items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(input, items);
         tank.variant = input.read("fluid", FluidVariant.CODEC).orElse(FluidVariant.blank());
@@ -339,7 +341,7 @@ public class FreezerBlockEntity extends BaseContainerBlockEntity implements Worl
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        if (components.get(net.nexium.essentials.registry.ModComponents.MACHINE_OFF) != null) off = true;
+        if (components.get(net.nexium.essentials.registry.ModComponents.MACHINE_OFF) != null) { off = true; energy.setClosed(true); }
         DyedItemColor dyed = components.get(DataComponents.DYED_COLOR);
         color = dyed == null ? -1 : dyed.rgb() & 0xFFFFFF;
         Long water = components.get(ModComponents.FREEZER_WATER);

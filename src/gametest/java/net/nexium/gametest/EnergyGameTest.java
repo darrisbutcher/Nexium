@@ -481,6 +481,43 @@ public class EnergyGameTest {
         h.succeed();
     }
 
+    /** The redstone setting of an inserting conduit side works: "never" feeds nothing, and a switched-off machine takes no energy. */
+    @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 40)
+    public void aClosedInsertSideAndASwitchedOffMachineTakeNoEnergy(GameTestHelper h) {
+        BlockPos conduit = new BlockPos(3, 2, 3);
+        h.setBlock(conduit, ModBlocks.CONDUIT_BUNDLE);
+        ConduitBundleBlockEntity c = h.getBlockEntity(conduit, ConduitBundleBlockEntity.class);
+        c.addConduit(ConduitType.ENERGY, 2);
+        h.setBlock(conduit.west(), ModBlocks.IRON_BATTERY);
+        var battery = h.getBlockEntity(conduit.west(), net.nexium.energy.BatteryBlockEntity.class);
+        battery.energy().set(200_000);
+        FarmBlockEntity farm = farm(h, conduit.east());
+        c.config(ConduitType.ENERGY, Direction.WEST).mode = SideConfig.Mode.EXTRACT;
+        c.config(ConduitType.ENERGY, Direction.EAST).mode = SideConfig.Mode.INSERT;
+        c.config(ConduitType.ENERGY, Direction.EAST).redstone = SideConfig.RedstoneControl.NEVER;
+        c.changed();
+        farm.energy().set(0);
+        for (int i = 0; i < 6; i++) {
+            net.nexium.util.StorageEvents.conduitsChanged();
+            netTick(h, c);
+        }
+        h.assertValueEqual(farm.energy().stored(), 0L, "a side set to never takes nothing in");
+        c.config(ConduitType.ENERGY, Direction.EAST).redstone = SideConfig.RedstoneControl.ALWAYS;
+        farm.setOff(true);
+        for (int i = 0; i < 6; i++) {
+            net.nexium.util.StorageEvents.conduitsChanged();
+            netTick(h, c);
+        }
+        h.assertValueEqual(farm.energy().stored(), 0L, "a machine switched off takes nothing either");
+        farm.setOff(false);
+        for (int i = 0; i < 6; i++) {
+            net.nexium.util.StorageEvents.conduitsChanged();
+            netTick(h, c);
+        }
+        h.assertTrue(farm.energy().stored() > 0, "and when switched on again it fills");
+        h.succeed();
+    }
+
     @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 40)
     public void machinesComeBeforeBatteriesAndShareEvenly(GameTestHelper h) {
         // generator - conduit - farm, and a battery and a second farm on the same conduit

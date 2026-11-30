@@ -7,6 +7,8 @@ package net.nexium.energy;
 public class EnergyBuffer implements NexusEnergy {
     private long capacity;
     private final boolean accepts, gives;
+    /** A machine that is switched off takes no energy from outside (its buffer would otherwise fill from the network). */
+    private boolean closed;
     private final Runnable onChange;
     private long stored;
     /** What has gone in from outside and out to outside, ever: the Power Meter reads how much of it moved in a second. */
@@ -31,7 +33,7 @@ public class EnergyBuffer implements NexusEnergy {
 
     @Override
     public long insert(long max, boolean simulate) {
-        if (!accepts) return 0;
+        if (!accepts || closed) return 0;
         long n = add(max, simulate);
         if (!simulate) totalIn += n;
         return n;
@@ -44,6 +46,8 @@ public class EnergyBuffer implements NexusEnergy {
         if (!simulate) totalOut += n;
         return n;
     }
+
+    public void setClosed(boolean closed) { this.closed = closed; }
 
     @Override
     public long totalIn() { return totalIn; }

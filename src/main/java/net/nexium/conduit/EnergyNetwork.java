@@ -336,7 +336,7 @@ public final class EnergyNetwork {
                 s.paused = cfg.paused;
                 if (cfg.paused) continue;
                 if (cfg.mode.extracts() && cfg.redstone.allows(powered)) sources.add(new Side(m, d, next, cfg.priority, rate, battery));
-                if (cfg.mode.inserts()) sinks.add(new Side(m, d, next, cfg.priority, rate, battery));
+                if (cfg.mode.inserts() && cfg.redstone.allows(powered)) sinks.add(new Side(m, d, next, cfg.priority, rate, battery));
             }
         }
         if (sources.isEmpty() && sinks.isEmpty()) return;

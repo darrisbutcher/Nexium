@@ -3,6 +3,11 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.8
+
+* **The conduit redstone setting works on inserting sides.** The redstone setting of a conduit side (Always, With a signal, Without a signal, Never) only ever stopped sides that pull things out; on a side that feeds a block (a Charging Station, a farm, a chest, a tank) it did nothing. It now applies to the side whichever way it works, for Energy, Item and Fluid Conduits alike: a side set to Never feeds nothing, and a lever on the conduit opens and closes the feed.
+* **A switched-off machine takes no energy.** The Charging Station, the farms, the Iron Farm, the Experience Farm, the Freezer and the Nexus Furnace used to keep filling their energy buffer from the network while switched off (the Charging Station's holds 10,000,000 NE, so it kept drawing a great deal). Switched off, they now take nothing, and the Power Meter shows no use.
+
 ## 1.35.7
 
 * **Mobs on the farms can drop their gear.** The farms that roll a mob's loot (Monster, Nether Mob, Ocean, Livestock, Witch) now give each mob its natural random gear first, as it would spawn, and every worn piece and held weapon drops at the vanilla 8.5% chance. A piece that drops is already worn (random damage, never broken) and carries every enchantment it can take, at its top level (of enchantments that exclude each other, a random one; no curses).

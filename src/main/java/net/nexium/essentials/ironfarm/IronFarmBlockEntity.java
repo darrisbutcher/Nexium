@@ -92,6 +92,7 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
 
     public void setOff(boolean off) {
         this.off = off;
+        energy.setClosed(off);
         setChanged();
     }
 
@@ -279,6 +280,7 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         off = input.getBooleanOr("off", false);
+        energy.setClosed(off);
         items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(input, items);
         setTimersQuietly(input.read("timers", IronFarmTimers.CODEC).orElse(IronFarmTimers.NONE));
@@ -304,7 +306,7 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        if (components.get(net.nexium.essentials.registry.ModComponents.MACHINE_OFF) != null) off = true;
+        if (components.get(net.nexium.essentials.registry.ModComponents.MACHINE_OFF) != null) { off = true; energy.setClosed(true); }
         IronFarmTimers timers = components.get(ModComponents.IRON_FARM_TIMERS);
         if (timers != null) setTimersQuietly(timers);
         Integer savedOverclock = components.get(ModComponents.OVERCLOCK);
