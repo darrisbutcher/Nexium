@@ -146,26 +146,13 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
                 net.nexium.essentials.farm.FarmBlockEntity.outputFill(items, OUTPUT_SLOTS));
     }
 
+    /** The farm keeps working until every output slot holds a full stack; what does not fit is lost. */
     private boolean hasRoomForGolem() {
-        return room(Items.IRON_INGOT.getDefaultInstance(), MAX_IRON, 0);
-    }
-
-    /** Whether the output slots can take {@code count} of {@code stack} and also {@code poppies} poppies. */
-    private boolean room(ItemStack stack, int count, int poppies) {
-        int emptySlots = 0, spaceForStack = 0, spaceForPoppies = 0;
-        ItemStack poppy = Items.POPPY.getDefaultInstance();
         for (int i = 0; i < OUTPUT_SLOTS; i++) {
             ItemStack s = items.get(i);
-            if (s.isEmpty()) emptySlots++;
-            else if (ItemStack.isSameItemSameComponents(s, stack)) spaceForStack += s.getMaxStackSize() - s.getCount();
-            else if (ItemStack.isSameItemSameComponents(s, poppy)) spaceForPoppies += s.getMaxStackSize() - s.getCount();
+            if (s.isEmpty() || s.getCount() < s.getMaxStackSize()) return true;
         }
-        int slotsNeeded = slotsFor(count - spaceForStack, stack.getMaxStackSize()) + slotsFor(poppies - spaceForPoppies, poppy.getMaxStackSize());
-        return slotsNeeded <= emptySlots;
-    }
-
-    private static int slotsFor(int count, int maxStack) {
-        return count <= 0 ? 0 : (count + maxStack - 1) / maxStack;
+        return false;
     }
 
     private void insert(ItemStack stack) {

@@ -3,6 +3,11 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.7
+
+* **Mobs on the farms can drop their gear.** The farms that roll a mob's loot (Monster, Nether Mob, Ocean, Livestock, Witch) now give each mob its natural random gear first, as it would spawn, and every worn piece and held weapon drops at the vanilla 8.5% chance. A piece that drops is already worn (random damage, never broken) and carries every enchantment it can take, at its top level (of enchantments that exclude each other, a random one; no curses).
+* **Farms run until every slot is a full stack.** The item farms (all the one-block farms and the Iron Farm) no longer stop when they cannot fit a whole cycle: they keep working until every one of the 27 output slots holds a full stack, and a drop that no longer fits is lost. A comparator still reads 15 once they have stopped. (The Freezer, the Experience Farm and the Nexus Furnace are unchanged.)
+
 ## 1.35.6
 
 * **The Villager Breeder makes grown villagers.** Each cycle gives an adult villager with no job (still a Captured Mob, of the local kind by biome) instead of a baby, so released beside a profession block it takes the job at once.

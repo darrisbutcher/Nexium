@@ -767,8 +767,8 @@ crafting grid).
 * **Place it anywhere.** Every 7.5 seconds it makes a golem's drops: 3-5 iron, about **1,900 iron an
   hour**. Hoppers take the output from below; item conduits take it from any side.
 * **Power only**: the farm needs Nexus Energy and nothing else (no bread or other boost).
-* A full output or a **redstone signal** pauses the farm. Breaking it keeps its progress in the item.
-* A **comparator** reads how full the output is, and 15 once the farm has stopped for lack of room.
+* A **redstone signal** pauses the farm, and so does a completely full output: a farm keeps working until every output slot holds a full stack, and a drop that no longer fits is lost. Breaking it keeps its progress in the item.
+* A **comparator** reads how full the output is, and 15 once every slot is a full stack and the farm has stopped.
 
 ### More one-block farms
 Made at the Farm Assembler like the Iron Farm (mobs can be spawn eggs or Captured Mobs). Every farm needs **power** (see Power below). Place it anywhere; hoppers take the output from below (item conduits from any side), a full output or a redstone signal pauses it, and breaking it keeps its progress in the item.
@@ -792,7 +792,7 @@ The Farm Assembler's list scrolls (mouse wheel) now that it has more than seven 
 
 | Farm | Recipe | Makes |
 |---|---|---|
-| **Monster Farm** | 2 hostile mobs of any kind, 256 cobblestone | Every 10 s: the real loot of a zombie, skeleton, spider, creeper, pillager, vindicator and evoker, as if a player killed each (no Looting, rare player-kill drops included), all mixed. The evoker's Totem of Undying is a 2% find each cycle instead of every time |
+| **Monster Farm** | 2 hostile mobs of any kind, 256 cobblestone | Every 10 s: the real loot of a zombie, skeleton, spider, creeper, pillager, vindicator and evoker, as if a player killed each (no Looting, rare player-kill drops included), all mixed. The evoker's Totem of Undying is a 2% find each cycle instead of every time. The mobs also get their natural random gear, and each worn piece or weapon drops at the vanilla 8.5% chance, already worn and with every enchantment it can take (this goes for every farm that rolls mob loot: Monster, Nether Mob, Ocean, Livestock, Witch) |
 | **Nether Mob Farm** | 2 blazes, 1 magma cube, 4 lava buckets, 8 magma blocks, 256 netherrack | Every 10 s: blaze rods, ghast tears, gunpowder, magma cream |
 | **Ocean Farm** | 1 guardian, 1 drowned, 1 cod, 4 water buckets, 256 sand | Every 10 s: prismarine shards and crystals, fish, rotten flesh, copper |
 | **Slime Farm** | 2 slimes, 256 mud | Every 10 s: slime balls |
