@@ -297,9 +297,10 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
                       java.util.function.Predicate<ItemStack> keep) {
         Entity mob = type.create(level, EntitySpawnReason.SPAWNER);
         if (!(mob instanceof LivingEntity)) return;
-        if (setup != null) setup.accept(mob);
         mob.setPos(worldPosition.getX() + 0.5, worldPosition.getY(), worldPosition.getZ() + 0.5);
+        // Spawned as the game would (natural gear, a random size for a slime...), then given its size or colour
         if (mob instanceof net.minecraft.world.entity.Mob gear) dropWornGear(level, gear);
+        if (setup != null) setup.accept(mob);
         var table = mob.getLootTable();
         if (table.isEmpty()) return;
         var killer = FakePlayer.get(level);
