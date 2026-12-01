@@ -25,13 +25,13 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Draws a conduit bundle's facade, or, without one, a plate on each arm that meets a machine. It spells what each type's side does (INSERT, EXTRACT, BOTH or OFF) in that type's own colour (red,
- * green, blue), in three rows: energy on top, item in the middle, fluid at the bottom. The plate is in the Nexium block colours: a dark face with a green frame (emerald at Tier 2). The channel colours are not drawn here; they show in the conduit's menu. Conduit-to-conduit arms have no plate.
+ * green, blue), in three rows: energy and item above the bar, fluid below it. The plate is in the Nexium block colours: a dark face with a green frame (emerald at Tier 2). The channel colours are not drawn here; they show in the conduit's menu. Conduit-to-conduit arms have no plate.
  */
 public class FacadeRenderer implements BlockEntityRenderer<ConduitBundleBlockEntity, FacadeRenderer.FacadeState> {
     private static final BlockDisplayContext DISPLAY_CONTEXT = BlockDisplayContext.create();
     private static final RenderType MARKER = RenderTypes.entitySolid(Nexium.id("textures/misc/white.png"));
     /** The plate sits on the machine's face: from {@code PLATE_NEAR} to the block edge, covering the whole face. */
-    private static final float PLATE_NEAR = 7.4f / 16, PLATE_FAR = 8.0f / 16, PLATE_HALF = 7.9f / 16;
+    private static final float PLATE_NEAR = 7.4f / 16, PLATE_FAR = 8.0f / 16, PLATE_HALF = 7.0f / 16;
     /** How far apart the strands are (their height), measured along the lane axis. */
     private static final float LANE_STEP = 1.5f / 16;
     /** The frame of the plate (muted green at Tier 1, emerald at Tier 2) and its dark face. */
@@ -46,8 +46,8 @@ public class FacadeRenderer implements BlockEntityRenderer<ConduitBundleBlockEnt
         STRAND_COLOR[ConduitType.FLUID.ordinal()] = 0xFF4D8CFF;
         STRAND_COLOR[ConduitType.ENERGY.ordinal()] = 0xFFFF4040;
     }
-    /** Where each type's row of text is, in sixteenths from the middle: energy on top, item in the middle, fluid at the bottom. */
-    private static final float[] TEXT_POS = {4.8f, 0.0f, -4.8f};
+    /** Where each type's row of text is, in sixteenths from the middle: energy and item above the bar, fluid below it. */
+    private static final float[] TEXT_POS = {5.6f, 2.9f, -3.2f};
     private static final float PIXEL = 0.42f;
 
     public static class FacadeState extends BlockEntityRenderState {
