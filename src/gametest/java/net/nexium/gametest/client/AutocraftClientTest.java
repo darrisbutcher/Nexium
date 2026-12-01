@@ -106,6 +106,37 @@ public class AutocraftClientTest implements FabricClientGameTest {
             ctx.waitTicks(10);
             check(ctx.computeOnClient(mc -> mc.gui.screen() instanceof PatternEncoderScreen), "the Pattern Encoder opens its window");
             System.out.println("[nexium] pattern encoder: " + shot(ctx, "autocraft_encoder"));
+            // An input can stand for a tag: set one on the first, pick another through the button on the second
+            world.getServer().runOnServer(server -> ((net.nexium.autocraft.PatternEncoderMenu) server.getPlayerList().getPlayers().get(0).containerMenu)
+                    .setTag(0, "minecraft:planks"));
+            ctx.waitTicks(5);
+            System.out.println("[nexium] encoder with a tag: " + shot(ctx, "autocraft_encoder_tagged"));
+            double[] button = ctx.computeOnClient(mc -> {
+                int[] c = ((PatternEncoderScreen) mc.gui.screen()).tagButtonCentre(3);
+                double scale = mc.getWindow().getGuiScale();
+                return new double[]{c[0] * scale, c[1] * scale};
+            });
+            ctx.getInput().setCursorPos(button[0], button[1]);
+            ctx.waitTicks(3);
+            ctx.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+            ctx.waitTicks(5);
+            check(ctx.computeOnClient(mc -> mc.gui.screen() instanceof net.nexium.client.screen.EncoderTagPickerScreen), "the tag button opens the tag picker");
+            System.out.println("[nexium] encoder tag picker: " + shot(ctx, "autocraft_encoder_tag_picker"));
+            double[] row = ctx.computeOnClient(mc -> {
+                int[] c = ((net.nexium.client.screen.EncoderTagPickerScreen) mc.gui.screen()).rowCentre("minecraft:planks");
+                double scale = mc.getWindow().getGuiScale();
+                return c == null ? null : new double[]{c[0] * scale, c[1] * scale};
+            });
+            check(row != null, "the picker lists #minecraft:planks for oak planks");
+            ctx.getInput().setCursorPos(row[0], row[1]);
+            ctx.waitTicks(3);
+            ctx.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+            ctx.waitTicks(10);
+            System.out.println("[nexium] after the pick: " + ctx.computeOnClient(mc -> mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName()
+                    + (mc.gui.screen() instanceof PatternEncoderScreen s ? " hash3=" + s.getMenu().tagHash(3) : "")));
+            check(ctx.computeOnClient(mc -> mc.gui.screen() instanceof PatternEncoderScreen s && s.getMenu().tagHash(3) == net.nexium.autocraft.Pattern.tagKey("minecraft:planks")),
+                    "picking a tag sets it on the input");
+            System.out.println("[nexium] encoder with two tags: " + shot(ctx, "autocraft_encoder_two_tags"));
             ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE);
             ctx.waitTicks(10);
 

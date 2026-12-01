@@ -138,13 +138,26 @@ public class AutocrafterBlockEntity extends BlockEntity implements ExtendedMenuP
         started = 0;
         if (!pending.isEmpty()) return Start.BUSY;
         if (pattern.processing() || !pattern.valid()) return Start.BAD_PATTERN;
-        List<ItemStack> grid = new ArrayList<>(9);
-        for (ItemStack stack : pattern.inputs()) grid.add(stack.copyWithCount(1));
-        CraftingInput input = CraftingInput.of(3, 3, grid);
-        var recipe = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level);
-        if (recipe.isEmpty()) return Start.BAD_PATTERN;
-        ItemStack result = recipe.get().value().assemble(input);
-        if (result.isEmpty() || !ItemVariant.of(result).equals(ItemVariant.of(pattern.primary()))) return Start.BAD_PATTERN;
+        // With item tags: the first way of filling them (most plentiful members first) that makes what the pattern says
+        var stock = net.listItems();
+        CraftingInput input = null;
+        net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe> found = null;
+        ItemStack result = ItemStack.EMPTY;
+        for (Pattern candidate : pattern.candidates(stock)) {
+            List<ItemStack> grid = new ArrayList<>(9);
+            for (ItemStack stack : candidate.inputs()) grid.add(stack.copyWithCount(1));
+            CraftingInput tryInput = CraftingInput.of(3, 3, grid);
+            var tryRecipe = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, tryInput, level);
+            if (tryRecipe.isEmpty()) continue;
+            ItemStack made = tryRecipe.get().value().assemble(tryInput);
+            if (made.isEmpty() || !ItemVariant.of(made).equals(ItemVariant.of(pattern.primary()))) continue;
+            boolean stocked = true;
+            for (var need : candidate.needs().entrySet()) if (stock.getOrDefault(need.getKey(), 0L) < need.getValue()) { stocked = false; break; }
+            if (found == null || stocked) { input = tryInput; found = tryRecipe.get(); result = made; pattern = candidate; }
+            if (stocked) break;
+        }
+        if (found == null) return Start.BAD_PATTERN;
+        var recipe = java.util.Optional.of(found);
         long affordable = energy.stored() / CRAFT_COST;
         if (affordable <= 0) return Start.NO_ENERGY;
         long crafts = Math.min(Math.min(wanted, MAX_BATCH), affordable);
@@ -186,6 +199,8 @@ public class AutocrafterBlockEntity extends BlockEntity implements ExtendedMenuP
     public Start push(ServerLevel level, StorageNetwork net, Pattern pattern, long wanted) {
         started = 0;
         if (!pattern.processing() || !pattern.valid()) return Start.BAD_PATTERN;
+        // Item tags in the inputs: whichever members the network has most of
+        pattern = pattern.pick(net.listItems(), 1);
         List<Storage<ItemVariant>> machines = machines(level);
         if (machines.isEmpty()) return Start.NO_MACHINE;
         long limit = Math.min(wanted, MAX_BATCH);

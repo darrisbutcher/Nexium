@@ -83,7 +83,9 @@ public final class Planner {
             return;
         }
         // The ingredients first, so the steps come out in the order they must run
-        for (var input : ref.pattern().needs().entrySet()) {
+        // A pattern with item tags runs with whichever members the stock has most of
+        Pattern pattern = ref.pattern().pick(s.stock, crafts);
+        for (var input : pattern.needs().entrySet()) {
             need(s, input.getKey(), input.getValue() * crafts, depth + 1);
             if (s.tooBig) return;
         }

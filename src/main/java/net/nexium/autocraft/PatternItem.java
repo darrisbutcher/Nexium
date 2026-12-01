@@ -47,6 +47,16 @@ public class PatternItem extends Item {
         return true;
     }
 
+    /** What the pattern needs of specific items (the inputs that stand for a tag are listed apart). */
+    private static java.util.Map<net.fabricmc.fabric.api.transfer.v1.item.ItemVariant, Long> untaggedNeeds(Pattern pattern) {
+        java.util.Map<net.fabricmc.fabric.api.transfer.v1.item.ItemVariant, Long> out = new java.util.LinkedHashMap<>();
+        for (int n = 0; n < pattern.inputs().size(); n++) {
+            ItemStack stack = pattern.inputs().get(n);
+            if (!stack.isEmpty() && pattern.tags().get(n).isEmpty()) out.merge(net.fabricmc.fabric.api.transfer.v1.item.ItemVariant.of(stack), (long) stack.getCount(), Long::sum);
+        }
+        return out;
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         Pattern pattern = stack.get(ModComponents.PATTERN);
@@ -56,7 +66,11 @@ public class PatternItem extends Item {
         }
         tooltip.accept(Component.translatable(pattern.processing() ? "tooltip.nexium.pattern.processing" : "tooltip.nexium.pattern.crafting")
                 .withStyle(ChatFormatting.AQUA));
-        for (var entry : pattern.needs().entrySet()) {
+        for (int n = 0; n < pattern.inputs().size(); n++) {
+            if (pattern.tags().get(n).isEmpty() || pattern.inputs().get(n).isEmpty()) continue;
+            tooltip.accept(Component.translatable("tooltip.nexium.pattern.any", pattern.inputs().get(n).getCount(), "#" + pattern.tags().get(n)).withStyle(ChatFormatting.YELLOW));
+        }
+        for (var entry : untaggedNeeds(pattern).entrySet()) {
             tooltip.accept(Component.literal(entry.getValue() + " x ").append(entry.getKey().toStack().getHoverName()).withStyle(ChatFormatting.GRAY));
         }
         tooltip.accept(Component.translatable("tooltip.nexium.pattern.makes").withStyle(ChatFormatting.DARK_GRAY));

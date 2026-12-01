@@ -142,6 +142,10 @@ public final class AutocraftPayloads {
                 level.recipeAccess().byKey(p.recipe()).ifPresent(menu::fillFrom);
             }
         });
+        PayloadTypeRegistry.serverboundPlay().register(EncoderTagPayload.TYPE, EncoderTagPayload.STREAM_CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(EncoderTagPayload.TYPE, (p, ctx) -> {
+            if (ctx.player().containerMenu instanceof PatternEncoderMenu menu) menu.setTag(p.slot(), p.tag());
+        });
         AutocraftingService.init();
     }
 

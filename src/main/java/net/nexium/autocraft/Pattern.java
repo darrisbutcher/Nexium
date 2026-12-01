@@ -3,9 +3,17 @@ package net.nexium.autocraft;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,12 +24,94 @@ import java.util.Map;
  * into a machine next to the Autocrafter and what comes out of it, and the Autocrafter pushes the inputs in and waits for the outputs
  * to arrive on the network.
  */
-public record Pattern(boolean processing, List<ItemStack> inputs, List<ItemStack> outputs) {
+public record Pattern(boolean processing, List<ItemStack> inputs, List<ItemStack> outputs, List<String> tags) {
     public static final Codec<Pattern> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.BOOL.fieldOf("processing").forGetter(Pattern::processing),
             ItemStack.OPTIONAL_CODEC.listOf().fieldOf("inputs").forGetter(Pattern::inputs),
-            ItemStack.OPTIONAL_CODEC.listOf().fieldOf("outputs").forGetter(Pattern::outputs)
+            ItemStack.OPTIONAL_CODEC.listOf().fieldOf("outputs").forGetter(Pattern::outputs),
+            Codec.STRING.listOf().optionalFieldOf("tags", List.of()).forGetter(Pattern::tags)
     ).apply(i, Pattern::new));
+
+    /** Most members of one tag tried, and most combinations of members tried, when a pattern's tags are resolved to items. */
+    private static final int MAX_MEMBERS = 8, MAX_COMBINATIONS = 64;
+
+    /**
+     * @param tags per input, the id of an item tag it stands for ("" for the item itself): the Autocrafter then uses whichever member of
+     *             the tag the network has most of. Shorter than {@code inputs} (an older pattern) means no tags.
+     */
+    public Pattern {
+        List<String> fixed = new ArrayList<>(inputs.size());
+        for (int n = 0; n < inputs.size(); n++) fixed.add(n < tags.size() ? tags.get(n) : "");
+        tags = List.copyOf(fixed);
+    }
+
+    public Pattern(boolean processing, List<ItemStack> inputs, List<ItemStack> outputs) {
+        this(processing, inputs, outputs, List.of());
+    }
+
+    /** A number for a tag id that fits in the 16 bits a menu syncs (1 to 16384, never 0), so the screen can tell which tag an input stands for. */
+    public static int tagKey(String tagId) {
+        return tagId.isEmpty() ? 0 : (tagId.hashCode() & 0x3FFF) + 1;
+    }
+
+    public boolean hasTags() {
+        for (String tag : tags) if (!tag.isEmpty()) return true;
+        return false;
+    }
+
+    /** The members of an item tag (empty if it does not exist). */
+    public static List<Item> members(String tagId) {
+        Identifier id = Identifier.tryParse(tagId);
+        if (id == null) return List.of();
+        return BuiltInRegistries.ITEM.get(TagKey.create(Registries.ITEM, id))
+                .map(set -> set.stream().map(Holder::value).toList()).orElse(List.of());
+    }
+
+    /**
+     * This pattern with its tags turned into items, best first: for each tag the members the network has most of come first (one member
+     * per tag in a craft, so every slot of a tag takes the same wood). A pattern without tags is its own only candidate.
+     */
+    public List<Pattern> candidates(Map<ItemVariant, Long> stock) {
+        if (!hasTags()) return List.of(this);
+        List<String> distinct = new ArrayList<>();
+        for (String tag : tags) if (!tag.isEmpty() && !distinct.contains(tag)) distinct.add(tag);
+        List<List<Item>> options = new ArrayList<>();
+        for (String tag : distinct) {
+            List<Item> members = new ArrayList<>(members(tag));
+            members.removeIf(item -> item == Items.AIR);
+            if (members.isEmpty()) return List.of(); // a tag with nothing in it: the pattern cannot be made
+            members.sort(Comparator.comparingLong((Item item) -> -stock.getOrDefault(ItemVariant.of(item), 0L)));
+            options.add(members.size() > MAX_MEMBERS ? members.subList(0, MAX_MEMBERS) : members);
+        }
+        List<Pattern> out = new ArrayList<>();
+        int[] at = new int[distinct.size()];
+        while (out.size() < MAX_COMBINATIONS) {
+            List<ItemStack> resolved = new ArrayList<>(inputs.size());
+            for (int n = 0; n < inputs.size(); n++) {
+                int k = tags.get(n).isEmpty() ? -1 : distinct.indexOf(tags.get(n));
+                resolved.add(k < 0 ? inputs.get(n).copy() : new ItemStack(options.get(k).get(at[k]), Math.max(1, inputs.get(n).getCount())));
+            }
+            out.add(new Pattern(processing, resolved, outputs, List.of()));
+            int d = at.length - 1;
+            while (d >= 0 && ++at[d] >= options.get(d).size()) at[d--] = 0;
+            if (d < 0) break;
+        }
+        return out;
+    }
+
+    /** The candidate (see {@link #candidates}) the network can supply {@code crafts} runs of right now, else the best one. */
+    public Pattern pick(Map<ItemVariant, Long> stock, long crafts) {
+        List<Pattern> all = candidates(stock);
+        if (all.isEmpty()) return this;
+        for (Pattern candidate : all) {
+            boolean enough = true;
+            for (var need : candidate.needs().entrySet()) {
+                if (stock.getOrDefault(need.getKey(), 0L) < need.getValue() * crafts) { enough = false; break; }
+            }
+            if (enough) return candidate;
+        }
+        return all.getFirst();
+    }
 
     /** What one craft uses, each kind added up (an empty slot uses nothing). */
     public Map<ItemVariant, Long> needs() {

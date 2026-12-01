@@ -2165,5 +2165,13 @@ Breaking the switch leaves the setting as it was, so keep one to turn it back.",
   "quest.nexium.mobs.elixir.desc": "Craft an Elixir of Bedrock Breaking.",
   "screen.nexium.encoder.jei_processing": "Switch the encoder to Processing mode to use this recipe",
   "tooltip.nexium.pattern.clear": "Shift + right-click to clear it",
-  "message.nexium.pattern.cleared": "Pattern cleared"
+  "message.nexium.pattern.cleared": "Pattern cleared",
+  "screen.nexium.encoder.tag.title": "Item tag",
+  "screen.nexium.encoder.tag.hint": "This input stands for:",
+  "screen.nexium.encoder.tag.own": "Just this item",
+  "screen.nexium.encoder.tag.own.tip": "The pattern needs exactly this item.",
+  "screen.nexium.encoder.tag.button": "Item tag",
+  "screen.nexium.encoder.tag.button.tip": "Click to make this input any item of a tag (any planks, any logs...).",
+  "screen.nexium.encoder.tag.any": "Any item of %s",
+  "tooltip.nexium.pattern.any": "%s x any item of %s"
 }

@@ -35,12 +35,22 @@ public class PatternEncoderBlockEntity extends BlockEntity implements ExtendedMe
         }
     };
     private boolean processing;
+    /** Per input slot, the item tag it stands for ("" for the item itself). */
+    private final String[] tags = new String[INPUTS];
 
     public PatternEncoderBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.PATTERN_ENCODER, pos, state);
+        java.util.Arrays.fill(tags, "");
     }
 
     public SimpleContainer slots() { return slots; }
+
+    public String tag(int input) { return tags[input]; }
+
+    public void setTag(int input, String tag) {
+        tags[input] = tag;
+        setChanged();
+    }
 
     public boolean processing() { return processing; }
 
@@ -80,6 +90,7 @@ public class PatternEncoderBlockEntity extends BlockEntity implements ExtendedMe
         for (int i = 0; i < SIZE; i++) list.add(slots.getItem(i));
         output.store("slots", ItemStack.OPTIONAL_CODEC.listOf(), list);
         output.putBoolean("processing", processing);
+        output.store("tags", com.mojang.serialization.Codec.STRING.listOf(), List.of(tags));
     }
 
     @Override
@@ -88,5 +99,7 @@ public class PatternEncoderBlockEntity extends BlockEntity implements ExtendedMe
         List<ItemStack> list = input.read("slots", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of());
         for (int i = 0; i < SIZE; i++) slots.setItem(i, i < list.size() ? list.get(i) : ItemStack.EMPTY);
         processing = input.getBooleanOr("processing", false);
+        List<String> saved = input.read("tags", com.mojang.serialization.Codec.STRING.listOf()).orElse(List.of());
+        for (int i = 0; i < INPUTS; i++) tags[i] = i < saved.size() ? saved.get(i) : "";
     }
 }
