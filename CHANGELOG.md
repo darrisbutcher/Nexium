@@ -3,6 +3,11 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.10
+
+* **A Fluid Tank counts as a bucket in recipes.** A Fluid Tank holding at least a bucket of a fluid works as that fluid's bucket in any crafting recipe that asks for one (a water bucket, a lava bucket, ...), in the crafting grid and the Backpack's crafting module. The tank comes back from the craft one bucket lighter. A tank that a recipe asks for itself (the Gold and Diamond tank recipes) is used up as before.
+* **JEI recipes and uses work in the Crafting Terminal.** With JEI, R over an item in the terminal's grid shows its recipes and U its uses (they did nothing there before). Fluids in the grid are not covered.
+
 ## 1.35.9
 
 * **Conduits look like a single bar.** Each arm of a conduit is now one slim bar (2/16 of a block thick) in the Nexium block colours, the same on every side, instead of three coloured strands. Where the conduit is not on a machine or an inventory, a small cube sits in the middle, just larger than the bar (Tier 2 in emerald).

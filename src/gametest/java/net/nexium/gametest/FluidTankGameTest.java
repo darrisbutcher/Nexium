@@ -135,4 +135,53 @@ public class FluidTankGameTest {
         h.assertValueEqual(stack.getBarWidth(), 1, "and a drop still shows one pixel");
         h.succeed();
     }
+
+    private static ItemStack tank(FluidVariant v, long amount) {
+        ItemStack stack = new ItemStack(ModItems.IRON_FLUID_TANK);
+        FluidTankItem.setContents(stack, new FluidTankBlockEntity.Contents(v, amount));
+        return stack;
+    }
+
+    private static net.minecraft.world.item.crafting.CraftingInput springGrid(ItemStack lava) {
+        ItemStack o = new ItemStack(net.minecraft.world.item.Items.OBSIDIAN), e = new ItemStack(net.minecraft.world.item.Items.ENDER_EYE);
+        return net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.List.of(
+                o.copy(), lava.copy(), o.copy(), lava.copy(), e, lava.copy(), o.copy(), lava.copy(), o.copy()));
+    }
+
+    @GameTest
+    public void aTankWithABucketStandsInForThatBucketInRecipes(GameTestHelper h) {
+        var water = net.minecraft.world.item.crafting.Ingredient.of(net.minecraft.world.item.Items.WATER_BUCKET);
+        h.assertTrue(water.test(tank(WATER, FluidConstants.BUCKET)), "a tank with a bucket of water is a water bucket");
+        h.assertFalse(water.test(tank(WATER, FluidConstants.BUCKET - 1)), "but not with less than a bucket");
+        h.assertFalse(water.test(tank(LAVA, 5 * FluidConstants.BUCKET)), "nor with lava");
+        h.assertFalse(water.test(new ItemStack(ModItems.IRON_FLUID_TANK)), "nor empty");
+        var level = h.getLevel();
+        var found = level.recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, springGrid(tank(LAVA, 3 * FluidConstants.BUCKET)), level);
+        h.assertTrue(found.isPresent(), "the Lava Spring can be crafted with tanks of lava");
+        h.assertTrue(level.recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, springGrid(tank(WATER, 3 * FluidConstants.BUCKET)), level).isEmpty(),
+                "but not with tanks of water");
+        h.succeed();
+    }
+
+    @GameTest
+    public void aTankUsedAsABucketComesBackOneBucketLighter(GameTestHelper h) {
+        var grid = springGrid(tank(LAVA, 3 * FluidConstants.BUCKET));
+        var remaining = net.minecraft.core.NonNullList.withSize(9, ItemStack.EMPTY);
+        net.nexium.fluid.TankBuckets.drain(grid, h.getLevel(), remaining);
+        for (int slot : new int[]{1, 3, 5, 7}) {
+            ItemStack left = remaining.get(slot);
+            h.assertTrue(left.is(ModItems.IRON_FLUID_TANK), "the tank in slot " + slot + " stays");
+            h.assertValueEqual(FluidTankItem.contents(left).amount(), 2 * FluidConstants.BUCKET, "with one bucket less");
+        }
+        h.assertTrue(remaining.get(0).isEmpty() && remaining.get(4).isEmpty(), "and nothing else is returned");
+        // a tank that is itself what a recipe asks for is used up as before (the Gold Tank takes an Iron Tank)
+        var up = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.List.of(
+                new ItemStack(net.minecraft.world.item.Items.GOLD_NUGGET), new ItemStack(net.minecraft.world.item.Items.GLASS), new ItemStack(net.minecraft.world.item.Items.GOLD_NUGGET),
+                new ItemStack(net.minecraft.world.item.Items.GLASS), tank(WATER, 3 * FluidConstants.BUCKET), new ItemStack(net.minecraft.world.item.Items.GLASS),
+                new ItemStack(net.minecraft.world.item.Items.GOLD_NUGGET), new ItemStack(net.minecraft.world.item.Items.GLASS), new ItemStack(net.minecraft.world.item.Items.GOLD_NUGGET)));
+        var none = net.minecraft.core.NonNullList.withSize(9, ItemStack.EMPTY);
+        net.nexium.fluid.TankBuckets.drain(up, h.getLevel(), none);
+        h.assertTrue(none.get(4).isEmpty(), "upgrading a tank does not hand a tank back");
+        h.succeed();
+    }
 }
