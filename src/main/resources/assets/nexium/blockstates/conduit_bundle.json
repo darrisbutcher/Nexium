@@ -30,180 +30,54 @@
     },
     {
       "when": {
-        "north": "true",
-        "energy_tier": "1|2"
+        "north": "true"
       },
       "apply": {
-        "model": "nexium:block/conduit_strand_energy"
+        "model": "nexium:block/conduit_arm"
       }
     },
     {
       "when": {
-        "east": "true",
-        "energy_tier": "1|2"
+        "east": "true"
       },
       "apply": {
-        "model": "nexium:block/conduit_strand_energy",
+        "model": "nexium:block/conduit_arm",
         "y": 90
       }
     },
     {
       "when": {
-        "south": "true",
-        "energy_tier": "1|2"
+        "south": "true"
       },
       "apply": {
-        "model": "nexium:block/conduit_strand_energy",
+        "model": "nexium:block/conduit_arm",
         "y": 180
       }
     },
     {
       "when": {
-        "west": "true",
-        "energy_tier": "1|2"
+        "west": "true"
       },
       "apply": {
-        "model": "nexium:block/conduit_strand_energy",
+        "model": "nexium:block/conduit_arm",
         "y": 270
       }
     },
     {
       "when": {
-        "up": "true",
-        "energy_tier": "1|2"
+        "up": "true"
       },
       "apply": {
-        "model": "nexium:block/conduit_strand_energy",
+        "model": "nexium:block/conduit_arm",
         "x": 270
       }
     },
     {
       "when": {
-        "down": "true",
-        "energy_tier": "1|2"
+        "down": "true"
       },
       "apply": {
-        "model": "nexium:block/conduit_strand_energy",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "north": "true",
-        "item_tier": "1|2"
-      },
-      "apply": {
-        "model": "nexium:block/conduit_strand_item"
-      }
-    },
-    {
-      "when": {
-        "east": "true",
-        "item_tier": "1|2"
-      },
-      "apply": {
-        "model": "nexium:block/conduit_strand_item",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "south": "true",
-        "item_tier": "1|2"
-      },
-      "apply": {
-        "model": "nexium:block/conduit_strand_item",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "west": "true",
-        "item_tier": "1|2"
-      },
-      "apply": {
-        "model": "nexium:block/conduit_strand_item",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "up": "true",
-        "item_tier": "1|2"
-      },
-      "apply": {
-        "model": "nexium:block/conduit_strand_item",
-        "x": 270
-      }
-    },
-    {
-      "when": {
-        "down": "true",
-        "item_tier": "1|2"
-      },
-      "apply": {
-        "model": "nexium:block/conduit_strand_item",
-        "x": 90,
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "north": "true",
-        "fluid_tier": "1|2"
-      },
-      "apply": {
-        "model": "nexium:block/conduit_strand_fluid"
-      }
-    },
-    {
-      "when": {
-        "east": "true",
-        "fluid_tier": "1|2"
-      },
-      "apply": {
-        "model": "nexium:block/conduit_strand_fluid",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "south": "true",
-        "fluid_tier": "1|2"
-      },
-      "apply": {
-        "model": "nexium:block/conduit_strand_fluid",
-        "y": 180
-      }
-    },
-    {
-      "when": {
-        "west": "true",
-        "fluid_tier": "1|2"
-      },
-      "apply": {
-        "model": "nexium:block/conduit_strand_fluid",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "up": "true",
-        "fluid_tier": "1|2"
-      },
-      "apply": {
-        "model": "nexium:block/conduit_strand_fluid",
-        "x": 270
-      }
-    },
-    {
-      "when": {
-        "down": "true",
-        "fluid_tier": "1|2"
-      },
-      "apply": {
-        "model": "nexium:block/conduit_strand_fluid",
+        "model": "nexium:block/conduit_arm",
         "x": 90,
         "y": 180
       }
