@@ -3,6 +3,12 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.9
+
+* **Conduits look like a single bar.** Each arm of a conduit is now one slim bar (2/16 of a block thick) in the Nexium block colours, the same on every side, instead of three coloured strands. Where the conduit is not on a machine or an inventory, a small cube sits in the middle, just larger than the bar (Tier 2 in emerald).
+* **A new plate where a conduit meets a machine.** The plate is 12/16 of a block wide, in the Nexium colours (dark with a green frame, emerald at Tier 2), and its text is now three rows: energy (red) and item (green) above the bar, fluid (blue) below it, each INSERT, EXTRACT, BOTH or a dim OFF. The bar no longer covers any of the words.
+* **New conduit icons.** The Conduit and Advanced Conduit icons, and the older item, fluid, energy and ender conduit icons, are redrawn as a bar with a centre cube in the same colours.
+
 ## 1.35.8
 
 * **The conduit redstone setting works on inserting sides.** The redstone setting of a conduit side (Always, With a signal, Without a signal, Never) only ever stopped sides that pull things out; on a side that feeds a block (a Charging Station, a farm, a chest, a tank) it did nothing. It now applies to the side whichever way it works, for Energy, Item and Fluid Conduits alike: a side set to Never feeds nothing, and a lever on the conduit opens and closes the feed.
