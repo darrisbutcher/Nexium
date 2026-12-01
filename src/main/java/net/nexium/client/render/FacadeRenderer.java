@@ -31,7 +31,7 @@ public class FacadeRenderer implements BlockEntityRenderer<ConduitBundleBlockEnt
     private static final BlockDisplayContext DISPLAY_CONTEXT = BlockDisplayContext.create();
     private static final RenderType MARKER = RenderTypes.entitySolid(Nexium.id("textures/misc/white.png"));
     /** The plate sits on the machine's face: from {@code PLATE_NEAR} to the block edge, covering the whole face. */
-    private static final float PLATE_NEAR = 7.4f / 16, PLATE_FAR = 8.0f / 16, PLATE_HALF = 7.0f / 16;
+    private static final float PLATE_NEAR = 7.4f / 16, PLATE_FAR = 8.0f / 16, PLATE_HALF = 6.0f / 16;
     /** How far apart the strands are (their height), measured along the lane axis. */
     private static final float LANE_STEP = 1.5f / 16;
     /** The frame of the plate (muted green at Tier 1, emerald at Tier 2) and its dark face. */
@@ -47,8 +47,8 @@ public class FacadeRenderer implements BlockEntityRenderer<ConduitBundleBlockEnt
         STRAND_COLOR[ConduitType.ENERGY.ordinal()] = 0xFFFF4040;
     }
     /** Where each type's row of text is, in sixteenths from the middle: energy and item above the bar, fluid below it. */
-    private static final float[] TEXT_POS = {5.6f, 2.9f, -3.2f};
-    private static final float PIXEL = 0.42f;
+    private static final float[] TEXT_POS = {4.4f, 2.1f, -3.0f};
+    private static final float PIXEL = 0.38f;
 
     public static class FacadeState extends BlockEntityRenderState {
         /** Whether the conduit is Tier 2 (silver plates). */
