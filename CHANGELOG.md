@@ -3,6 +3,10 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.11
+
+* **Pattern inputs can be an item tag.** In the Pattern Encoder, a small square in the corner of every input that holds an item opens a picker with the item tags that item is in (planks, logs, wool, ...) and "Just this item". A tagged input stands for any item of the tag, in crafting and processing patterns alike. The Autocrafter and the planner use the member the network has most of, every slot of one tag takes the same member in a craft, and a crafting pattern tries members until the recipe makes what the pattern says (planks to oak stairs only works with oak). An encoded pattern lists its tagged inputs in its tooltip, and patterns made before keep working as they were.
+
 ## 1.35.10
 
 * **A Fluid Tank counts as a bucket in recipes.** A Fluid Tank holding at least a bucket of a fluid works as that fluid's bucket in any crafting recipe that asks for one (a water bucket, a lava bucket, ...), in the crafting grid and the Backpack's crafting module. The tank comes back from the craft one bucket lighter. A tank that a recipe asks for itself (the Gold and Diamond tank recipes) is used up as before.

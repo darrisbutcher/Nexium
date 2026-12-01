@@ -327,6 +327,10 @@ is placed as one and uses two slabs.
 
 * **Pattern Encoder** writes a recipe onto a **Blank Pattern** (paper, redstone, iron nugget). *Crafting* patterns hold a 3x3 recipe; *Processing* patterns hold the
   items to send to a machine and the items that come back.
+* **Item tags in patterns**: a small square in the corner of each input that holds an item opens a picker of the item tags that item is in
+  (planks, logs, wool...) and "Just this item"; a tagged input (green square) stands for any item of the tag, in both kinds of pattern. The
+  Autocrafter and the planner use the member the network has most of; every slot of the same tag takes the same member in one craft, and a crafting
+  pattern tries members until the recipe makes what it says (planks into oak stairs needs oak). JEI's "+" still fills the encoder with specific items.
 * **Clearing a Pattern**: sneak and right-click with an encoded Pattern to turn it back into a Blank Pattern.
 * **Autocrafter**: 27 pattern slots, on the storage network, powered by Nexus Energy (20,000 NE buffer, 100 NE per crafting step, 50 NE per push).
 * **Crafting Terminal > Craft**: pick an item and an amount; the plan shows what is crafted, taken from storage and missing, and Start runs it. Ingredients are crafted
