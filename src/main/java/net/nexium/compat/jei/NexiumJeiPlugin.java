@@ -70,6 +70,17 @@ public class NexiumJeiPlugin implements IModPlugin {
                 return panel == null ? List.of() : List.of(new Rect2i(panel[0], panel[1], panel[2], panel[3]));
             }
         });
+        // The Crafting Terminal's grid is drawn by us, not slots: tell JEI which item is under the mouse so R and U work there
+        registration.addGuiContainerHandler(net.nexium.client.screen.CraftingTerminalScreen.class, new IGuiContainerHandler<net.nexium.client.screen.CraftingTerminalScreen>() {
+            @Override
+            public java.util.Optional<? extends mezz.jei.api.runtime.IClickableIngredient<?>> getClickableIngredientUnderMouse(
+                    mezz.jei.api.gui.builder.IClickableIngredientFactory factory, net.nexium.client.screen.CraftingTerminalScreen screen, double mouseX, double mouseY) {
+                net.minecraft.world.item.ItemStack stack = screen.gridItemAt(mouseX, mouseY);
+                int[] at = screen.gridCellAt(mouseX, mouseY);
+                if (stack.isEmpty() || at == null) return java.util.Optional.empty();
+                return factory.createBuilder(stack).buildWithArea(at[0], at[1], 16, 16);
+            }
+        });
     }
 
     /**

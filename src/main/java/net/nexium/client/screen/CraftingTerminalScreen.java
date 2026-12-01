@@ -248,6 +248,16 @@ public class CraftingTerminalScreen extends AbstractRecipeBookScreen<TerminalMen
         recipeBook.extractTooltip(g, mouseX, mouseY, hoveredSlot);
     }
 
+    /** The item in the grid cell under the mouse, for a recipe viewer's recipe and usage lookup. */
+    public net.minecraft.world.item.ItemStack gridItemAt(double mouseX, double mouseY) {
+        return view.itemAt(leftPos, topPos, mouseX, mouseY);
+    }
+
+    /** Where that cell is on the screen: {x, y} of its 16x16 icon, or null. */
+    public int @org.jspecify.annotations.Nullable [] gridCellAt(double mouseX, double mouseY) {
+        return view.cellCorner(leftPos, topPos, mouseX, mouseY);
+    }
+
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         // A right-click on the open recipe book's search box clears it too (the terminal's follows)

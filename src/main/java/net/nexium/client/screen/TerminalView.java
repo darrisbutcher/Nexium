@@ -309,6 +309,20 @@ final class TerminalView {
         ClientPlayNetworking.send(new TerminalActionPayload(action, item, fluid));
     }
 
+    /** The item in the grid cell under the mouse (what a recipe viewer's R and U look up), or empty. */
+    ItemStack itemAt(int left, int top, double mx, double my) {
+        int cell = cellAt(left, top, mx, my);
+        Entry e = cell < 0 ? null : entryAt(scroll * TerminalMenu.COLS + cell);
+        return e == null || e.item() == null ? ItemStack.EMPTY : e.item().stack();
+    }
+
+    /** The top-left corner (screen coordinates) of the grid cell under the mouse, or null. */
+    int @Nullable [] cellCorner(int left, int top, double mx, double my) {
+        int cell = cellAt(left, top, mx, my);
+        if (cell < 0) return null;
+        return new int[]{left + TerminalMenu.GRID_X + (cell % TerminalMenu.COLS) * 18, top + TerminalMenu.GRID_Y + (cell / TerminalMenu.COLS) * 18};
+    }
+
     /** True if the click was in the grid (and handled). */
     boolean mouseClicked(MouseButtonEvent event, int left, int top) {
         int cell = cellAt(left, top, event.x(), event.y());
