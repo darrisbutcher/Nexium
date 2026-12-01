@@ -94,7 +94,7 @@ on). What is inside stays inside.
   fill bar, the vanilla recipe book, and a red **X** that empties the crafting grid. **Shift-clicking the result** crafts
   until the network's ingredients run out, but at most **2 stacks of the result per click** (click again for more), so one
   click cannot empty the network. JEI / REI "+" fills the grid from
-  the network; when something is missing, JEI marks the missing slots in red and REI lists them in the button's tooltip.
+  the network, and JEI's R and U keys over an item in the grid show its recipes and uses; when something is missing, JEI marks the missing slots in red and REI lists them in the button's tooltip.
   **Right-click the search box** (here, on the recipe book's, and in the Codex) to clear it. The terminal's search, the recipe book's and JEI's (or REI's) stay the same: typing in either changes both (`terminalSearchSync`, client,
   turns it off). Neither mod is required.
 
@@ -165,6 +165,9 @@ place it or right-click it to outline those chunks for a minute.
 * Every side is open to conduits, Fluid Intakes and machines (thermal generators, the Dimensional Input/Output). Right-click with a bucket, or
   another tank in your hand, to fill or empty it; a comparator reads how full it is. Broken, it keeps its fluid in the item, which shows a
   **fill bar** in the fluid's colour.
+* **As a bucket in recipes**: a tank holding at least a bucket of a fluid counts as that fluid's bucket in any crafting recipe that asks for one
+  (water, lava, ...), in the crafting grid and the Backpack's crafting module; it comes back one bucket lighter. (A tank a recipe asks for
+  itself, as in the Gold and Diamond tank recipes, is used up as usual.)
 * **In the hand it is a big bucket**: right-click a fluid source to scoop a bucket in (an empty tank takes any fluid, a filled one only the
   same), right-click a block to pour a bucket out. Sneak + right-click places the tank, fluid and all; an empty tank places on a plain right-click.
 
