@@ -62,15 +62,39 @@ public class PatternEncoderMenu extends BaseMenu {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         });
         addPlayerSlots(inventory, 8, INVENTORY_TOP);
-        data = encoder == null ? new SimpleContainerData(1) : new ContainerData() {
-            @Override public int get(int index) { return encoder.processing() ? 1 : 0; }
+        // Index 0: processing mode. 1..9: a key for the item tag each input stands for (0 for none), so the screen can mark them.
+        data = encoder == null ? new SimpleContainerData(1 + INPUTS) : new ContainerData() {
+            @Override public int get(int index) {
+                if (index == 0) return encoder.processing() ? 1 : 0;
+                String tag = encoder.tag(index - 1);
+                return Pattern.tagKey(tag);
+            }
             @Override public void set(int index, int value) {}
-            @Override public int getCount() { return 1; }
+            @Override public int getCount() { return 1 + INPUTS; }
         };
         addDataSlots(data);
     }
 
     public boolean processing() { return data.get(0) == 1; }
+
+    /** A key (see {@link Pattern#tagKey}) for the id of the item tag input {@code slot} stands for, or 0 if it is just its own item. */
+    public int tagHash(int slot) { return data.get(1 + slot); }
+
+    /**
+     * Server side: makes input {@code slot} stand for every item of {@code tag} (an empty tag puts it back to its own item). It only
+     * takes a tag that the slot's item is in.
+     */
+    public void setTag(int slot, String tag) {
+        if (encoder == null || slot < 0 || slot >= INPUTS) return;
+        ItemStack there = slots.getItem(slot);
+        if (tag.isEmpty() || there.isEmpty() || !Pattern.members(tag).contains(there.getItem())) tag = "";
+        encoder.setTag(slot, tag);
+        broadcastChanges();
+    }
+
+    private void clearTags() {
+        if (encoder != null) for (int i = 0; i < INPUTS; i++) encoder.setTag(i, "");
+    }
 
     /** A slot that holds a template, never real items. */
     private final class Template extends Slot {
@@ -112,6 +136,8 @@ public class PatternEncoderMenu extends BaseMenu {
         } else {
             slots.setItem(index, carried.copyWithCount(1));
         }
+        if (encoder != null && index < INPUTS && !encoder.tag(index).isEmpty()
+                && (slots.getItem(index).isEmpty() || !Pattern.members(encoder.tag(index)).contains(slots.getItem(index).getItem()))) encoder.setTag(index, "");
         slots.setChanged();
         updateResult();
     }
@@ -148,6 +174,7 @@ public class PatternEncoderMenu extends BaseMenu {
             grid[0] = cutter.input().resolveForFirstStack(context).copyWithCount(1);
         }
         for (int i = 0; i < INPUTS + OUTPUTS; i++) slots.setItem(i, ItemStack.EMPTY);
+        clearTags();
         if (processing()) {
             // The same item twice is one input with a count, like a machine takes it
             int next = 0;
@@ -198,6 +225,7 @@ public class PatternEncoderMenu extends BaseMenu {
             }
             case BTN_CLEAR -> {
                 for (int i = 0; i < INPUTS + OUTPUTS; i++) slots.setItem(i, ItemStack.EMPTY);
+                clearTags();
                 slots.setChanged();
             }
             case BTN_ENCODE -> serverPlayer.sendOverlayMessage(Component.translatable(encode() ? "message.nexium.pattern.encoded" : "message.nexium.pattern.cannot"));
@@ -211,14 +239,21 @@ public class PatternEncoderMenu extends BaseMenu {
         ItemStack blank = slots.getItem(BLANK);
         if (!(blank.getItem() instanceof PatternItem) || !slots.getItem(ENCODED).isEmpty()) return false;
         List<ItemStack> inputs = new ArrayList<>(), outputs = new ArrayList<>();
+        List<String> tags = new ArrayList<>();
         if (processing()) {
-            for (int i = 0; i < INPUTS; i++) if (!slots.getItem(i).isEmpty()) inputs.add(slots.getItem(i).copy());
+            for (int i = 0; i < INPUTS; i++) if (!slots.getItem(i).isEmpty()) {
+                inputs.add(slots.getItem(i).copy());
+                tags.add(encoder == null ? "" : encoder.tag(i));
+            }
             for (int i = INPUTS; i < INPUTS + OUTPUTS; i++) if (!slots.getItem(i).isEmpty()) outputs.add(slots.getItem(i).copy());
         } else {
-            for (int i = 0; i < INPUTS; i++) inputs.add(slots.getItem(i).copyWithCount(1));
+            for (int i = 0; i < INPUTS; i++) {
+                inputs.add(slots.getItem(i).copyWithCount(1));
+                tags.add(encoder == null || slots.getItem(i).isEmpty() ? "" : encoder.tag(i));
+            }
             if (!slots.getItem(INPUTS).isEmpty()) outputs.add(slots.getItem(INPUTS).copy());
         }
-        Pattern pattern = new Pattern(processing(), inputs, outputs);
+        Pattern pattern = new Pattern(processing(), inputs, outputs, tags);
         if (!pattern.valid()) return false;
         ItemStack made = new ItemStack(ModItems.PATTERN);
         made.set(ModComponents.PATTERN, pattern);

@@ -235,7 +235,7 @@ public final class AutocraftingService {
     }
 
     private static boolean samePattern(Pattern a, Pattern b) {
-        return a.processing() == b.processing() && a.needs().equals(b.needs()) && a.yields().equals(b.yields());
+        return a.processing() == b.processing() && a.tags().equals(b.tags()) && a.needs().equals(b.needs()) && a.yields().equals(b.yields());
     }
 
     private static String waitingFor(AutocrafterBlockEntity.Start start) {

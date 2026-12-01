@@ -222,4 +222,95 @@ public class AutocraftGameTest {
         h.assertTrue(made.get(ModComponents.PATTERN).valid(), "and it is valid");
         h.succeed();
     }
+
+    private static Pattern sticksFromAnyPlanks() {
+        List<ItemStack> inputs = new ArrayList<>();
+        for (int n = 0; n < 9; n++) inputs.add(n == 0 || n == 3 ? new ItemStack(Items.OAK_PLANKS) : ItemStack.EMPTY);
+        List<String> tags = new ArrayList<>();
+        for (int n = 0; n < 9; n++) tags.add(n == 0 || n == 3 ? "minecraft:planks" : "");
+        return new Pattern(false, inputs, List.of(new ItemStack(Items.STICK, 4)), tags);
+    }
+
+    @GameTest
+    public void aPatternInputCanStandForATag(GameTestHelper h) {
+        Pattern pattern = sticksFromAnyPlanks();
+        h.assertTrue(pattern.hasTags(), "the pattern has tags");
+        // The most plentiful member comes first, and every slot of the tag takes the same one
+        Map<ItemVariant, Long> stock = Map.of(ItemVariant.of(Items.OAK_PLANKS), 2L, ItemVariant.of(Items.SPRUCE_PLANKS), 8L);
+        Pattern picked = pattern.pick(stock, 1);
+        h.assertTrue(picked.inputs().get(0).is(Items.SPRUCE_PLANKS) && picked.inputs().get(3).is(Items.SPRUCE_PLANKS), "spruce, there is most of it");
+        h.assertTrue(!picked.hasTags(), "a picked pattern is plain items");
+        h.assertValueEqual(picked.needs().get(ItemVariant.of(Items.SPRUCE_PLANKS)), 2L, "and needs two");
+        // Used up: the next member that is there
+        Pattern next = pattern.pick(Map.of(ItemVariant.of(Items.OAK_PLANKS), 2L, ItemVariant.of(Items.SPRUCE_PLANKS), 1L), 1);
+        h.assertTrue(next.inputs().get(0).is(Items.OAK_PLANKS), "only oak has enough for a craft");
+        // Saved and loaded, and an older pattern without tags still reads
+        var json = Pattern.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, pattern).getOrThrow();
+        Pattern back = Pattern.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow();
+        h.assertTrue(back.tags().equals(pattern.tags()), "tags survive saving");
+        var old = json.getAsJsonObject();
+        old.remove("tags");
+        Pattern legacy = Pattern.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, old).getOrThrow();
+        h.assertTrue(!legacy.hasTags() && legacy.tags().size() == 9, "an older pattern has no tags");
+        h.succeed();
+    }
+
+    @GameTest
+    public void thePlannerUsesTheMostPlentifulMemberOfATag(GameTestHelper h) {
+        BlockPos at = new BlockPos(0, 0, 0);
+        Planner.Plan plan = Planner.plan(Map.of(ItemVariant.of(Items.OAK_PLANKS), 2L, ItemVariant.of(Items.SPRUCE_PLANKS), 8L),
+                List.of(new Planner.PatternRef(at, 0, sticksFromAnyPlanks())), ItemVariant.of(Items.STICK), 4);
+        h.assertTrue(plan.ok(), "the plan works");
+        h.assertValueEqual(plan.use().getOrDefault(ItemVariant.of(Items.SPRUCE_PLANKS), 0L), 2L, "it takes spruce planks");
+        h.assertValueEqual(plan.use().getOrDefault(ItemVariant.of(Items.OAK_PLANKS), 0L), 0L, "and no oak");
+        h.succeed();
+    }
+
+    @GameTest(maxTicks = 120)
+    public void anAutocrafterCraftsFromAnyMemberOfATag(GameTestHelper h) {
+        h.setBlock(TERMINAL, ModBlocks.CRAFTING_TERMINAL);
+        h.setBlock(CRAFTER, ModBlocks.AUTOCRAFTER);
+        h.setBlock(DRIVE, ModBlocks.DISK_DRIVE);
+        var drive = h.getBlockEntity(DRIVE, net.nexium.disk.DiskDriveBlockEntity.class);
+        drive.disks().setItem(0, new ItemStack(ModItems.STORAGE_DISKS.get(net.nexium.disk.DiskTier.K16)));
+        AutocrafterBlockEntity crafter = h.getBlockEntity(CRAFTER, AutocrafterBlockEntity.class);
+        crafter.patterns().setItem(0, patternItem(sticksFromAnyPlanks()));
+        crafter.energy().set(AutocrafterBlockEntity.BUFFER);
+        StorageNetwork.clearCache();
+        StorageNetwork net = StorageNetwork.find(h.getLevel(), h.absolutePos(TERMINAL));
+        try (Transaction tx = Transaction.openOuter()) {
+            net.insertItem(ItemVariant.of(Items.SPRUCE_PLANKS), 2, tx);
+            tx.commit();
+        }
+        ServerLevel level = h.getLevel();
+        Planner.Plan plan = AutocraftingService.plan(level, net, ItemVariant.of(Items.STICK), 4);
+        h.assertTrue(plan.ok(), "the plan works with spruce planks for an oak pattern");
+        AutocraftingService.start(level, h.absolutePos(TERMINAL), null, ItemVariant.of(Items.STICK), 4, plan);
+        h.succeedWhen(() -> {
+            h.assertTrue(net.countItem(ItemVariant.of(Items.STICK)) >= 4, "four sticks arrive");
+            h.assertValueEqual(net.countItem(ItemVariant.of(Items.SPRUCE_PLANKS)), 0L, "the spruce planks were used");
+        });
+    }
+
+    @GameTest
+    public void theEncoderWritesTagsIntoPatterns(GameTestHelper h) {
+        BlockPos at = new BlockPos(1, 1, 1);
+        h.setBlock(at, ModBlocks.PATTERN_ENCODER);
+        PatternEncoderBlockEntity be = h.getBlockEntity(at, PatternEncoderBlockEntity.class);
+        var player = h.makeMockServerPlayerInLevel();
+        PatternEncoderMenu menu = new PatternEncoderMenu(1, player.getInventory(), be);
+        be.slots().setItem(PatternEncoderBlockEntity.BLANK, new ItemStack(ModItems.BLANK_PATTERN, 2));
+        be.slots().setItem(0, new ItemStack(Items.OAK_PLANKS));
+        be.slots().setItem(3, new ItemStack(Items.OAK_PLANKS));
+        be.slots().setItem(PatternEncoderBlockEntity.INPUTS, new ItemStack(Items.STICK, 4));
+        menu.setTag(0, "minecraft:planks");
+        menu.setTag(3, "minecraft:logs"); // oak planks are not logs: refused
+        menu.setTag(5, "minecraft:planks"); // an empty slot: refused
+        h.assertTrue(menu.tagHash(0) == Pattern.tagKey("minecraft:planks"), "the tag shows in the menu");
+        h.assertTrue(menu.tagHash(3) == 0 && menu.tagHash(5) == 0, "a tag the item is not in, or on an empty slot, is refused");
+        h.assertTrue(menu.encode(), "it encodes");
+        Pattern made = be.slots().getItem(PatternEncoderBlockEntity.ENCODED).get(ModComponents.PATTERN);
+        h.assertTrue(made.tags().get(0).equals("minecraft:planks") && made.tags().get(3).isEmpty(), "the pattern keeps the tag of the first input only: " + made.tags());
+        h.succeed();
+    }
 }
