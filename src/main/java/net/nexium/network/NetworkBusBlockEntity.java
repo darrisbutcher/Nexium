@@ -101,7 +101,7 @@ public class NetworkBusBlockEntity extends BlockEntity {
     }
 
     /**
-     * Replaces this bus with a conduit that has an Item and a Fluid Conduit (Tier 2) whose side on the bus's face does what the bus did:
+     * Replaces this bus with a conduit that has an Item, a Fluid and an Energy Conduit (Tier 2) whose side on the bus's face does what the bus did:
      * Import is an extracting side and Export an inserting side, both on the storage network, with the bus's filter. A bus with a
      * filter turns only the item side on, so it still moves only what the filter allows. Returns whether it converted.
      */
@@ -115,6 +115,8 @@ public class NetworkBusBlockEntity extends BlockEntity {
         if (!(level.getBlockEntity(pos) instanceof net.nexium.conduit.ConduitBundleBlockEntity conduit)) return true;
         conduit.addConduit(net.nexium.conduit.ConduitType.ITEM, 2);
         conduit.addConduit(net.nexium.conduit.ConduitType.FLUID, 2);
+        // And an Energy Conduit, its side on the bus's face giving to the machine (and taking from it, if it makes power)
+        conduit.addConduit(net.nexium.conduit.ConduitType.ENERGY, 2);
         var mode = export ? net.nexium.conduit.SideConfig.Mode.INSERT : net.nexium.conduit.SideConfig.Mode.EXTRACT;
         var items = conduit.config(net.nexium.conduit.ConduitType.ITEM, face);
         items.mode = mode;
@@ -123,6 +125,7 @@ public class NetworkBusBlockEntity extends BlockEntity {
         var fluids = conduit.config(net.nexium.conduit.ConduitType.FLUID, face);
         fluids.mode = filter.isEmpty() ? mode : net.nexium.conduit.SideConfig.Mode.DISABLED;
         fluids.network = true;
+        conduit.config(net.nexium.conduit.ConduitType.ENERGY, face).mode = net.nexium.conduit.SideConfig.Mode.BOTH;
         conduit.changed();
         return true;
     }

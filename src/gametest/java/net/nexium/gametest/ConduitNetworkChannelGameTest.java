@@ -171,7 +171,8 @@ public class ConduitNetworkChannelGameTest {
         h.setBlock(bus, ModBlocks.NETWORK_BUS.defaultBlockState().setValue(NetworkBusBlock.FACING, Direction.WEST).setValue(NetworkBusBlock.EXPORT, true));
         h.succeedWhen(() -> {
             ConduitBundleBlockEntity conduit = h.getBlockEntity(bus, ConduitBundleBlockEntity.class);
-            h.assertTrue(conduit.has(ConduitType.ITEM) && conduit.has(ConduitType.FLUID), "it is a conduit with an item and a fluid conduit");
+            h.assertTrue(conduit.has(ConduitType.ITEM) && conduit.has(ConduitType.FLUID) && conduit.has(ConduitType.ENERGY), "it is a conduit with an item, a fluid and an energy conduit");
+            h.assertTrue(conduit.config(ConduitType.ENERGY, Direction.WEST).mode == SideConfig.Mode.BOTH, "whose energy side feeds the machine");
             SideConfig items = conduit.config(ConduitType.ITEM, Direction.WEST), fluids = conduit.config(ConduitType.FLUID, Direction.WEST);
             h.assertTrue(items.network && items.mode == SideConfig.Mode.INSERT, "an Export Bus is an inserting side on the network");
             h.assertTrue(fluids.network && fluids.mode == SideConfig.Mode.INSERT, "for fluids too when it had no filter");

@@ -97,7 +97,9 @@ public class ConduitConfigScreen extends BaseScreen<ConduitConfigMenu> {
         // The storage network as one more channel: item and fluid conduits only, and only on a side that does something
         networkButton.active = type != 2 && mode != SideConfig.Mode.DISABLED;
         boolean networkOn = menu.get(ConduitConfigMenu.D_NETWORK) == 1 && type != 2;
-        networkButton.setMessage(Component.translatable(networkOn ? "screen.nexium.network_channel.on" : "screen.nexium.network_channel"));
+        // Off reads grey (still clickable), on reads green in brackets; a button that cannot be used at all is dimmed by the game
+        networkButton.setMessage(Component.translatable(networkOn ? "screen.nexium.network_channel.on" : "screen.nexium.network_channel")
+                .withStyle(networkOn ? net.minecraft.ChatFormatting.GREEN : net.minecraft.ChatFormatting.GRAY));
         SideConfig.RedstoneControl rc = SideConfig.RedstoneControl.values()[menu.get(ConduitConfigMenu.D_REDSTONE) % 4];
         redstoneButton.setMessage(Component.translatable("redstone.nexium." + rc.name().toLowerCase(Locale.ROOT)));
         rrButton.setMessage(Component.translatable(menu.get(ConduitConfigMenu.D_RR) == 1
