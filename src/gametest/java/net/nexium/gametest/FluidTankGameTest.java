@@ -12,6 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
@@ -182,6 +183,30 @@ public class FluidTankGameTest {
         var none = net.minecraft.core.NonNullList.withSize(9, ItemStack.EMPTY);
         net.nexium.fluid.TankBuckets.drain(up, h.getLevel(), none);
         h.assertTrue(none.get(4).isEmpty(), "upgrading a tank does not hand a tank back");
+        h.succeed();
+    }
+
+    @GameTest
+    public void theRecipeBookCountsATankAsItsBucket(GameTestHelper h) {
+        var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, net.nexium.Nexium.id("lava_spring"));
+        var recipe = h.getLevel().recipeAccess().byKey(key).orElseThrow().value();
+        for (var fluid : new FluidVariant[]{LAVA, WATER}) {
+            var contents = new net.minecraft.world.entity.player.StackedItemContents();
+            contents.accountStack(new ItemStack(Items.OBSIDIAN, 4));
+            contents.accountStack(new ItemStack(Items.ENDER_EYE));
+            for (int n = 0; n < 4; n++) contents.accountStack(tank(fluid, 2 * FluidConstants.BUCKET));
+            h.assertValueEqual(contents.canCraft(recipe, null), fluid.equals(LAVA), "four " + (fluid.equals(LAVA) ? "lava" : "water") + " tanks as the four lava buckets");
+        }
+        var player = h.makeMockServerPlayerInLevel();
+        player.getInventory().clearContent();
+        player.getInventory().setItem(3, tank(WATER, FluidConstants.BUCKET));
+        player.getInventory().setItem(5, tank(LAVA, FluidConstants.BUCKET));
+        h.assertValueEqual(player.getInventory().findSlotMatchingCraftingIngredient(Items.LAVA_BUCKET.builtInRegistryHolder(), ItemStack.EMPTY), 5,
+                "the recipe book takes the lava tank for a lava bucket");
+        h.assertValueEqual(player.getInventory().findSlotMatchingCraftingIngredient(Items.WATER_BUCKET.builtInRegistryHolder(), ItemStack.EMPTY), 3,
+                "and the water tank for a water bucket");
+        h.assertValueEqual(player.getInventory().findSlotMatchingCraftingIngredient(Items.MILK_BUCKET.builtInRegistryHolder(), ItemStack.EMPTY), -1,
+                "but nothing for a milk bucket");
         h.succeed();
     }
 }

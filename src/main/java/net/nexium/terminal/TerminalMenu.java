@@ -18,6 +18,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedItemContents;
+import net.nexium.fluid.TankBuckets;
 import net.minecraft.world.inventory.AbstractCraftingMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.CraftingContainer;
@@ -594,10 +595,18 @@ public class TerminalMenu extends AbstractCraftingMenu {
                     if (ingredientIndex == -1) return;
                     Item item = used.get(ingredientIndex).value();
                     ItemStack placed = net != null ? extract(net, ItemVariant.of(item), perSlot) : ItemStack.EMPTY;
+                    // A bucket the network has none of: a Fluid Tank holding one stands in for it
+                    if (placed.isEmpty() && net != null && item instanceof net.minecraft.world.item.BucketItem) {
+                        for (ItemVariant variant : net.listItems().keySet()) {
+                            if (TankBuckets.bucketOf(variant.toStack(1)) != item) continue;
+                            placed = extract(net, variant, 1);
+                            if (!placed.isEmpty()) break;
+                        }
+                    }
                     // Top up from the player's inventory if the network ran short
                     for (int i = 0; i < inventory.getContainerSize() && placed.getCount() < perSlot; i++) {
                         ItemStack s = inventory.getItem(i);
-                        if (!s.is(item) || !Inventory.isUsableForCrafting(s)) continue;
+                        if (!TankBuckets.matches(s, item) || !Inventory.isUsableForCrafting(s)) continue;
                         ItemStack taken = s.split(perSlot - placed.getCount());
                         if (placed.isEmpty()) placed = taken;
                         else placed.grow(taken.getCount());

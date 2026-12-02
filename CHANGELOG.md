@@ -3,6 +3,10 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.13
+
+* **The recipe book fills a recipe with a Fluid Tank as its bucket.** A Fluid Tank holding a bucket of a fluid now counts as that fluid's bucket in the recipe book and in JEI's or REI's "+" too, in the Crafting Terminal, the Backpack's crafting module and an ordinary crafting table: a recipe that asks for lava buckets shows as craftable with lava tanks, and clicking it puts the tanks in the grid (from the network first, then your inventory). The tank comes back one bucket lighter, as before.
+
 ## 1.35.12
 
 * **Conduit sides can use the storage network.** In an Item or Fluid Conduit side's settings, the new **Net** button (beside the mode) makes the storage network one more channel of the side. A side that extracts also imports what it takes into the network, and a side that inserts also fills the block it faces from the network, which is what an Import/Export Bus did. The side's filter, speed upgrades and redstone setting all apply. A conduit already carries the network, so one conduit side now links a machine to it and feeds it Items, Fluids and Energy.
