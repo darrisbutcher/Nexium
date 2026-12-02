@@ -84,6 +84,9 @@ public class ConduitExtractColoursClientPart {
             check(ctx.computeOnClient(mc -> ((ConduitConfigScreen) mc.gui.screen()).insertColours()) == wantInsert, "the insert grid shows the colours switched on");
             check(world.getServer().computeOnServer(server -> ((ConduitBundleBlockEntity) server.overworld().getBlockEntity(at[0]))
                     .config(ConduitType.ITEM, Direction.EAST).insertMask()) == wantInsert, "and the server has them");
+            ctx.getInput().setCursorPos(0, 0);
+            ctx.waitTicks(4);
+            System.out.println("[nexus] conduit Net off: " + ctx.takeScreenshot("nexus_conduit_net_off"));
             ctx.runOnClient(mc -> mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, net.nexium.conduit.ConduitConfigMenu.BTN_NETWORK));
             ctx.waitTicks(5);
             check(world.getServer().computeOnServer(server -> ((ConduitBundleBlockEntity) server.overworld().getBlockEntity(at[0]))
