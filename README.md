@@ -87,7 +87,7 @@ on). What is inside stays inside.
   carries the storage network along, linking connectors, terminals and other conduits. No power.
 * **Storage network on a conduit side**: the **Net** button in an Item or Fluid conduit side's settings makes the network one more channel of the side. An
   extracting side also sends what it takes into the network (**Import**); an inserting side also fills the block it faces from the network (**Export**). The side's
-  filter, speed upgrades and redstone setting apply. This replaces the **Import/Export Bus**, which can no longer be made: one in a world turns into a Tier 2 Item and Fluid
+  filter, speed upgrades and redstone setting apply. This replaces the **Import/Export Bus**, which can no longer be made: one in a world turns into a Tier 2 Item, Fluid and Energy
   Conduit whose side on its old face is set to Net, with its filter (a filtered bus keeps the filter on the item side and leaves the fluid side off).
 * **Level Emitter**: a redstone signal while the network holds at least (or fewer than) an amount of one item or fluid.
 * **Crafting Terminal**: items and fluids in one grid with search (`@modname` filters by mod) and sorting (A to Z to start with; the button cycles name, count and mod), a network

@@ -3,6 +3,11 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.14
+
+* **The Net button shows whether it is on.** Off, it reads grey (`Net`); on, it reads green in brackets (`[Net]`). It can be clicked either way; a button that cannot be used at all (the Energy tab, a Disabled side) is dimmed by the game as before.
+* **A converted bus gets an Energy Conduit too.** An Import/Export Bus that turns into a conduit now also has a Tier 2 Energy Conduit, its side on the bus's old face set to Both, so power on the conduit network goes into the machine it fed. Conduits that already converted keep what they have; use a Conduit on one to add the Energy Conduit.
+
 ## 1.35.13
 
 * **The recipe book fills a recipe with a Fluid Tank as its bucket.** A Fluid Tank holding a bucket of a fluid now counts as that fluid's bucket in the recipe book and in JEI's or REI's "+" too, in the Crafting Terminal, the Backpack's crafting module and an ordinary crafting table: a recipe that asks for lava buckets shows as craftable with lava tanks, and clicking it puts the tanks in the grid (from the network first, then your inventory). The tank comes back one bucket lighter, as before.
