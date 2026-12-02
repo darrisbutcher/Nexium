@@ -79,16 +79,16 @@ on). What is inside stays inside.
   through a filter. **They do not connect to machines**: furnaces, blast furnaces, smokers, brewing stands, hoppers, dispensers,
   droppers, crafters and Nexium's own machines (farms, the Farm Assembler, generators, batteries, the Reactor, the Freezer, the
   Nexus Furnace...) are skipped, because a machine has a different slot behind each face and a connector would see only one of them.
-  Feed a machine with an **Import/Export Bus** on the face you want instead. What is refused is the `connectorBlacklist` setting
+  Feed a machine with a **Conduit** side set to **Net** on the face you want instead (see Conduits). What is refused is the `connectorBlacklist` setting
   (block ids and `#tags`; it starts with the machines above and `#nexium:machines`): take an entry off to connect to that block.
   Both have a priority: items go into the highest priority inventory that takes them, even if a lower
   one already holds some, and come out of the lowest first. At the same priority, items join their own kind first. A Drawer
   Controller behind a connector only fills drawers that already hold the item or are locked to it. **Every conduit**
   carries the storage network along, linking connectors, terminals and other conduits. No power.
-* **Import/Export Bus**: placed on an inventory or tank, **Import** pulls items and fluids into the network and
-  **Export** pushes them out (32 items or a bucket every half second). An optional filter limits what moves. It faces the
-  block it was placed against; to change that, open its screen and press one of the six side buttons (D, U, N, S, W, E).
-  Only sides with an inventory or tank can be chosen, the others are greyed out, and the side it faces now is framed.
+* **Storage network on a conduit side**: the **Net** button in an Item or Fluid conduit side's settings makes the network one more channel of the side. An
+  extracting side also sends what it takes into the network (**Import**); an inserting side also fills the block it faces from the network (**Export**). The side's
+  filter, speed upgrades and redstone setting apply. This replaces the **Import/Export Bus**, which can no longer be made: one in a world turns into a Tier 2 Item and Fluid
+  Conduit whose side on its old face is set to Net, with its filter (a filtered bus keeps the filter on the item side and leaves the fluid side off).
 * **Level Emitter**: a redstone signal while the network holds at least (or fewer than) an amount of one item or fluid.
 * **Crafting Terminal**: items and fluids in one grid with search (`@modname` filters by mod) and sorting (A to Z to start with; the button cycles name, count and mod), a network
   fill bar, the vanilla recipe book, and a red **X** that empties the crafting grid. **Shift-clicking the result** crafts
@@ -185,9 +185,9 @@ place it or right-click it to outline those chunks for a minute.
   ways: right-click it on a placed conduit, or put it in the middle of a crafting grid with **8 Conduits** around it (`C C C / C U C / C C C`) to
   make 8 separate **Advanced Conduits**, which place as Tier 2 (and are what a Tier 2 conduit drops when broken). Conduits placed before the Conduit became one item keep working; carrying an old one swaps it for
   a Conduit (and an Advanced Conduit Upgrade for a Tier 2 one), and a Conduit used on one that lacks a type adds it.
-* Every side has an **insert** colour and one or more **extract** colours; what a side extracts goes to insert sides
-  of any of its extract colours. In the side's settings the **Out** row is a grid of the 16 colours: click one to switch
-  it on or off (at least one stays on). A side has one filter, shared by all its colours.
+* Every side has one or more **insert** colours and one or more **extract** colours; what a side extracts goes to insert sides
+  of any of its extract colours. In the side's settings the **In** and **Out** rows are grids of the 16 colours: click one to switch
+  it on or off (at least one stays on in each). A side has one filter, shared by all its colours. The **Net** button adds the storage network as one more channel (see Simple network).
 * Where a conduit meets a machine it has a **plate** that spells what each strand does there in the strand's own colour: **INSERT**,
   **EXTRACT**, **BOTH**, or a dim **OFF** (three rows on a 12/16-block plate: energy red and item green above the bar, fluid blue below it). Channel colours are
   not drawn on the plate; see them in the side's settings. The three rows keep the same order on every arm, up and down included.
@@ -201,7 +201,7 @@ place it or right-click it to outline those chunks for a minute.
   a tag picker: search every item tag by name and tick any of them (up to 32), and its **Match** button adds
   **Smeltable** (anything a furnace, blast furnace or smoker takes) or **Furnace fuel**. Whitelist/blacklist applies to all of
   it. On a furnace, a Smeltable filter on the conduit's top side and a Fuel filter on another side let one extractor fill
-  both the input and the fuel slot without clogging either. A filter sitting in a conduit side, the Import/Export Bus, a Connector or
+  both the input and the fuel slot without clogging either. A filter sitting in a conduit side, a Connector or
   the Disk Drive is edited in place with the **Edit** button beside its slot (it never leaves the slot, and closing the editor returns
   to that screen).
 * **Conduit Scanner** (spyglass, comparator, 2 iron nuggets, redstone): right-click any conduit with it to see everything on
@@ -604,7 +604,7 @@ one at a time, each onto a book of its own**, for free.
 Craft it from a **Cauldron and a Hopper** (shapeless: anywhere in the crafting grid). It **destroys every item put in it**, and keeps
 nothing, so it never fills up.
 
-* **Pipe items into it**: a hopper, a dropper, an Item Conduit or an Import/Export Bus pointing at it, from any side.
+* **Pipe items into it**: a hopper, a dropper or an Item Conduit pointing at it, from any side.
 * **Right-click it** for a screen with one slot: drop an item on the slot to destroy the whole stack (a right click destroys one).
   Shift-click moves nothing there, so an item is only destroyed by dropping it on the slot on purpose.
 * Items only: it takes no fluids or energy. Storage Connectors never connect to it (it is on `#nexium:machines`), so it cannot take
