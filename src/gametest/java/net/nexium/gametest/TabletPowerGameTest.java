@@ -80,4 +80,15 @@ public class TabletPowerGameTest {
         h.assertValueEqual(StorageTabletItem.openCost(h.getLevel(), far), StorageTabletItem.ACROSS_COST, "another dimension costs ten times as much");
         h.succeed();
     }
+
+    @net.fabricmc.fabric.api.gametest.v1.GameTest
+    public void aChangeOfChargeDoesNotRestartTheHandAnimation(net.minecraft.gametest.framework.GameTestHelper h) {
+        var player = h.makeMockServerPlayerInLevel();
+        var before = new net.minecraft.world.item.ItemStack(net.nexium.registry.ModItems.CRAFTING_TABLET);
+        var after = before.copy();
+        net.nexium.energy.ItemEnergy.setCell(after, new net.minecraft.world.item.ItemStack(net.nexium.registry.ModItems.IRON_CELL));
+        h.assertFalse(((net.nexium.tablet.StorageTabletItem) before.getItem()).allowComponentsUpdateAnimation(player, net.minecraft.world.InteractionHand.MAIN_HAND, before, after),
+                "the tablet's components changing (its charge) plays no hand animation, so it does not shake");
+        h.succeed();
+    }
 }
