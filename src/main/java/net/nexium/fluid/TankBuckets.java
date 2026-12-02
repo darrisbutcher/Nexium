@@ -28,6 +28,11 @@ public final class TankBuckets {
         return c.variant().getFluid().getBucket();
     }
 
+    /** Whether {@code stack} is {@code wanted} itself, or a Fluid Tank holding a bucket of it. */
+    public static boolean matches(ItemStack stack, Item wanted) {
+        return stack.is(wanted) || bucketOf(stack) == wanted;
+    }
+
     /** Whether the tank in {@code stack} counts as a bucket that {@code ingredient} asks for (and is not itself what it asks for). */
     public static boolean accepts(Ingredient ingredient, ItemStack stack) {
         Item bucket = bucketOf(stack);

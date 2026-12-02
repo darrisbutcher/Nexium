@@ -334,7 +334,7 @@ public class BackpackMenu extends AbstractCraftingMenu {
         ItemStack taken = ItemStack.EMPTY;
         for (int i = 0; i < BackpackContents.SIZE && taken.getCount() < amount; i++) {
             ItemStack stored = contents.getItem(i);
-            if (!stored.is(item) || !Inventory.isUsableForCrafting(stored)) continue;
+            if (!net.nexium.fluid.TankBuckets.matches(stored, item) || !Inventory.isUsableForCrafting(stored)) continue;
             ItemStack part = contents.removeItem(i, Math.min(amount - taken.getCount(), stored.getCount()));
             if (taken.isEmpty()) taken = part;
             else taken.grow(part.getCount());
@@ -390,7 +390,7 @@ public class BackpackMenu extends AbstractCraftingMenu {
             // Top up from the player's inventory if the Backpack ran short
             for (int i = 0; i < inventory.getContainerSize() && placed.getCount() < perSlot; i++) {
                 ItemStack s = inventory.getItem(i);
-                if (!s.is(item) || !Inventory.isUsableForCrafting(s)) continue;
+                if (!net.nexium.fluid.TankBuckets.matches(s, item) || !Inventory.isUsableForCrafting(s)) continue;
                 ItemStack taken = s.split(perSlot - placed.getCount());
                 if (placed.isEmpty()) placed = taken;
                 else placed.grow(taken.getCount());
