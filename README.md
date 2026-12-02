@@ -166,7 +166,8 @@ place it or right-click it to outline those chunks for a minute.
   another tank in your hand, to fill or empty it; a comparator reads how full it is. Broken, it keeps its fluid in the item, which shows a
   **fill bar** in the fluid's colour.
 * **As a bucket in recipes**: a tank holding at least a bucket of a fluid counts as that fluid's bucket in any crafting recipe that asks for one
-  (water, lava, ...), in the crafting grid and the Backpack's crafting module; it comes back one bucket lighter. (A tank a recipe asks for
+  (water, lava, ...), in the crafting grid and the Backpack's crafting module; it comes back one bucket lighter. The recipe book and JEI / REI "+" use it too
+  (Crafting Terminal, Backpack, crafting table): such a recipe shows as craftable and the tank is put in the grid. (A tank a recipe asks for
   itself, as in the Gold and Diamond tank recipes, is used up as usual.)
 * **In the hand it is a big bucket**: right-click a fluid source to scoop a bucket in (an empty tank takes any fluid, a filled one only the
   same), right-click a block to pour a bucket out. Sneak + right-click places the tank, fluid and all; an empty tank places on a plain right-click.
