@@ -32,9 +32,10 @@ public final class ModStorageLookups {
         FluidStorage.SIDED.registerForBlockEntity((be, dir) -> be.tank(), ModBlockEntities.THERMAL_GENERATOR);
         FluidStorage.SIDED.registerForBlockEntity((be, dir) -> be.tank(), ModBlockEntities.REDSTONE_REACTOR);
         net.nexium.energy.NexusEnergy.SIDED.registerForBlockEntity((be, dir) -> be.energy(), ModBlockEntities.NEXUS_FURNACE);
-        // Items go in from the top and sides (a stack shared out evenly over the eight slots) and out from the bottom
-        ItemStorage.SIDED.registerForBlockEntity((be, dir) -> dir == net.minecraft.core.Direction.DOWN
-                ? net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage.of(be, dir) : be.inputs(), ModBlockEntities.NEXUS_FURNACE);
+        // Items go in (a stack shared out evenly over the eight slots) and finished ones come out, through any face: a conduit on a side
+        // or on the bottom does both. (Hoppers, which use the container itself, keep to in from the top and sides and out from the bottom.)
+        ItemStorage.SIDED.registerForBlockEntity((be, dir) -> new net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedStorage<>(java.util.List.of(
+                be.inputs(), net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage.of(be, net.minecraft.core.Direction.DOWN))), ModBlockEntities.NEXUS_FURNACE);
         // Nexus Energy: the machines that run on it (the farms register theirs with the Essentials)
         net.nexium.energy.NexusEnergy.SIDED.registerForBlockEntity((be, dir) -> be.energy(), ModBlockEntities.FREEZER);
 

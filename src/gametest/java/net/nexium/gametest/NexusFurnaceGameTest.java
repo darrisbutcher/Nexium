@@ -163,7 +163,7 @@ public class NexusFurnaceGameTest {
     }
 
     @GameTest
-    public void hoppersAndPipesGoInFromTheTopAndSidesAndOutFromBelow(GameTestHelper h) {
+    public void pipesGoInAndOutThroughAnyFace(GameTestHelper h) {
         placed = 0;
         NexusFurnaceBlockEntity f = furnace(h);
         Storage<ItemVariant> top = ItemStorage.SIDED.find(h.getLevel(), f.getBlockPos(), Direction.UP);
@@ -176,8 +176,8 @@ public class NexusFurnaceGameTest {
         }
         for (int i = 0; i < 8; i++) h.assertValueEqual(f.getItem(i).getCount(), 8, "shared out evenly: slot " + i);
         try (Transaction tx = Transaction.openOuter()) {
-            h.assertValueEqual(below.insert(ItemVariant.of(Items.RAW_IRON), 8, tx), 0L, "nothing goes in from below");
-            h.assertValueEqual(side.extract(ItemVariant.of(Items.RAW_IRON), 8, tx), 0L, "and nothing comes out of the inputs");
+            h.assertValueEqual(below.insert(ItemVariant.of(Items.RAW_IRON), 8, tx), 8L, "pipes (and item conduits) can put things in from below too");
+            h.assertValueEqual(side.extract(ItemVariant.of(Items.RAW_IRON), 8, tx), 0L, "but nothing comes out of the inputs");
         }
         // An aborted insert puts everything back
         NexusFurnaceBlockEntity g = furnace(h);

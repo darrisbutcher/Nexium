@@ -178,4 +178,46 @@ public class ConduitNetworkChannelGameTest {
             h.assertTrue(fluids.network && fluids.mode == SideConfig.Mode.INSERT, "for fluids too when it had no filter");
         });
     }
+
+    @GameTest(maxTicks = 200)
+    public void aNexusFurnaceGivesItsOutputAndTakesInputThroughAnyFace(GameTestHelper h) {
+        StorageNetwork store = network(h);
+        // Two furnaces on one conduit: one on its west side (the furnace's east face) and one above it (the furnace's bottom face)
+        h.setBlock(CHEST, Blocks.AIR);
+        BlockPos side = CONDUIT.west(), above = CONDUIT.above();
+        h.setBlock(side, ModBlocks.NEXUS_FURNACE);
+        h.setBlock(above, ModBlocks.NEXUS_FURNACE);
+        StorageNetwork.clearCache();
+        for (BlockPos at : new BlockPos[]{side, above}) {
+            var furnace = h.getBlockEntity(at, net.nexium.energy.NexusFurnaceBlockEntity.class);
+            furnace.setItem(net.nexium.energy.NexusFurnaceBlockEntity.SLOTS, new ItemStack(Items.IRON_INGOT, 5)); // finished smelting
+        }
+        ConduitBundleBlockEntity conduit = h.getBlockEntity(CONDUIT, ConduitBundleBlockEntity.class);
+        conduit.addConduit(ConduitType.ITEM, 2);
+        for (Direction d : new Direction[]{Direction.WEST, Direction.UP}) {
+            SideConfig cfg = conduit.config(ConduitType.ITEM, d);
+            cfg.mode = SideConfig.Mode.EXTRACT;
+            cfg.network = true;
+        }
+        conduit.changed();
+        h.succeedWhen(() -> {
+            StorageNetwork now = StorageNetwork.find(h.getLevel(), h.absolutePos(TERMINAL));
+            h.assertValueEqual(now.countItem(ItemVariant.of(Items.IRON_INGOT)), 10L, "both furnaces' finished items went into the network");
+        });
+    }
+
+    @GameTest
+    public void aNexusFurnaceTakesInputFromAnyFaceToo(GameTestHelper h) {
+        BlockPos at = new BlockPos(1, 1, 1);
+        h.setBlock(at, ModBlocks.NEXUS_FURNACE);
+        var level = h.getLevel();
+        for (Direction d : Direction.values()) {
+            var storage = net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.find(level, h.absolutePos(at), d);
+            h.assertTrue(storage != null, "the furnace has storage on " + d);
+            try (Transaction tx = Transaction.openOuter()) {
+                h.assertTrue(storage.insert(ItemVariant.of(Items.RAW_IRON), 1, tx) == 1, "raw iron goes in through " + d);
+            }
+        }
+        h.succeed();
+    }
 }
