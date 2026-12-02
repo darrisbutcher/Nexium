@@ -25,7 +25,6 @@ import net.nexium.client.screen.ConduitConfigScreen;
 import net.nexium.client.screen.BarrelScreen;
 import net.nexium.client.screen.ConnectorScreen;
 import net.nexium.client.screen.LevelEmitterScreen;
-import net.nexium.client.screen.NetworkBusScreen;
 import net.nexium.client.screen.CraftingTerminalScreen;
 import net.nexium.client.screen.DimensionalScreen;
 import net.nexium.client.screen.FilterScreen;
@@ -48,7 +47,6 @@ public class NexiumClient implements ClientModInitializer {
         MenuScreens.register(ModMenus.CONNECTOR, ConnectorScreen::new);
         MenuScreens.register(ModMenus.AUTOCRAFTER, net.nexium.client.screen.AutocrafterScreen::new);
         MenuScreens.register(ModMenus.PATTERN_ENCODER, net.nexium.client.screen.PatternEncoderScreen::new);
-        MenuScreens.register(ModMenus.NETWORK_BUS, NetworkBusScreen::new);
         MenuScreens.register(ModMenus.BARREL, BarrelScreen::new);
         MenuScreens.register(ModMenus.LEVEL_EMITTER, LevelEmitterScreen::new);
         MenuScreens.<TerminalMenu, AbstractContainerScreen<TerminalMenu>>register(ModMenus.TERMINAL, CraftingTerminalScreen::new);

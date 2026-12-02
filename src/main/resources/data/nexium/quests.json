@@ -32,7 +32,7 @@
         {
           "id": "bus",
           "goal": "get",
-          "item": "nexium:import_export_bus",
+          "item": "nexium:conduit",
           "count": 1
         },
         {

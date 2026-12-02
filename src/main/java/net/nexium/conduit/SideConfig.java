@@ -39,6 +39,16 @@ public class SideConfig {
      * these colours. Never empty. May differ from the insert channel on a Both side.
      */
     public int extractChannels = 1;
+    /**
+     * More colour channels this side inserts on besides {@link #channel}, one bit each (never includes {@code channel}). Together they
+     * are the insert colours, the same kind of set as the extract colours.
+     */
+    public int insertExtra;
+    /**
+     * The storage network as one more channel (item and fluid conduits): a side that extracts also imports what it takes into the
+     * network, and a side that inserts also takes what it needs out of it, like an Import/Export Bus did.
+     */
+    public boolean network;
     public RedstoneControl redstone = RedstoneControl.ALWAYS;
     public int priority;
     public boolean roundRobin;
@@ -56,7 +66,24 @@ public class SideConfig {
 
     /** The channels things taken in through this side travel on, as a mask: the insert channel for an Insert side, else the extract channels. */
     public int sourceChannels() {
-        return mode == Mode.INSERT ? 1 << channel : extractChannels;
+        return mode == Mode.INSERT ? insertMask() : extractChannels;
+    }
+
+    /** The colours this side inserts on, as a mask: {@link #channel} and {@link #insertExtra}. */
+    public int insertMask() {
+        return 1 << channel | insertExtra;
+    }
+
+    public boolean insertsOn(int channel) {
+        return (insertMask() >> channel & 1) != 0;
+    }
+
+    /** Switches {@code c} on or off as an insert colour; the last one left on is never switched off. */
+    public void toggleInsertChannel(int c) {
+        int next = insertMask() ^ (1 << Math.floorMod(c, 16));
+        if (next == 0) return;
+        channel = Integer.numberOfTrailingZeros(next);
+        insertExtra = next & ~(1 << channel);
     }
 
     public boolean extractsOn(int channel) {
@@ -80,7 +107,7 @@ public class SideConfig {
     }
 
     private record Data(int mode, int channel, int extractChannel, int redstone, int priority, boolean roundRobin, ItemStack filter, ItemStack upgrades, boolean paused,
-                        int extractChannels) {}
+                        int extractChannels, int insertExtra, boolean network) {}
 
     private static final Codec<Data> DATA_CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.fieldOf("mode").forGetter(Data::mode),
@@ -94,7 +121,9 @@ public class SideConfig {
             ItemStack.OPTIONAL_CODEC.fieldOf("upgrades").forGetter(Data::upgrades),
             Codec.BOOL.optionalFieldOf("paused", false).forGetter(Data::paused),
             // The set of extract channels, one bit each; 0 (older saves) means just the one in extract_channel
-            Codec.INT.optionalFieldOf("extract_channels", 0).forGetter(Data::extractChannels)
+            Codec.INT.optionalFieldOf("extract_channels", 0).forGetter(Data::extractChannels),
+            Codec.INT.optionalFieldOf("insert_extra", 0).forGetter(Data::insertExtra),
+            Codec.BOOL.optionalFieldOf("network", false).forGetter(Data::network)
     ).apply(i, Data::new));
 
     public static Codec<SideConfig> codec(ConduitType type) {
@@ -110,9 +139,11 @@ public class SideConfig {
             c.filter = d.filter();
             c.upgrades = d.upgrades();
             c.paused = d.paused();
+            c.insertExtra = d.insertExtra() & 0xFFFF & ~(1 << c.channel);
+            c.network = d.network();
             return c;
         }, c -> new Data(c.mode.ordinal(), c.channel, c.firstExtractChannel(), c.redstone.ordinal(), c.priority, c.roundRobin, c.filter, c.upgrades, c.paused,
-                c.extractChannels));
+                c.extractChannels, c.insertExtra, c.network));
     }
 
     public int speedUpgrades() {

@@ -42,9 +42,13 @@ public class ConduitConfigMenu extends BaseMenu {
     public static final int BTN_EDIT_FILTER = 30;
     /** 40..55: switches extract channel 0..15 on or off (a side can extract on several colours at once). */
     public static final int BTN_EXTRACT_TOGGLE = 40;
+    /** 60..75: switches insert channel 0..15 on or off, the same as the extract ones. */
+    public static final int BTN_INSERT_TOGGLE = 60;
+    /** Switches the storage network on or off as one more channel of the side (item and fluid conduits). */
+    public static final int BTN_NETWORK = 27;
 
     public static final int D_SIDE = 0, D_TYPE = 1, D_MODE = 2, D_CHANNEL = 3, D_REDSTONE = 4, D_PRIORITY = 5,
-            D_RR = 6, D_TYPES = 7, D_CONNECTED = 8, D_EXTRACT_CHANNELS = 9, DATA_COUNT = 10;
+            D_RR = 6, D_TYPES = 7, D_CONNECTED = 8, D_EXTRACT_CHANNELS = 9, D_INSERT_CHANNELS = 10, D_NETWORK = 11, DATA_COUNT = 12;
 
     public record OpenData(BlockPos pos, int side) {
         public static final StreamCodec<RegistryFriendlyByteBuf, OpenData> STREAM_CODEC = StreamCodec.composite(
@@ -91,6 +95,8 @@ public class ConduitConfigMenu extends BaseMenu {
                     case D_CHANNEL -> c.channel;
                     // A 16 bit set of channels, one bit each: read it with & 0xFFFF (a data slot may send it as a signed short)
                     case D_EXTRACT_CHANNELS -> c.extractChannels;
+                    case D_INSERT_CHANNELS -> c.insertMask();
+                    case D_NETWORK -> c.network ? 1 : 0;
                     case D_REDSTONE -> c.redstone.ordinal();
                     case D_PRIORITY -> c.priority + 100;
                     case D_RR -> c.roundRobin ? 1 : 0;
@@ -159,10 +165,16 @@ public class ConduitConfigMenu extends BaseMenu {
             be.changed();
             return true;
         }
+        if (id >= BTN_INSERT_TOGGLE && id < BTN_INSERT_TOGGLE + 16) {
+            c.toggleInsertChannel(id - BTN_INSERT_TOGGLE);
+            be.changed();
+            return true;
+        }
         switch (id) {
             case BTN_MODE -> c.mode = c.mode.next();
-            case BTN_CHANNEL_NEXT -> c.channel = (c.channel + 1) % 16;
-            case BTN_CHANNEL_PREV -> c.channel = (c.channel + 15) % 16;
+            case BTN_CHANNEL_NEXT -> { c.channel = (c.channel + 1) % 16; c.insertExtra &= ~(1 << c.channel); }
+            case BTN_CHANNEL_PREV -> { c.channel = (c.channel + 15) % 16; c.insertExtra &= ~(1 << c.channel); }
+            case BTN_NETWORK -> { if (ConduitType.VALUES[type] != ConduitType.ENERGY) c.network = !c.network; }
             case BTN_REDSTONE -> c.redstone = c.redstone.next();
             case BTN_PRIORITY_UP -> c.priority = Math.min(SideConfig.MAX_PRIORITY, c.priority + 1);
             case BTN_PRIORITY_DOWN -> c.priority = Math.max(-SideConfig.MAX_PRIORITY, c.priority - 1);

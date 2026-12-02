@@ -3,6 +3,12 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.12
+
+* **Conduit sides can use the storage network.** In an Item or Fluid Conduit side's settings, the new **Net** button (beside the mode) makes the storage network one more channel of the side. A side that extracts also imports what it takes into the network, and a side that inserts also fills the block it faces from the network, which is what an Import/Export Bus did. The side's filter, speed upgrades and redstone setting all apply. A conduit already carries the network, so one conduit side now links a machine to it and feeds it Items, Fluids and Energy.
+* **Insert sides pick their colours like extract sides.** The **In** row is now the same grid of the 16 colours as **Out**: click a colour to switch it on or off, and one stays on. A side can take from several colours at once. Sides saved before keep their one colour.
+* **The Import/Export Bus is retired.** It can no longer be crafted and is gone from the creative tab. One already in a world (or placed from an old stack) turns into a conduit with a Tier 2 Item and a Tier 2 Fluid Conduit, the side on the bus's face set to Net (inserting for an Export Bus, extracting for an Import Bus) with the bus's filter. A bus with a filter keeps it on the item side and leaves the fluid side off, so it still moves only what the filter allows. The converted conduit moves items at Tier 2 speed, about half the old bus's rate. The quest "Automatic sorting" now asks for a Conduit.
+
 ## 1.35.11
 
 * **Pattern inputs can be an item tag.** In the Pattern Encoder, a small square in the corner of every input that holds an item opens a picker with the item tags that item is in (planks, logs, wool, ...) and "Just this item". A tagged input stands for any item of the tag, in crafting and processing patterns alike. The Autocrafter and the planner use the member the network has most of, every slot of one tag takes the same member in a craft, and a crafting pattern tries members until the recipe makes what the pattern says (planks to oak stairs only works with oak). An encoded pattern lists its tagged inputs in its tooltip, and patterns made before keep working as they were.
