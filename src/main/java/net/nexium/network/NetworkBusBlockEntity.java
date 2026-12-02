@@ -94,8 +94,37 @@ public class NetworkBusBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, NetworkBusBlockEntity be) {
+        // The Import/Export Bus is retired: a conduit side on the same face does its work, so a bus still in a world becomes one
+        if (be.convertToConduit(level, pos, state)) return;
         if ((level.getGameTime() + pos.asLong()) % INTERVAL != 0) return;
         be.run(level, pos, state);
+    }
+
+    /**
+     * Replaces this bus with a conduit that has an Item and a Fluid Conduit (Tier 2) whose side on the bus's face does what the bus did:
+     * Import is an extracting side and Export an inserting side, both on the storage network, with the bus's filter. A bus with a
+     * filter turns only the item side on, so it still moves only what the filter allows. Returns whether it converted.
+     */
+    public boolean convertToConduit(Level level, BlockPos pos, BlockState state) {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel) || !level.hasChunkAt(pos)) return false;
+        Direction face = state.getValue(NetworkBusBlock.FACING);
+        boolean export = state.getValue(NetworkBusBlock.EXPORT);
+        ItemStack filter = filterSlot.getItem(0).copy();
+        filterSlot.setItem(0, ItemStack.EMPTY);
+        level.setBlock(pos, net.nexium.registry.ModBlocks.CONDUIT_BUNDLE.defaultBlockState(), 3);
+        if (!(level.getBlockEntity(pos) instanceof net.nexium.conduit.ConduitBundleBlockEntity conduit)) return true;
+        conduit.addConduit(net.nexium.conduit.ConduitType.ITEM, 2);
+        conduit.addConduit(net.nexium.conduit.ConduitType.FLUID, 2);
+        var mode = export ? net.nexium.conduit.SideConfig.Mode.INSERT : net.nexium.conduit.SideConfig.Mode.EXTRACT;
+        var items = conduit.config(net.nexium.conduit.ConduitType.ITEM, face);
+        items.mode = mode;
+        items.network = true;
+        items.filter = filter;
+        var fluids = conduit.config(net.nexium.conduit.ConduitType.FLUID, face);
+        fluids.mode = filter.isEmpty() ? mode : net.nexium.conduit.SideConfig.Mode.DISABLED;
+        fluids.network = true;
+        conduit.changed();
+        return true;
     }
 
     /** One transfer pass; public so tests can run it without waiting for the tick. */
@@ -123,37 +152,48 @@ public class NetworkBusBlockEntity extends BlockEntity {
     // ---- Items --------------------------------------------------------------------------------
 
     private static void importItems(StorageNetwork net, Storage<ItemVariant> source, @Nullable FilterData filter) {
+        importItems(net, source, filter, ITEMS_PER_RUN);
+    }
+
+    /** Moves up to {@code budget} items from {@code source} into the network; returns how many moved. Also used by conduit sides. */
+    public static long importItems(StorageNetwork net, Storage<ItemVariant> source, @Nullable FilterData filter, long budget) {
         List<ItemVariant> found = new ArrayList<>();
         for (StorageView<ItemVariant> view : source) {
             if (view.isResourceBlank() || view.getAmount() <= 0) continue;
             ItemVariant v = view.getResource();
             if ((filter == null || filter.matches(v)) && !found.contains(v)) found.add(v);
         }
-        long budget = ITEMS_PER_RUN;
+        long left = budget;
         for (ItemVariant v : found) {
-            if (budget <= 0) return;
+            if (left <= 0) break;
             long fits;
             try (Transaction sim = Transaction.openOuter()) {
-                fits = net.insertItem(v, budget, sim);
+                fits = net.insertItem(v, left, sim);
             }
             if (fits <= 0) continue;
             try (Transaction tx = Transaction.openOuter()) {
                 long taken = source.extract(v, fits, tx);
                 if (taken > 0 && net.insertItem(v, taken, tx) == taken) {
                     tx.commit();
-                    budget -= taken;
+                    left -= taken;
                 }
             }
         }
+        return budget - left;
     }
 
     private static void exportItems(StorageNetwork net, Storage<ItemVariant> target, @Nullable FilterData filter) {
-        long budget = ITEMS_PER_RUN;
+        exportItems(net, target, filter, ITEMS_PER_RUN);
+    }
+
+    /** Moves up to {@code budget} items from the network into {@code target}; returns how many moved. Also used by conduit sides. */
+    public static long exportItems(StorageNetwork net, Storage<ItemVariant> target, @Nullable FilterData filter, long budget) {
+        long left = budget;
         for (Map.Entry<ItemVariant, Long> e : net.listItems().entrySet()) {
-            if (budget <= 0) return;
+            if (left <= 0) break;
             ItemVariant v = e.getKey();
             if (filter != null && !filter.matches(v)) continue;
-            long want = Math.min(budget, e.getValue());
+            long want = Math.min(left, e.getValue());
             long fits;
             try (Transaction sim = Transaction.openOuter()) {
                 fits = target.insert(v, want, sim);
@@ -163,39 +203,51 @@ public class NetworkBusBlockEntity extends BlockEntity {
                 long taken = net.extractItem(v, fits, tx);
                 if (taken > 0 && target.insert(v, taken, tx) == taken) {
                     tx.commit();
-                    budget -= taken;
+                    left -= taken;
                 }
             }
         }
+        return budget - left;
     }
 
     // ---- Fluids -------------------------------------------------------------------------------
 
     private static void importFluids(StorageNetwork net, Storage<FluidVariant> source, @Nullable FilterData filter) {
+        importFluids(net, source, filter, FLUID_PER_RUN);
+    }
+
+    /** Moves up to {@code budget} droplets of one fluid from {@code source} into the network; returns how many moved. Also used by conduit sides. */
+    public static long importFluids(StorageNetwork net, Storage<FluidVariant> source, @Nullable FilterData filter, long budget) {
         for (StorageView<FluidVariant> view : source) {
             if (view.isResourceBlank() || view.getAmount() <= 0) continue;
             FluidVariant v = view.getResource();
             if (filter != null && !filter.matches(v)) continue;
             long fits;
             try (Transaction sim = Transaction.openOuter()) {
-                fits = net.insertFluid(v, FLUID_PER_RUN, sim);
+                fits = net.insertFluid(v, budget, sim);
             }
             if (fits <= 0) continue;
             try (Transaction tx = Transaction.openOuter()) {
                 long taken = source.extract(v, fits, tx);
                 if (taken > 0 && net.insertFluid(v, taken, tx) == taken) {
                     tx.commit();
-                    return;
+                    return taken;
                 }
             }
         }
+        return 0;
     }
 
     private static void exportFluids(StorageNetwork net, Storage<FluidVariant> target, @Nullable FilterData filter) {
+        exportFluids(net, target, filter, FLUID_PER_RUN);
+    }
+
+    /** Moves up to {@code budget} droplets of one fluid from the network into {@code target}; returns how many moved. Also used by conduit sides. */
+    public static long exportFluids(StorageNetwork net, Storage<FluidVariant> target, @Nullable FilterData filter, long budget) {
         for (Map.Entry<FluidVariant, Long> e : net.listFluids().entrySet()) {
             FluidVariant v = e.getKey();
             if (filter != null && !filter.matches(v)) continue;
-            long want = Math.min(FLUID_PER_RUN, e.getValue());
+            long want = Math.min(budget, e.getValue());
             long fits;
             try (Transaction sim = Transaction.openOuter()) {
                 fits = target.insert(v, want, sim);
@@ -205,10 +257,11 @@ public class NetworkBusBlockEntity extends BlockEntity {
                 long taken = net.extractFluid(v, fits, tx);
                 if (taken > 0 && target.insert(v, taken, tx) == taken) {
                     tx.commit();
-                    return;
+                    return taken;
                 }
             }
         }
+        return 0;
     }
 
     @Override

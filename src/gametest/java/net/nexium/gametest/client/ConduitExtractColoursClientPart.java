@@ -73,6 +73,24 @@ public class ConduitExtractColoursClientPart {
             click(ctx, LIME);
             check(colours(ctx) == 1 << LIGHT_BLUE && serverColours(world, at[0]) == 1 << LIGHT_BLUE, "an insert-only side ignores the grid");
             System.out.println("[nexus] conduit extract colours (insert only): " + ctx.takeScreenshot("nexus_conduit_extract_colours_insert_only"));
+
+            // The insert side picks its colours the same way, and Net adds the storage network as one more channel
+            int firstInsert = ctx.computeOnClient(mc -> Integer.numberOfTrailingZeros(((ConduitConfigScreen) mc.gui.screen()).insertColours()));
+            RealMouse.leftClick(ctx, ctx.computeOnClient(mc -> ((ConduitConfigScreen) mc.gui.screen()).insertCellCentre(ORANGE)));
+            ctx.waitTicks(2);
+            RealMouse.leftClick(ctx, ctx.computeOnClient(mc -> ((ConduitConfigScreen) mc.gui.screen()).insertCellCentre(LIME)));
+            ctx.waitTicks(4);
+            int wantInsert = (1 << firstInsert) | (1 << ORANGE) | (1 << LIME);
+            check(ctx.computeOnClient(mc -> ((ConduitConfigScreen) mc.gui.screen()).insertColours()) == wantInsert, "the insert grid shows the colours switched on");
+            check(world.getServer().computeOnServer(server -> ((ConduitBundleBlockEntity) server.overworld().getBlockEntity(at[0]))
+                    .config(ConduitType.ITEM, Direction.EAST).insertMask()) == wantInsert, "and the server has them");
+            ctx.runOnClient(mc -> mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, net.nexium.conduit.ConduitConfigMenu.BTN_NETWORK));
+            ctx.waitTicks(5);
+            check(world.getServer().computeOnServer(server -> ((ConduitBundleBlockEntity) server.overworld().getBlockEntity(at[0]))
+                    .config(ConduitType.ITEM, Direction.EAST).network), "the Net button switches the storage network on");
+            ctx.getInput().setCursorPos(0, 0);
+            ctx.waitTicks(4);
+            System.out.println("[nexus] conduit insert colours and Net: " + ctx.takeScreenshot("nexus_conduit_insert_colours_net"));
             ctx.runOnClient(mc -> mc.gui.setScreen(null));
 
             // In the world: the extract side's ring is drawn once for each colour that is on, stacked along the arm

@@ -14,15 +14,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.nexium.client.screen.ConduitConfigScreen;
 import net.nexium.client.screen.DiskDriveScreen;
 import net.nexium.client.screen.FilterScreen;
-import net.nexium.client.screen.NetworkBusScreen;
 import net.nexium.conduit.ConduitBundleBlockEntity;
 import net.nexium.conduit.ConduitConfigMenu;
 import net.nexium.conduit.ConduitType;
 import net.nexium.disk.DiskDriveBlockEntity;
 import net.nexium.filter.FilterData;
-import net.nexium.network.NetworkBusBlock;
-import net.nexium.network.NetworkBusBlockEntity;
-import net.nexium.network.NetworkBusMenu;
 import net.nexium.registry.ModBlocks;
 import net.nexium.registry.ModComponents;
 import net.nexium.registry.ModItems;
@@ -31,7 +27,7 @@ import net.nexium.util.Menus;
 import java.util.List;
 
 /**
- * The Edit button beside a filter slot: on the Import/Export Bus, the Disk Drive and a conduit side, a real click on it opens the filter
+ * The Edit button beside a filter slot: on the Disk Drive and a conduit side, a real click on it opens the filter
  * that sits in the slot (it never leaves the slot), a click on one of its settings changes it, and Escape comes back to the screen it was
  * opened from.
  */
@@ -51,9 +47,6 @@ public class FilterEditInBlockClientTest implements FabricClientGameTest {
                 at[0] = base.offset(3, 2, 3);
                 at[1] = base.offset(6, 2, 3);
                 at[2] = base.offset(-3, 2, 3);
-                level.setBlockAndUpdate(at[0].west(), Blocks.CHEST.defaultBlockState());
-                level.setBlockAndUpdate(at[0], ModBlocks.NETWORK_BUS.defaultBlockState().setValue(NetworkBusBlock.FACING, Direction.WEST));
-                ((NetworkBusBlockEntity) level.getBlockEntity(at[0])).filterContainer().setItem(0, filter(true));
                 level.setBlockAndUpdate(at[1], ModBlocks.DISK_DRIVE.defaultBlockState());
                 ((DiskDriveBlockEntity) level.getBlockEntity(at[1])).filterContainer().setItem(0, filter(false));
                 level.setBlockAndUpdate(at[2].east(), Blocks.BARREL.defaultBlockState());
@@ -63,16 +56,6 @@ public class FilterEditInBlockClientTest implements FabricClientGameTest {
                 conduit.config(ConduitType.ITEM, Direction.EAST).filter = filter(true);
                 conduit.changed();
             });
-
-            // Import/Export Bus
-            world.getServer().runOnServer(server -> {
-                var bus = (NetworkBusBlockEntity) server.overworld().getBlockEntity(at[0]);
-                Menus.open(server.getPlayerList().getPlayers().get(0), Component.literal("Import/Export Bus"), at[0],
-                        (id, inv, p) -> new NetworkBusMenu(id, inv, bus));
-            });
-            ctx.waitFor(mc -> mc.gui.screen() instanceof NetworkBusScreen);
-            ctx.waitTicks(10);
-            roundTrip(ctx, world, NetworkBusScreen.class, "bus", () -> filterIn(world, at[0], 0));
 
             // Disk Drive
             world.getServer().runOnServer(server -> {
@@ -162,8 +145,7 @@ public class FilterEditInBlockClientTest implements FabricClientGameTest {
     private static FilterData filterIn(TestSingleplayerContext world, BlockPos pos, int kind) {
         return world.getServer().computeOnServer(server -> {
             var be = server.overworld().getBlockEntity(pos);
-            ItemStack s = be instanceof NetworkBusBlockEntity bus ? bus.filterContainer().getItem(0)
-                    : be instanceof DiskDriveBlockEntity d ? d.filterContainer().getItem(0)
+            ItemStack s = be instanceof DiskDriveBlockEntity d ? d.filterContainer().getItem(0)
                     : ((ConduitBundleBlockEntity) be).config(ConduitType.ITEM, Direction.EAST).filter;
             return s.getOrDefault(ModComponents.FILTER, FilterData.empty(false));
         });

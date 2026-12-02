@@ -98,9 +98,8 @@ public class NetworkBusBlock extends ArmedNetworkBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof NetworkBusBlockEntity be) {
-            Menus.open(sp, getName(), pos, (id, inv, p) -> new NetworkBusMenu(id, inv, be));
-        }
+        // Retired: it becomes a conduit (its settings are the conduit side's) the moment it is used
+        if (level.getBlockEntity(pos) instanceof NetworkBusBlockEntity be) be.convertToConduit(level, pos, state);
         return InteractionResult.SUCCESS;
     }
 }

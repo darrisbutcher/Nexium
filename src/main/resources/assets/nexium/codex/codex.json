@@ -556,16 +556,15 @@
       "pages": [
         "network.bus"
       ],
-      "icon": "nexium:import_export_bus",
-      "recipes": [
-        "bus"
-      ],
+      "icon": "nexium:conduit",
+      "recipes": [],
       "items": [
-        "nexium:import_export_bus"
+        "nexium:conduit"
       ],
       "aliases": [
         "Import/Export Bus",
-        "bus"
+        "bus",
+        "storage network side"
       ],
       "see": [
         "network",

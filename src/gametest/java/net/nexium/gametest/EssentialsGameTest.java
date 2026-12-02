@@ -742,6 +742,7 @@ public class EssentialsGameTest {
         List<CreativeModeTab> tabs = List.of(ModTab.TAB, ModTab.TOOLS_TAB, ModTab.FARMS_TAB);
         java.util.List<Item> all = new java.util.ArrayList<>(net.nexium.registry.ModItems.TAB_ORDER);
         all.addAll(ModItems.TAB_ORDER);
+        all.removeIf(item -> item == net.nexium.registry.ModBlocks.NETWORK_BUS.asItem()); // retired: a conduit side does its work now
         int[] counts = new int[3];
         for (Item item : all) {
             ItemStack stack = new ItemStack(item);

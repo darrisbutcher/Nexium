@@ -206,7 +206,7 @@ public class TerminalClientTest implements FabricClientGameTest {
                 var level = server.overworld();
                 var player = server.getPlayerList().getPlayers().get(0);
                 BlockPos base = player.blockPosition().offset(-5, 0, 2);
-                level.setBlockAndUpdate(base, ModBlocks.NETWORK_BUS.defaultBlockState());
+                level.setBlockAndUpdate(base, ModBlocks.STORAGE_CONNECTOR.defaultBlockState());
                 level.setBlockAndUpdate(base.east(2), ModBlocks.LEVEL_EMITTER.defaultBlockState());
                 level.setBlockAndUpdate(base.east(4), ModBlocks.BARRELS.get(net.nexium.barrel.BarrelTier.NETHERITE).defaultBlockState());
                 level.setBlockAndUpdate(base.east(6), ModBlocks.BARRELS.get(net.nexium.barrel.BarrelTier.IRON).defaultBlockState());

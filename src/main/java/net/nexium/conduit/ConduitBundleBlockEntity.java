@@ -210,12 +210,14 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
         if (be.has(ConduitType.ITEM)) {
             for (Direction d : Direction.values()) {
                 SideConfig cfg = be.config(ConduitType.ITEM, d);
-                if (!cfg.mode.extracts() || !cfg.redstone.allows(powered) || be.isBundle(pos.relative(d))) continue;
+                boolean takes = cfg.mode.extracts(), gives = cfg.network && cfg.mode.inserts();
+                if (!(takes || gives) || !cfg.redstone.allows(powered) || be.isBundle(pos.relative(d))) continue;
                 int speed = Math.min(4, be.tier(ConduitType.ITEM) - 1 + cfg.speedUpgrades());
                 int interval = new int[]{10, 10, 5, 2, 1}[speed];
                 int batch = new int[]{4, 16, 32, 64, 64}[speed];
                 if ((time + phase) % interval != 0) continue;
-                be.transferItems(d, cfg, batch);
+                if (takes) be.transferItems(d, cfg, batch);
+                if (gives) be.exportItemsFromNetwork(d, cfg, batch);
             }
         }
         // Energy moves through the network's shared pool, once a tick for the whole run of conduits
@@ -223,10 +225,13 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
         if (be.has(ConduitType.FLUID) && (time + phase) % FLUID_INTERVAL == 0) {
             for (Direction d : Direction.values()) {
                 SideConfig cfg = be.config(ConduitType.FLUID, d);
-                if (!cfg.mode.extracts() || !cfg.redstone.allows(powered) || be.isBundle(pos.relative(d))) continue;
+                boolean takes = cfg.mode.extracts(), gives = cfg.network && cfg.mode.inserts();
+                if (!(takes || gives) || !cfg.redstone.allows(powered) || be.isBundle(pos.relative(d))) continue;
                 int tier = be.tier(ConduitType.FLUID);
                 long mbPerTick = (tier >= 2 ? 2000 : 100) * (1L << cfg.speedUpgrades());
-                be.transferFluids(d, cfg, mbPerTick * FLUID_INTERVAL * DROPLETS_PER_MB);
+                long budget = mbPerTick * FLUID_INTERVAL * DROPLETS_PER_MB;
+                if (takes) be.transferFluids(d, cfg, budget);
+                if (gives) be.exportFluidsFromNetwork(d, cfg, budget);
             }
         }
     }
@@ -270,7 +275,7 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
                     }
                 } else {
                     SideConfig cfg = b.config(type, d);
-                    if (cfg.mode.inserts() && cfg.channel == channel) out.add(new Target(np, d.getOpposite(), cfg, d0, b.worldPosition));
+                    if (cfg.mode.inserts() && cfg.insertsOn(channel)) out.add(new Target(np, d.getOpposite(), cfg, d0, b.worldPosition));
                 }
             }
         }
@@ -317,9 +322,29 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
             budget -= moved;
             if (moved > 0 && cfg.roundRobin) {
                 cfg.rrIndex++;
-                break;
+                return;
             }
         }
+        // The storage network as one more place to send to, once the colours are served
+        if (budget > 0 && cfg.network && !linksNetwork(dir)) {
+            var store = net.nexium.network.StorageNetwork.find(level, worldPosition);
+            if (store != null) net.nexium.network.NetworkBusBlockEntity.importItems(store, source, extractFilter, budget);
+        }
+    }
+
+    /** An inserting side that uses the storage network: fills the block it faces from the network, like an Export Bus. */
+    private void exportItemsFromNetwork(Direction dir, SideConfig cfg, long budget) {
+        if (linksNetwork(dir)) return;
+        Storage<ItemVariant> target = ItemStorage.SIDED.find(level, worldPosition.relative(dir), dir.getOpposite());
+        var store = net.nexium.network.StorageNetwork.find(level, worldPosition);
+        if (target != null && store != null) net.nexium.network.NetworkBusBlockEntity.exportItems(store, target, filterOf(cfg), budget);
+    }
+
+    private void exportFluidsFromNetwork(Direction dir, SideConfig cfg, long budget) {
+        if (linksNetwork(dir)) return;
+        Storage<FluidVariant> target = FluidStorage.SIDED.find(level, worldPosition.relative(dir), dir.getOpposite());
+        var store = net.nexium.network.StorageNetwork.find(level, worldPosition);
+        if (target != null && store != null) net.nexium.network.NetworkBusBlockEntity.exportFluids(store, target, filterOf(cfg), budget);
     }
 
     /**
@@ -406,8 +431,12 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
             budget -= moved;
             if (moved > 0 && cfg.roundRobin) {
                 cfg.rrIndex++;
-                break;
+                return;
             }
+        }
+        if (budget > 0 && cfg.network && !linksNetwork(dir)) {
+            var store = net.nexium.network.StorageNetwork.find(level, worldPosition);
+            if (store != null) net.nexium.network.NetworkBusBlockEntity.importFluids(store, source, extractFilter, budget);
         }
     }
 
