@@ -44,6 +44,15 @@ public class StorageTabletItem extends Item implements net.nexium.energy.CellHol
         super(properties);
     }
 
+    /**
+     * Its battery cell's charge is in the stack and changes every tick while its screen is open (upkeep), and the game restarts the
+     * hand's raise animation whenever a held stack changes: the tablet shook. A change of its components is not a new item in hand.
+     */
+    @Override
+    public boolean allowComponentsUpdateAnimation(Player player, InteractionHand hand, ItemStack oldStack, ItemStack newStack) {
+        return false;
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();

@@ -3,6 +3,10 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.16
+
+* **The crafting tablet no longer shakes in your hand.** Its battery cell's charge is kept in the item and drops every tick while its screen is open, and the game restarted the hand's raise animation each time a held item changed, so the tablet shook. A change in the tablet's own data no longer plays that animation.
+
 ## 1.35.15
 
 * **A Nexus Furnace works with a conduit on any face.** A conduit (or any pipe that uses the item transfer lookup) on a furnace's side could only put things in and never take the finished items out, and one on its bottom could only take them out and never put anything in, so with a furnace above a conduit and another beside it, only one of them pulled its output into the network (with Net on) and, set to insert, only one of them took items. Every face now does both: items go in (shared out evenly over the eight slots) and finished ones come out, and what is still cooking in the input slots stays put. Hoppers still go in from the top and sides and out from the bottom, as before.
