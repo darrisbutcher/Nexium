@@ -3,6 +3,12 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.17
+
+* **Encoded patterns can be taken out of the network again.** A Pattern stored in the network (in a chest or disk the terminal reads) showed in the Crafting Terminal but could not be pulled out: a pattern was compared by object identity, so the one the terminal sent back never matched the one stored. Patterns now compare by what they say.
+* **The Farm Assembler uses Fluid Tank items in the network.** For a line of water or lava buckets, **From network** now also takes buckets of that fluid out of Fluid Tank items stored in the network (after real buckets and loose fluid). The tank stays in the network, one bucket lighter per bucket taken, and the Assembler holds the fluid as before.
+* **Three free camera switches in the config** (Client, `tools`): `freeCameraNoFog`, `freeCameraNightVision` and `freeCameraNoCaveCulling`, all on as before. They let you turn off, one at a time, the three things the free camera changes in how the world is drawn, to find which one makes it flicker inside blocks on some machines.
+
 ## 1.35.16
 
 * **The crafting tablet no longer shakes in your hand.** Its battery cell's charge is kept in the item and drops every tick while its screen is open, and the game restarted the hand's raise animation each time a held item changed, so the tablet shook. A change in the tablet's own data no longer plays that animation.

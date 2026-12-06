@@ -313,4 +313,28 @@ public class AutocraftGameTest {
         h.assertTrue(made.tags().get(0).equals("minecraft:planks") && made.tags().get(3).isEmpty(), "the pattern keeps the tag of the first input only: " + made.tags());
         h.succeed();
     }
+
+    @GameTest
+    public void anEncodedPatternCanBeTakenOutOfTheNetworkByWhatTheClientSends(GameTestHelper h) {
+        h.setBlock(TERMINAL, ModBlocks.CRAFTING_TERMINAL);
+        h.setBlock(DRIVE, ModBlocks.DISK_DRIVE);
+        h.getBlockEntity(DRIVE, net.nexium.disk.DiskDriveBlockEntity.class).disks().setItem(0, new ItemStack(ModItems.STORAGE_DISKS.get(net.nexium.disk.DiskTier.K16)));
+        StorageNetwork.clearCache();
+        StorageNetwork net = StorageNetwork.find(h.getLevel(), h.absolutePos(TERMINAL));
+        ItemStack stored = patternItem(sticksFromPlanks());
+        try (Transaction tx = Transaction.openOuter()) {
+            net.insertItem(ItemVariant.of(stored), 1, tx);
+            tx.commit();
+        }
+        // What the terminal's screen sends back when a pattern is clicked: the stack, over the wire and decoded again
+        var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), h.getLevel().registryAccess());
+        ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, stored);
+        ItemStack sent = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
+        h.assertTrue(ItemVariant.of(sent).equals(ItemVariant.of(stored)), "the pattern the client sends is the same item variant as the one stored");
+        h.assertValueEqual(net.countItem(ItemVariant.of(sent)), 1L, "so the network has it");
+        try (Transaction tx = Transaction.openOuter()) {
+            h.assertValueEqual(net.extractItem(ItemVariant.of(sent), 1, tx), 1L, "and it can be taken out");
+        }
+        h.succeed();
+    }
 }

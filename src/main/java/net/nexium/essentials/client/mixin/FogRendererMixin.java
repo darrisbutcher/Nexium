@@ -13,6 +13,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class FogRendererMixin {
     @Inject(method = "setupFog", at = @At("RETURN"))
     private void nexium$noFogInFreeCamera(CallbackInfoReturnable<FogData> cir) {
-        if (FreeCamera.active()) FreeCamera.removeFog(cir.getReturnValue());
+        if (FreeCamera.active() && net.nexium.essentials.config.NexusConfig.get().freeCameraNoFog) FreeCamera.removeFog(cir.getReturnValue());
     }
 }

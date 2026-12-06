@@ -209,4 +209,23 @@ public class FluidTankGameTest {
                 "but nothing for a milk bucket");
         h.succeed();
     }
+
+    @GameTest
+    public void aTankNextToAConnectorIsStorageInTheNetwork(GameTestHelper h) {
+        BlockPos terminal = new BlockPos(1, 1, 1), connector = new BlockPos(2, 1, 1), tank = new BlockPos(3, 1, 1);
+        h.setBlock(terminal, ModBlocks.CRAFTING_TERMINAL);
+        h.setBlock(connector, ModBlocks.STORAGE_CONNECTOR);
+        h.setBlock(tank, ModBlocks.IRON_FLUID_TANK);
+        insert(h.getBlockEntity(tank, FluidTankBlockEntity.class), WATER, 3 * FluidConstants.BUCKET);
+        net.nexium.network.StorageNetwork.clearCache();
+        var store = net.nexium.network.StorageNetwork.find(h.getLevel(), h.absolutePos(terminal));
+        h.assertValueEqual(store.listFluids().getOrDefault(WATER, 0L), 3 * FluidConstants.BUCKET, "the tank's water is in the network");
+        try (Transaction tx = Transaction.openOuter()) {
+            h.assertValueEqual(store.extractFluid(WATER, FluidConstants.BUCKET, tx), FluidConstants.BUCKET, "and a bucket of it can be taken out");
+        }
+        try (Transaction tx = Transaction.openOuter()) {
+            h.assertValueEqual(store.insertFluid(WATER, FluidConstants.BUCKET, tx), FluidConstants.BUCKET, "or put in");
+        }
+        h.succeed();
+    }
 }

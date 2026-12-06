@@ -206,6 +206,44 @@ public class FarmAssemblerBlockEntity extends BlockEntity {
             }
         }
         moved += addFluidFromNetwork(network);
+        moved += addFluidFromTankItems(network);
+        return moved;
+    }
+
+    /**
+     * What the lines of water and lava buckets still miss after the network's loose fluid: Fluid Tank items stored in the network that
+     * hold that fluid give a bucket's worth each, whole buckets only. The tank goes back into the network, lighter, so only the fluid is
+     * taken. Returns how many buckets.
+     */
+    private int addFluidFromTankItems(StorageNetwork network) {
+        List<Requirement> reqs = target.requirements();
+        int moved = 0;
+        for (int i = 0; i < reqs.size(); i++) {
+            Fluid fluid = reqs.get(i).fluid();
+            if (fluid == null) continue;
+            FluidVariant variant = FluidVariant.of(fluid);
+            for (ItemVariant stored : new java.util.ArrayList<>(network.listItems().keySet())) {
+                long missing = reqs.get(i).needed() - counts()[i];
+                if (missing <= 0) break;
+                ItemStack sample = stored.toStack(1);
+                if (!(sample.getItem() instanceof net.nexium.fluid.FluidTankItem)) continue;
+                var contents = net.nexium.fluid.FluidTankItem.contents(sample);
+                if (contents.isEmpty() || !contents.variant().equals(variant)) continue;
+                long buckets = Math.min(missing, contents.amount() / FluidConstants.BUCKET);
+                if (buckets <= 0) continue;
+                try (Transaction tx = Transaction.openOuter()) {
+                    if (network.extractItem(stored, 1, tx) < 1) continue;
+                    ItemStack lighter = sample.copy();
+                    net.nexium.fluid.FluidTankItem.setContents(lighter, new net.nexium.fluid.FluidTankBlockEntity.Contents(variant,
+                            contents.amount() - buckets * FluidConstants.BUCKET));
+                    if (network.insertItem(ItemVariant.of(lighter), 1, tx) < 1) continue; // nowhere to put the tank back: take nothing
+                    fluids.merge(fluid, buckets * FluidConstants.BUCKET, Long::sum);
+                    tx.commit();
+                    moved += (int) buckets;
+                }
+            }
+        }
+        if (moved > 0) setChanged();
         return moved;
     }
 

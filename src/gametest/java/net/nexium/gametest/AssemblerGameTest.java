@@ -596,6 +596,30 @@ public class AssemblerGameTest {
     }
 
     @GameTest(environment = EssentialsEnvironment.ID)
+    public void aFluidTankItemInTheNetworkFillsALineOfWaterBuckets(GameTestHelper h) {
+        FarmAssemblerBlockEntity a = assembler(h);
+        h.setBlock(AT.west(), net.nexium.registry.ModBlocks.STORAGE_CONNECTOR);
+        BlockPos at = AT.west().north();
+        h.setBlock(at, net.minecraft.world.level.block.Blocks.CHEST);
+        var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity) h.getBlockEntity(at, net.minecraft.world.level.block.entity.ChestBlockEntity.class);
+        ItemStack tank = new ItemStack(net.nexium.registry.ModItems.IRON_FLUID_TANK);
+        net.nexium.fluid.FluidTankItem.setContents(tank, new net.nexium.fluid.FluidTankBlockEntity.Contents(
+                net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant.of(net.minecraft.world.level.material.Fluids.WATER), 10 * BUCKET));
+        chest.setItem(0, tank);
+        net.nexium.network.StorageNetwork.clearCache();
+        a.select(AssemblyTarget.SUGAR_CANE, null);
+        int water = lineOf(AssemblyTarget.SUGAR_CANE, Items.WATER_BUCKET);
+        h.assertValueEqual(a.addFromNetwork(), 4, "it takes 4 buckets of water out of the tank in the network");
+        h.assertValueEqual(a.counts()[water], 4, "the line counts them");
+        h.assertValueEqual(a.fluid(net.minecraft.world.level.material.Fluids.WATER), 4 * BUCKET, "held as fluid");
+        ItemStack left = ItemStack.EMPTY;
+        for (int i = 0; i < chest.getContainerSize(); i++) if (chest.getItem(i).getItem() instanceof net.nexium.fluid.FluidTankItem) left = chest.getItem(i);
+        h.assertTrue(!left.isEmpty(), "the tank is still in the network");
+        h.assertValueEqual(net.nexium.fluid.FluidTankItem.contents(left).amount(), 6 * BUCKET, "with 6 buckets left in it");
+        h.succeed();
+    }
+
+    @GameTest(environment = EssentialsEnvironment.ID)
     public void realBucketsInTheNetworkAreUsedBeforeFluid(GameTestHelper h) {
         FarmAssemblerBlockEntity a = assembler(h);
         var chest = networkedChest(h);
