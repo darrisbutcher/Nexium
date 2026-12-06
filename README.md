@@ -751,7 +751,8 @@ crafting grid).
     network's water or lava, a bucket's worth (1,000 mB) for each bucket, whole buckets only. The Assembler **holds that as fluid**, not
     as buckets, and the line counts it (4 / 4). Picking another target **gives it back to the network** as fluid, and what the network
     has no room for (or all of it, if no network touches it any more) comes back as filled buckets. Building uses it up; breaking the
-    Assembler drops it as filled buckets.
+    Assembler drops it as filled buckets. **Fluid Tank items** stored in the network count too, after the real buckets and the loose fluid:
+    each bucket comes out of the tank, which stays in the network one bucket lighter.
 * **Build** makes it once everything is in; take it from the slot next to the button. Picking something else hands back
   what was in, and breaking the Assembler drops it.
 * The farms cost what their old renamed double chests did: the materials plus the filler block the chest's other slots
