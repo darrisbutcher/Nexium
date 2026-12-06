@@ -2178,5 +2178,11 @@ Breaking the switch leaves the setting as it was, so keep one to turn it back.",
   "screen.nexium.channel_in.off": "Off: click to take from this colour too",
   "screen.nexium.network_channel": "Net",
   "screen.nexium.network_channel.on": "[Net]",
-  "screen.nexium.network_channel.tip": "The storage network as one more channel. On an extracting side, what it takes also goes into the storage network (like an Import Bus); on an inserting side, it is filled from the network (like an Export Bus). The side's filter and speed apply."
+  "screen.nexium.network_channel.tip": "The storage network as one more channel. On an extracting side, what it takes also goes into the storage network (like an Import Bus); on an inserting side, it is filled from the network (like an Export Bus). The side's filter and speed apply.",
+  "config.nexium.freeCameraNoFog": "Free camera: no fog",
+  "config.nexium.freeCameraNoFog.tip": "While the free camera is away from you it draws no fog. Turn this off to see the world's usual fog from it.",
+  "config.nexium.freeCameraNightVision": "Free camera: night vision",
+  "config.nexium.freeCameraNightVision.tip": "While the free camera is away from you it sees as if with full night vision, so caves and nights are bright. Turn this off to see the lighting as you would.",
+  "config.nexium.freeCameraNoCaveCulling": "Free camera: no cave culling",
+  "config.nexium.freeCameraNoCaveCulling.tip": "While the free camera is away from you the game's cave culling (which leaves out terrain it thinks you can't see) is off. Turn this off to let the game cull as usual, for example if the free camera flickers inside rock."
 }

@@ -27,6 +27,6 @@ abstract class CameraMixin {
      */
     @Inject(method = "extractRenderState", at = @At("RETURN"))
     private void nexium$noCaveCullingInFreeCamera(CameraRenderState state, DeltaTracker deltaTracker, CallbackInfo ci) {
-        if (FreeCamera.active()) state.smartCull = false;
+        if (FreeCamera.active() && net.nexium.essentials.config.NexusConfig.get().freeCameraNoCaveCulling) state.smartCull = false;
     }
 }

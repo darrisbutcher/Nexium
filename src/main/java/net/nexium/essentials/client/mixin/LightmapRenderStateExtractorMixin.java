@@ -16,6 +16,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class LightmapRenderStateExtractorMixin {
     @Inject(method = "extract", at = @At("RETURN"))
     private void nexium$nightVisionInFreeCamera(LightmapRenderState state, float partialTick, CallbackInfo ci) {
-        if (FreeCamera.active()) state.nightVisionEffectIntensity = 1.0F;
+        if (FreeCamera.active() && net.nexium.essentials.config.NexusConfig.get().freeCameraNightVision) state.nightVisionEffectIntensity = 1.0F;
     }
 }

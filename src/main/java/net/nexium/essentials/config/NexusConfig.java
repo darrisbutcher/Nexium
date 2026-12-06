@@ -180,6 +180,12 @@ public final class NexusConfig {
     public int aiotHudSeconds = 20;
     /** Client side: the Storage and Crafting Terminal's search and JEI's (or REI's) stay the same. */
     public boolean terminalSearchSync = true;
+    /** Client side: the free camera draws no fog while it is away from the player. Off, the world has its usual fog there. */
+    public boolean freeCameraNoFog = true;
+    /** Client side: the free camera sees as if with full night vision while it is away from the player. Off, the lighting is as the player's. */
+    public boolean freeCameraNightVision = true;
+    /** Client side: the free camera turns the game's cave culling off while it is away from the player. Off, the game culls as usual. */
+    public boolean freeCameraNoCaveCulling = true;
     /** The Nexus Link module works (drops go to the linked storage network). */
     public boolean aiotNexusLink = true;
 

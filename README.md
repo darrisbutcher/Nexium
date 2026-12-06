@@ -506,11 +506,11 @@ vanilla. Endermen never pick up blocks.
   sprint is 3 times faster, and **Left Ctrl + the scroll wheel change the speed** (10 blocks a second to start; the speed key is
   `Free Camera Speed` under Controls > Key Binds, in Nexium). The plain scroll wheel does nothing. Press K again to come back.
 * **No fog** while the camera is away: the render distance's haze, water, lava, powder snow, blindness and darkness fog are all
-  removed, so you see clearly to the edge of the loaded world, underwater or underground.
+  removed, so you see clearly to the edge of the loaded world, underwater or underground. (Setting `freeCameraNoFog`: turn it off to keep the usual fog.)
 * **Night vision:** the world is drawn with the Night Vision effect at full strength while the camera is away, so caves, nights and unlit
-  rooms are as bright as day. It only changes how things look; your player is not given the effect.
+  rooms are as bright as day. It only changes how things look; your player is not given the effect. (Setting `freeCameraNightVision`.)
 * **Nothing is culled:** the game normally draws only what it can reach from the camera through open space, which leaves caves and
-  terrain undrawn when the camera is inside rock or under the world. That culling is off while the free camera is away.
+  terrain undrawn when the camera is inside rock or under the world. That culling is off while the free camera is away. (Setting `freeCameraNoCaveCulling`: turn it off to let the game cull as usual, if the camera flickers inside rock.)
 * While it is away nothing you click reaches the world, and the hand, the experience bar and its level number are not drawn. Your own
   body is drawn once the camera is outside it. It ends by itself if your player is hurt or dies, or you change world. It is all on the
   client: the server is not told.
@@ -962,6 +962,9 @@ nothing you typed is lost; fix it there and copy it back.
 | `diagonalPreview` | `true` | Client: outline the cell a diagonal or straight-across placement would put the block in, and mark the edge or face used, while the Diagonal Placement key is held |
 | `aiotHud` | `true` | Client: show the held AIOT's mode and module states in the bottom right corner |
 | `terminalSearchSync` | `true` | Client: the terminals' search, the recipe book's and JEI's or REI's stay the same |
+| `freeCameraNoFog` | `true` | Client: the free camera draws no fog while it is away from you |
+| `freeCameraNightVision` | `true` | Client: the free camera sees with full night vision while it is away from you |
+| `freeCameraNoCaveCulling` | `true` | Client: the free camera turns the game's cave culling off while it is away from you |
 | `aiotHudSeconds` | `20` | Client: seconds that readout and the mining outline stay up after switching to an AIOT or pressing X, Z or the vein key; 0 keeps them up |
 | `aiotDropsAtFirstBlock` | `true` | The extra blocks of a vein, 3x3 or tunnel swing drop their items where you broke the first block, not each where it was |
 | `aiotNexusLink` | `true` | The Nexus Link module works |
