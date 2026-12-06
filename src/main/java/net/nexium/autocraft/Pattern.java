@@ -54,6 +54,32 @@ public record Pattern(boolean processing, List<ItemStack> inputs, List<ItemStack
         return tagId.isEmpty() ? 0 : (tagId.hashCode() & 0x3FFF) + 1;
     }
 
+    /**
+     * Two patterns are the same when they say the same thing. A record would compare its stacks by identity, so a pattern that went over
+     * the wire and came back (a Crafting Terminal taking one out of the network) would never equal the one that was stored.
+     */
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) return true;
+        if (!(other instanceof Pattern p) || processing != p.processing || !tags.equals(p.tags)) return false;
+        return sameStacks(inputs, p.inputs) && sameStacks(outputs, p.outputs);
+    }
+
+    @Override
+    public int hashCode() {
+        int h = Boolean.hashCode(processing) * 31 + tags.hashCode();
+        for (ItemStack stack : inputs) h = h * 31 + ItemStack.hashItemAndComponents(stack) * 31 + stack.getCount();
+        h = h * 31 + 17;
+        for (ItemStack stack : outputs) h = h * 31 + ItemStack.hashItemAndComponents(stack) * 31 + stack.getCount();
+        return h;
+    }
+
+    private static boolean sameStacks(List<ItemStack> a, List<ItemStack> b) {
+        if (a.size() != b.size()) return false;
+        for (int i = 0; i < a.size(); i++) if (!ItemStack.matches(a.get(i), b.get(i))) return false;
+        return true;
+    }
+
     public boolean hasTags() {
         for (String tag : tags) if (!tag.isEmpty()) return true;
         return false;
