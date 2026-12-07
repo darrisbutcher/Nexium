@@ -3,6 +3,11 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.18
+
+* **The mouse wheel works on any screen while the free camera or the zoom key is on.** With the free camera away, the wheel was kept for the camera's speed even over a menu, so a settings list, a menu or any other screen opened then ignored it. Over a screen, the wheel now always goes to the screen.
+* **The settings screen's scroll bar can be clicked and dragged.** Clicking the bar jumps the list there, and dragging its handle scrolls it (it was only drawn before; only the wheel moved the list).
+
 ## 1.35.17
 
 * **Encoded patterns can be taken out of the network again.** A Pattern stored in the network (in a chest or disk the terminal reads) showed in the Crafting Terminal but could not be pulled out: a pattern was compared by object identity, so the one the terminal sent back never matched the one stored. Patterns now compare by what they say.
