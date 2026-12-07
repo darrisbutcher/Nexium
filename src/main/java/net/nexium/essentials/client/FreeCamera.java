@@ -150,7 +150,8 @@ public final class FreeCamera {
      * it does nothing (not even the hotbar slot). Returns whether it took the scroll, which is always while the camera is away.
      */
     public static boolean scroll(double amount) {
-        if (camera == null) return false;
+        // With any screen open the wheel belongs to the screen (a settings list, a menu), not to the camera
+        if (camera == null || Minecraft.getInstance().gui.screen() != null) return false;
         if (amount == 0 || !SPEED_MODIFIER.isDown()) return true;
         speed = Math.max(MIN_SPEED, Math.min(MAX_SPEED, speed * Math.pow(1.25, amount)));
         var player = Minecraft.getInstance().player;

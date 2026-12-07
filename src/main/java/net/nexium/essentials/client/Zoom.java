@@ -74,7 +74,8 @@ public final class Zoom {
      * The scroll wheel while the zoom key is held: changes the zoom level instead of the hotbar slot. Returns whether it took the scroll.
      */
     public static boolean scroll(double amount) {
-        if (!held()) return false;
+        // With any screen open the wheel belongs to the screen, not to the zoom
+        if (!held() || Minecraft.getInstance().gui.screen() != null) return false;
         if (amount == 0) return true;
         level = Mth.clamp(level * Math.pow(STEP, amount), MIN, MAX);
         var player = Minecraft.getInstance().player;

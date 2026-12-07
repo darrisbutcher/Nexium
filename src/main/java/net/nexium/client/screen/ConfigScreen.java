@@ -65,6 +65,25 @@ public class ConfigScreen extends Screen {
         return rows.size();
     }
 
+    /** The first setting shown on the page, counted from 0 (for tests). */
+    public int firstRow() {
+        return firstRow;
+    }
+
+    /** How many settings fit on the page at once (for tests). */
+    public int rowsShown() {
+        return visibleRows();
+    }
+
+    /** The middle of the scroll bar's handle, in screen coordinates, or null when the page fits and there is no bar (for tests). */
+    public int[] scrollHandleCentre() {
+        if (rows.size() <= visibleRows()) return null;
+        int trackHeight = visibleRows() * ROW;
+        int thumb = Math.max(12, trackHeight * visibleRows() / rows.size());
+        int thumbY = listTop + (trackHeight - thumb) * firstRow / Math.max(1, rows.size() - visibleRows());
+        return new int[]{width - PAD - 5, thumbY + thumb / 2};
+    }
+
     /** The settings on the current page, in order. */
     public List<Entry> page() {
         return rows.stream().map(r -> r.entry).toList();
@@ -218,12 +237,51 @@ public class ConfigScreen extends Screen {
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
+    /** Whether the point is on the scroll bar (a little wider than it is drawn, so it is easy to hit). */
+    private boolean onScrollBar(double x, double y) {
+        return rows.size() > visibleRows() && x >= width - PAD - 9 && x < width - PAD && y >= listTop && y < listTop + visibleRows() * ROW;
+    }
+
+    /** Scrolls so the middle of the bar's handle is at {@code y}: a click on the bar, or a drag along it. */
+    private void scrollTo(double y) {
+        int visible = visibleRows();
+        int trackHeight = visible * ROW;
+        int thumb = Math.max(12, trackHeight * visible / rows.size());
+        int range = rows.size() - visible;
+        double fraction = (y - listTop - thumb / 2.0) / Math.max(1, trackHeight - thumb);
+        firstRow = Mth.clamp((int) Math.round(fraction * range), 0, range);
+        refresh();
+    }
+
+    private boolean draggingBar;
+
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && onScrollBar(event.x(), event.y())) {
+            draggingBar = true;
+            scrollTo(event.y());
+            return true;
+        }
         // A click outside the boxes leaves them, so the value is tidied
         boolean handled = super.mouseClicked(event, doubleClick);
         refresh();
         return handled;
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        if (draggingBar) {
+            scrollTo(event.y());
+            return true;
+        }
+        return super.mouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        boolean was = draggingBar;
+        draggingBar = false;
+        return was || super.mouseReleased(event);
     }
 
     @Override

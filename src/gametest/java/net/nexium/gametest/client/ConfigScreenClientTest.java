@@ -70,6 +70,69 @@ public class ConfigScreenClientTest implements FabricClientGameTest {
                     System.out.println("[nexus] settings " + group + ": " + ctx.takeScreenshot("nexus_settings_" + group));
                 }
             }
+            // The scroll bar: the wheel moves it, and clicking and dragging it do too (real input, on the page with the most settings)
+            ctx.runOnClient(mc -> ((ConfigScreen) mc.gui.screen()).showGroup("farms"));
+            ctx.waitTicks(3);
+            int rowsAll = ctx.computeOnClient(mc -> ((ConfigScreen) mc.gui.screen()).rowCount());
+            int shown = ctx.computeOnClient(mc -> ((ConfigScreen) mc.gui.screen()).rowsShown());
+            check(rowsAll > shown, "the farms page has more settings than fit: " + rowsAll + " in " + shown);
+            int[] handle = ctx.computeOnClient(mc -> ((ConfigScreen) mc.gui.screen()).scrollHandleCentre());
+            check(handle != null, "a page that does not fit has a scroll bar");
+            RealMouse.moveTo(ctx, 300, 120);
+            ctx.getInput().scroll(-1);
+            ctx.waitTicks(3);
+            check(ctx.computeOnClient(mc -> ((ConfigScreen) mc.gui.screen()).firstRow()) == 1, "the wheel scrolls the list one row");
+            ctx.getInput().scroll(1);
+            ctx.waitTicks(3);
+            check(ctx.computeOnClient(mc -> ((ConfigScreen) mc.gui.screen()).firstRow()) == 0, "and back up");
+            // With the free camera away the wheel used to be swallowed by it, even over a screen: it must still reach the list
+            ctx.runOnClient(mc -> mc.gui.setScreen(null));
+            ctx.waitTicks(3);
+            ctx.runOnClient(mc -> net.nexium.essentials.client.FreeCamera.toggle(mc));
+            ctx.waitTicks(3);
+            check(ctx.computeOnClient(mc -> net.nexium.essentials.client.FreeCamera.active()), "the free camera is away");
+            ctx.runOnClient(mc -> {
+                mc.gui.setScreen(new ConfigScreen(null));
+                ((ConfigScreen) mc.gui.screen()).showGroup("farms");
+            });
+            ctx.waitTicks(3);
+            RealMouse.moveTo(ctx, 300, 120);
+            ctx.getInput().scroll(-1);
+            ctx.waitTicks(3);
+            check(ctx.computeOnClient(mc -> ((ConfigScreen) mc.gui.screen()).firstRow()) == 1, "the wheel scrolls the list with the free camera away too");
+            ctx.getInput().scroll(1);
+            ctx.waitTicks(3);
+            ctx.runOnClient(mc -> mc.gui.setScreen(null));
+            ctx.waitTicks(2);
+            ctx.runOnClient(mc -> net.nexium.essentials.client.FreeCamera.toggle(mc));
+            ctx.waitTicks(3);
+            ctx.runOnClient(mc -> {
+                mc.gui.setScreen(new ConfigScreen(null));
+                ((ConfigScreen) mc.gui.screen()).showGroup("farms");
+            });
+            ctx.waitTicks(3);
+            // A click lower on the bar jumps there
+            double[] low = ctx.computeOnClient(mc -> {
+                var s = (ConfigScreen) mc.gui.screen();
+                int[] h = s.scrollHandleCentre();
+                return new double[]{h[0], h[1] + 5 * 24};
+            });
+            RealMouse.leftClick(ctx, low[0], low[1]);
+            int clicked = ctx.computeOnClient(mc -> ((ConfigScreen) mc.gui.screen()).firstRow());
+            check(clicked > 0, "a click on the bar scrolls the list: first row " + clicked);
+            // Dragging the handle to the bottom of the bar reaches the end
+            int[] grip = ctx.computeOnClient(mc -> ((ConfigScreen) mc.gui.screen()).scrollHandleCentre());
+            RealMouse.moveTo(ctx, grip[0], grip[1]);
+            ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            ctx.getInput().moveCursor(0, 400);
+            ctx.waitTicks(3);
+            ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            ctx.waitTicks(3);
+            int end = ctx.computeOnClient(mc -> ((ConfigScreen) mc.gui.screen()).firstRow());
+            check(end == rowsAll - shown, "dragging the handle down reaches the last row: first row " + end + ", wanted " + (rowsAll - shown));
+            ctx.runOnClient(mc -> ((ConfigScreen) mc.gui.screen()).showGroup("tools"));
+            ctx.waitTicks(3);
+
             // The vein mining blacklist: its own screen, with ids and tags typed in, refused when unknown, and taken off again
             ConfigSchema.Entry blacklist = ConfigSchema.ENTRIES.stream().filter(e -> e.field().equals("veinBlacklist")).findFirst().orElseThrow();
             check(blacklist.isBlockList() && ConfigSchema.in("tools").contains(blacklist), "the blacklist is a block list on the tools page");
