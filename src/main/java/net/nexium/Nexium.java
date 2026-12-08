@@ -49,6 +49,7 @@ public class Nexium implements ModInitializer {
         ModStorageLookups.init();
         ModPayloads.init();
         net.nexium.quest.Quests.init();
+        net.nexium.terminal.CraftDestination.init();
         net.nexium.quest.RecipeUnlock.init();
         net.nexium.filter.FilterSpecials.init();
         DrawerInteraction.init();

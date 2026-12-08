@@ -355,6 +355,20 @@ public final class StorageNetwork {
         return total;
     }
 
+    /** Which blocks hold one item and how many each, in the order of the network's storages; blocks with none are left out. */
+    public Map<BlockPos, Long> holdings(ItemVariant resource) {
+        Map<BlockPos, Long> out = new LinkedHashMap<>();
+        for (Source<ItemVariant> s : items) {
+            if (!s.valid() || s.pos == null || !allowsItem(s, resource)) continue;
+            long n = 0;
+            for (StorageView<ItemVariant> view : s.storage) {
+                if (!view.isResourceBlank() && view.getResource().equals(resource)) n += view.getAmount();
+            }
+            if (n > 0) out.merge(s.pos, n, Long::sum);
+        }
+        return out;
+    }
+
     /** Totals of every item in the network. */
     public Map<ItemVariant, Long> listItems() {
         Map<ItemVariant, Long> out = new HashMap<>();

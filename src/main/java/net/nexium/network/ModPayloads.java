@@ -18,11 +18,15 @@ import net.nexium.terminal.FillGridPayload;
 import net.nexium.terminal.TerminalActionPayload;
 import net.nexium.terminal.TerminalMenu;
 import net.nexium.terminal.TerminalSyncPayload;
+import net.nexium.terminal.TerminalWherePayload;
+import net.nexium.terminal.TerminalWhereReplyPayload;
 
 public final class ModPayloads {
     public static void init() {
         net.nexium.autocraft.AutocraftPayloads.init();
         PayloadTypeRegistry.clientboundPlay().register(TerminalSyncPayload.TYPE, TerminalSyncPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(TerminalWhereReplyPayload.TYPE, TerminalWhereReplyPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(TerminalWherePayload.TYPE, TerminalWherePayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(net.nexium.energy.PowerReportPayload.TYPE, net.nexium.energy.PowerReportPayload.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(net.nexium.energy.PowerRequestPayload.TYPE, net.nexium.energy.PowerRequestPayload.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(net.nexium.energy.PowerControlPayload.TYPE, net.nexium.energy.PowerControlPayload.STREAM_CODEC);
@@ -67,6 +71,9 @@ public final class ModPayloads {
             if (context.player().containerMenu instanceof TerminalMenu menu) {
                 menu.handleAction(context.player(), payload);
             }
+        });
+        ServerPlayNetworking.registerGlobalReceiver(TerminalWherePayload.TYPE, (payload, context) -> {
+            if (context.player().containerMenu instanceof TerminalMenu menu) menu.where(context.player(), payload.item());
         });
         ServerPlayNetworking.registerGlobalReceiver(FillGridPayload.TYPE, (payload, context) -> {
             if (context.player().containerMenu instanceof TerminalMenu menu) menu.fillGrid(context.player(), payload);
