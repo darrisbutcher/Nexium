@@ -264,6 +264,14 @@ final class TerminalView {
                 List<Component> lines = new ArrayList<>(net.minecraft.client.gui.screens.Screen.getTooltipFromItem(Minecraft.getInstance(), stack));
                 lines.addAll(net.nexium.client.Tooltips.wrap(font, Component.translatable("tooltip.nexium.in_network", String.format(Locale.ROOT, "%,d", e.item().count()))
                         .withStyle(ChatFormatting.AQUA), net.nexium.client.Tooltips.MAX_WIDTH));
+                var where = menu.whereIs(stack);
+                if (where != null) {
+                    for (var line : where.lines()) {
+                        lines.add(Component.translatable("tooltip.nexium.where_line", line.name(), line.x(), line.y(), line.z(),
+                                String.format(Locale.ROOT, "%,d", line.count())).withStyle(ChatFormatting.GRAY));
+                    }
+                    if (where.more() > 0) lines.add(Component.translatable("tooltip.nexium.where_more", where.more()).withStyle(ChatFormatting.DARK_GRAY));
+                }
                 g.setTooltipForNextFrame(font, lines, stack.getTooltipImage(), mouseX, mouseY);
             }
         }

@@ -106,6 +106,85 @@ public class TerminalGameTest {
         h.succeed();
     }
 
+    /** Sets up the stick recipe (two planks make 4 sticks) with the player's crafting destination set first. */
+    private static TerminalMenu stickCrafter(GameTestHelper h, ServerPlayer player, boolean toNetwork) {
+        net.nexium.terminal.CraftDestination.set(player, toNetwork);
+        TerminalMenu menu = craftingTerminal(h, player, 1000);
+        menu.getInputGridSlots().get(0).set(new ItemStack(Items.OAK_PLANKS, 1));
+        menu.getInputGridSlots().get(3).set(new ItemStack(Items.OAK_PLANKS, 1));
+        menu.slotsChanged(menu.getInputGridSlots().get(0).container);
+        return menu;
+    }
+
+    private static int itemsIn(ChestBlockEntity chest, net.minecraft.world.item.Item item) {
+        int n = 0;
+        for (int i = 0; i < chest.getContainerSize(); i++) if (chest.getItem(i).is(item)) n += chest.getItem(i).getCount();
+        return n;
+    }
+
+    @GameTest
+    public void aClickOnTheResultCanCraftIntoTheNetwork(GameTestHelper h) {
+        ServerPlayer player = player(h);
+        TerminalMenu menu = stickCrafter(h, player, true);
+        h.assertTrue(menu.craftsToNetwork(), "the menu follows the player's setting");
+        menu.clicked(0, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+        h.assertTrue(menu.getCarried().isEmpty(), "nothing is left on the cursor");
+        h.assertValueEqual(player.getInventory().countItem(Items.STICK), 0, "nothing goes to the inventory");
+        h.assertValueEqual(itemsIn(h.getBlockEntity(CHEST, ChestBlockEntity.class), Items.STICK), 4, "the sticks are in the network");
+        h.succeed();
+    }
+
+    @GameTest
+    public void shiftCraftingCanCraftIntoTheNetwork(GameTestHelper h) {
+        ServerPlayer player = player(h);
+        TerminalMenu menu = stickCrafter(h, player, true);
+        menu.clicked(0, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+        h.assertValueEqual(player.getInventory().countItem(Items.STICK), 0, "nothing goes to the inventory");
+        h.assertValueEqual(itemsIn(h.getBlockEntity(CHEST, ChestBlockEntity.class), Items.STICK), 128, "two stacks of sticks are in the network");
+        h.succeed();
+    }
+
+    @GameTest
+    public void craftingIntoAFullNetworkFallsBackToTheInventory(GameTestHelper h) {
+        ServerPlayer player = player(h);
+        net.nexium.terminal.CraftDestination.set(player, true);
+        TerminalMenu menu = craftingTerminal(h, player, 0);
+        ChestBlockEntity chest = h.getBlockEntity(CHEST, ChestBlockEntity.class);
+        for (int i = 0; i < chest.getContainerSize(); i++) chest.setItem(i, new ItemStack(Items.DIRT, 64));
+        menu.getInputGridSlots().get(0).set(new ItemStack(Items.OAK_LOG, 1));
+        menu.slotsChanged(menu.getInputGridSlots().get(0).container);
+        menu.clicked(0, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+        h.assertValueEqual(player.getInventory().countItem(Items.OAK_PLANKS), 4, "with no room in the network the planks come to the inventory");
+        h.succeed();
+    }
+
+    @GameTest
+    public void craftingToTheInventoryIsTheDefault(GameTestHelper h) {
+        ServerPlayer player = player(h);
+        TerminalMenu menu = stickCrafter(h, player, false);
+        h.assertTrue(!menu.craftsToNetwork(), "the default is the inventory");
+        menu.clicked(0, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+        h.assertValueEqual(player.getInventory().countItem(Items.STICK), 128, "shift-click still crafts into the inventory");
+        h.succeed();
+    }
+
+    @GameTest
+    public void theNetworkSaysWhichBlocksHoldAnItem(GameTestHelper h) {
+        ServerPlayer player = player(h);
+        craftingTerminal(h, player, 10);
+        BlockPos second = new BlockPos(2, 1, 2);
+        h.setBlock(second, Blocks.CHEST);
+        h.getBlockEntity(second, ChestBlockEntity.class).setItem(0, new ItemStack(Items.OAK_PLANKS, 30));
+        h.getBlockEntity(second, ChestBlockEntity.class).setItem(1, new ItemStack(Items.DIRT, 5));
+        var network = net.nexium.network.StorageNetwork.scan(h.getLevel(), h.absolutePos(TERMINAL), p -> true);
+        var held = network.holdings(net.fabricmc.fabric.api.transfer.v1.item.ItemVariant.of(Items.OAK_PLANKS));
+        h.assertValueEqual(held.size(), 2, "two blocks hold planks");
+        h.assertValueEqual(held.get(h.absolutePos(CHEST)), 10L, "the first chest's planks");
+        h.assertValueEqual(held.get(h.absolutePos(second)), 30L, "the second chest's planks");
+        h.assertValueEqual(network.holdings(net.fabricmc.fabric.api.transfer.v1.item.ItemVariant.of(Items.DIRT)).size(), 1, "only one block holds dirt");
+        h.succeed();
+    }
+
     @GameTest
     public void shiftCraftingKeepsWhatTheInventoryHasNoRoomFor(GameTestHelper h) {
         ServerPlayer player = player(h);

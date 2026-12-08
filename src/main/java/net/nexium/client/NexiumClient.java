@@ -136,6 +136,9 @@ public class NexiumClient implements ClientModInitializer {
             if (payload.open()) client.gui.setScreen(new net.nexium.client.screen.QuestScreen(payload));
             else if (client.gui.screen() instanceof net.nexium.client.screen.QuestScreen screen) screen.update(payload);
         });
+        ClientPlayNetworking.registerGlobalReceiver(net.nexium.terminal.TerminalWhereReplyPayload.TYPE, (payload, context) -> {
+            if (context.client().player != null && context.client().player.containerMenu instanceof TerminalMenu menu) menu.receiveWhere(payload);
+        });
         ClientPlayNetworking.registerGlobalReceiver(TerminalSyncPayload.TYPE, (payload, context) -> {
             if (context.client().player != null && context.client().player.containerMenu instanceof TerminalMenu menu) {
                 menu.receiveSync(payload);

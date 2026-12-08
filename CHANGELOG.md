@@ -3,6 +3,11 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.19
+
+* **The terminal tooltip says where an item is stored.** Hovering an item in the Crafting Terminal, the Storage Terminal or the Storage Tablet now lists the blocks that hold it under "In the network": each drawer, disk drive, chest or barrel with its position and how many it holds, biggest first (five lines, then "and N more blocks").
+* **Crafting can put the result into the network.** A small **Inv / Net** button under the recipe book picks where crafted items go: your inventory (as before) or the network. It applies to clicking the result and to shift-click crafting, is remembered per player across terminals and the tablet, and falls back to your inventory (then the ground) when the network has no room.
+
 ## 1.35.18
 
 * **The mouse wheel works on any screen while the free camera or the zoom key is on.** With the free camera away, the wheel was kept for the camera's speed even over a menu, so a settings list, a menu or any other screen opened then ignored it. Over a screen, the wheel now always goes to the screen.

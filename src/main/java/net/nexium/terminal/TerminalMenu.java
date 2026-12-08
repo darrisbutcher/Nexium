@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedItemContents;
@@ -68,6 +69,10 @@ public class TerminalMenu extends AbstractCraftingMenu {
     public static final int WIDTH = 194;
     /** Menu button id: empty the crafting grid into the network (else your inventory, else the ground). */
     public static final int CLEAR_GRID = 1;
+    /** Menu button id: switch crafted results between your inventory and the network (remembered per player). */
+    public static final int TOGGLE_CRAFT_DESTINATION = 2;
+    /** How many blocks a hover tooltip lists as holding an item. */
+    public static final int WHERE_LINES = 5;
     private static final int MAX_PART_BYTES = 256 * 1024;
     private static final int MAX_ENTRY_BYTES = 512 * 1024;
 
@@ -100,6 +105,8 @@ public class TerminalMenu extends AbstractCraftingMenu {
     private int playerSlotStart;
     private @Nullable Slot resultSlot;
     private final List<Slot> inputSlots = new ArrayList<>();
+    /** 1 when crafted results go to the network, 0 for the inventory; synced from the player's setting. */
+    private final DataSlot toNetwork = DataSlot.standalone();
 
     // Client side
     private List<TerminalSyncPayload.ItemEntry> clientItems = new ArrayList<>();
@@ -109,6 +116,9 @@ public class TerminalMenu extends AbstractCraftingMenu {
     private int clientRevision;
     private @Nullable List<TerminalSyncPayload.ItemEntry> pendingItems;
     private List<TerminalSyncPayload.FluidEntry> pendingFluids = List.of();
+    private @Nullable TerminalWhereReplyPayload clientWhere;
+    private ItemStack askedWhere = ItemStack.EMPTY;
+    private int askedWhereRevision = -1;
 
     /** Client constructor. Slot positions only matter on the client, so it picks the row count. */
     public TerminalMenu(int id, Inventory inventory, Boolean crafting) {
@@ -132,6 +142,8 @@ public class TerminalMenu extends AbstractCraftingMenu {
         this.onClose = onClose;
 
         if (crafting) {
+            addDataSlot(toNetwork);
+            toNetwork.set(CraftDestination.toNetwork(inventory.player) ? 1 : 0);
             int top = craftingTop(this.rows);
             resultSlot = addSlot(new TerminalResultSlot(inventory.player, craftSlots, resultSlots, 0, 124, top + 18));
             for (int row = 0; row < 3; row++) {
@@ -168,6 +180,8 @@ public class TerminalMenu extends AbstractCraftingMenu {
     }
 
     public boolean isCrafting() { return crafting; }
+    /** True if crafted results go to the network instead of the player's inventory. */
+    public boolean craftsToNetwork() { return toNetwork.get() != 0; }
     public int rows() { return rows; }
 
     // ---- Network access ---------------------------------------------------------------------
@@ -272,6 +286,41 @@ public class TerminalMenu extends AbstractCraftingMenu {
     public boolean clientOnline() { return clientOnline; }
     public StorageNetwork.Usage clientUsage() { return clientUsage; }
     public int clientRevision() { return clientRevision; }
+
+    // ---- Where an item is stored ---------------------------------------------------------------
+
+    /** Server: tells the player which blocks of the network hold an item, for the hover tooltip. */
+    public void where(ServerPlayer sp, ItemStack item) {
+        StorageNetwork net = network();
+        if (net == null || item.isEmpty() || networkLevel == null) return;
+        List<Map.Entry<BlockPos, Long>> held = new ArrayList<>(net.holdings(ItemVariant.of(item)).entrySet());
+        held.sort(Map.Entry.<BlockPos, Long>comparingByValue().reversed());
+        List<TerminalWhereReplyPayload.Line> lines = new ArrayList<>();
+        for (Map.Entry<BlockPos, Long> e : held) {
+            if (lines.size() >= WHERE_LINES) break;
+            BlockPos p = e.getKey();
+            lines.add(new TerminalWhereReplyPayload.Line(networkLevel.getBlockState(p).getBlock().getName(), p.getX(), p.getY(), p.getZ(), e.getValue()));
+        }
+        ServerPlayNetworking.send(sp, new TerminalWhereReplyPayload(item.copyWithCount(1), lines, held.size() - lines.size()));
+    }
+
+    public void receiveWhere(TerminalWhereReplyPayload payload) {
+        clientWhere = payload;
+    }
+
+    /**
+     * Client: the blocks holding an item, asking the server when the mouse first rests on it and again after the
+     * network's contents changed. Null until the answer arrives.
+     */
+    public @Nullable TerminalWhereReplyPayload whereIs(ItemStack stack) {
+        if (!ItemStack.isSameItemSameComponents(askedWhere, stack) || askedWhereRevision != clientRevision) {
+            askedWhere = stack.copyWithCount(1);
+            askedWhereRevision = clientRevision;
+            net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new TerminalWherePayload(askedWhere));
+        }
+        TerminalWhereReplyPayload reply = clientWhere;
+        return reply != null && ItemStack.isSameItemSameComponents(reply.item(), stack) ? reply : null;
+    }
 
     // ---- Actions (server) ---------------------------------------------------------------------
 
@@ -384,6 +433,10 @@ public class TerminalMenu extends AbstractCraftingMenu {
      */
     @Override
     public void clicked(int slotIndex, int button, ContainerInput input, Player player) {
+        if (crafting && slotIndex == 0 && input == ContainerInput.PICKUP && craftsToNetwork() && slots.get(0).hasItem()) {
+            craftIntoNetwork(player, slots.get(0));
+            return;
+        }
         if (crafting && slotIndex == 0 && input == ContainerInput.QUICK_MOVE && slots.get(0).hasItem()) {
             shiftCraftLimit = MAX_SHIFT_CRAFT_STACKS * slots.get(0).getItem().getMaxStackSize();
             shiftCrafted = 0;
@@ -398,6 +451,25 @@ public class TerminalMenu extends AbstractCraftingMenu {
         super.clicked(slotIndex, button, input, player);
     }
 
+    /**
+     * Takes the crafting result into the network. What the network has no room for goes to the player's inventory, and
+     * onto the ground if that is full. Returns the crafted stack.
+     */
+    private ItemStack craftIntoNetwork(Player p, Slot slot) {
+        ItemStack original = slot.getItem().copy();
+        ItemStack rest = original.copy();
+        slot.onQuickCraft(rest, original);
+        slot.setByPlayer(ItemStack.EMPTY);
+        slot.onTake(p, original);
+        if (!p.level().isClientSide()) {
+            StorageNetwork store = network();
+            if (store != null) insert(store, rest);
+            if (!rest.isEmpty() && !p.getInventory().add(rest)) p.drop(rest, false, Prediction.SERVER_ONLY);
+            forceResync();
+        }
+        return original;
+    }
+
     @Override
     public ItemStack quickMoveStack(Player p, int index) {
         Slot slot = slots.get(index);
@@ -410,6 +482,7 @@ public class TerminalMenu extends AbstractCraftingMenu {
                 if (shiftCrafted > 0 && shiftCrafted + made > shiftCraftLimit) return ItemStack.EMPTY;
                 shiftCrafted += made;
             }
+            if (craftsToNetwork()) return craftIntoNetwork(p, slot);
             ItemStack stack = slot.getItem();
             ItemStack original = stack.copy();
             if (!moveItemStackTo(stack, playerSlotStart, slots.size(), true)) return ItemStack.EMPTY;
@@ -515,6 +588,12 @@ public class TerminalMenu extends AbstractCraftingMenu {
 
     @Override
     public boolean clickMenuButton(Player p, int id) {
+        if (id == TOGGLE_CRAFT_DESTINATION && crafting) {
+            boolean now = !craftsToNetwork();
+            CraftDestination.set(p, now);
+            toNetwork.set(now ? 1 : 0);
+            return true;
+        }
         if (id != CLEAR_GRID || !crafting) return false;
         if (!p.level().isClientSide()) {
             clearGrid(network(), p.getInventory());

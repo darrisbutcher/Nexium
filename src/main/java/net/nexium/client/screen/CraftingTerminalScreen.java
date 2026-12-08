@@ -37,6 +37,7 @@ public class CraftingTerminalScreen extends AbstractRecipeBookScreen<TerminalMen
     private final CraftingRecipeBookComponent recipeBook;
     private Button clearButton;
     private Button craftButton;
+    private Button destinationButton;
     /** What the terminal's search and the recipe book's last agreed on. */
     private String bookSynced = "";
 
@@ -80,6 +81,14 @@ public class CraftingTerminalScreen extends AbstractRecipeBookScreen<TerminalMen
                 .bounds(leftPos + imageWidth - 8 - 34, topPos + TerminalMenu.craftingTop(menu.rows()) + 18, 34, 14)
                 .tooltip(Tooltip.create(Component.translatable("screen.nexium.autocraft.button.tip"))).build();
         addRenderableWidget(craftButton);
+        destinationButton = Button.builder(destinationLabel(), b -> {
+            if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, TerminalMenu.TOGGLE_CRAFT_DESTINATION);
+        }).bounds(leftPos + 6, topPos + TerminalMenu.craftingTop(menu.rows()) + 40, 22, 14).build();
+        addRenderableWidget(destinationButton);
+    }
+
+    private Component destinationLabel() {
+        return Component.translatable(menu.craftsToNetwork() ? "screen.nexium.craft_to.network" : "screen.nexium.craft_to.inventory");
     }
 
     @Override
@@ -94,6 +103,7 @@ public class CraftingTerminalScreen extends AbstractRecipeBookScreen<TerminalMen
         view.reposition(leftPos, topPos); // the screen slides right when the book opens
         clearButton.setPosition(leftPos + 8, topPos + TerminalMenu.craftingTop(menu.rows()));
         craftButton.setPosition(leftPos + imageWidth - 8 - 34, topPos + TerminalMenu.craftingTop(menu.rows()) + 18);
+        destinationButton.setPosition(leftPos + 6, topPos + TerminalMenu.craftingTop(menu.rows()) + 40);
     }
 
     /** The search box's place: x, y, width, height in GUI pixels (for the client test). */
@@ -118,6 +128,8 @@ public class CraftingTerminalScreen extends AbstractRecipeBookScreen<TerminalMen
 
     @Override
     public void containerTick() {
+        destinationButton.setMessage(destinationLabel());
+        destinationButton.setTooltip(Tooltip.create(Component.translatable(menu.craftsToNetwork() ? "screen.nexium.craft_to.network.tip" : "screen.nexium.craft_to.inventory.tip")));
         super.containerTick();
         view.tick();
         syncWithRecipeBook();
