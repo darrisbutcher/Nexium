@@ -68,9 +68,15 @@ public class TerminalBlock extends Block implements NetworkBlock {
 
     public static void open(ServerPlayer player, ServerLevel level, BlockPos pos, boolean crafting,
                             java.util.function.Predicate<Player> validity, Runnable onClose) {
+        open(player, level, pos, crafting, validity, onClose, -1);
+    }
+
+    /** As above; the item in {@code lockedSlot} of the player's inventory cannot be moved while the screen is open (-1: none). */
+    public static void open(ServerPlayer player, ServerLevel level, BlockPos pos, boolean crafting,
+                            java.util.function.Predicate<Player> validity, Runnable onClose, int lockedSlot) {
         BlockState state = level.getBlockState(pos);
         Menus.open(player, state.getBlock().getName(), crafting,
-                (id, inv, p) -> new TerminalMenu(id, inv, crafting, level, pos.immutable(), validity, onClose));
+                (id, inv, p) -> new TerminalMenu(id, inv, crafting, level, pos.immutable(), validity, onClose).lockSlot(lockedSlot));
     }
 
     @Override

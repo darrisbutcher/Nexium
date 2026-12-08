@@ -103,6 +103,8 @@ public class TerminalMenu extends AbstractCraftingMenu {
 
     private final int rows;
     private int playerSlotStart;
+    /** The inventory slot a Storage Tablet is held in while this menu is open: it cannot be moved, so the screen keeps working (-1: none). */
+    private int lockedSlot = -1;
     private @Nullable Slot resultSlot;
     private final List<Slot> inputSlots = new ArrayList<>();
     /** 1 when crafted results go to the network, 0 for the inventory; synced from the player's setting. */
@@ -180,6 +182,18 @@ public class TerminalMenu extends AbstractCraftingMenu {
     }
 
     public boolean isCrafting() { return crafting; }
+
+    /** Keeps whatever is in this inventory slot where it is until the menu closes. */
+    public TerminalMenu lockSlot(int inventorySlot) {
+        this.lockedSlot = inventorySlot;
+        return this;
+    }
+
+    private boolean isLocked(int slotIndex) {
+        if (lockedSlot < 0 || slotIndex < 0 || slotIndex >= slots.size()) return false;
+        Slot s = slots.get(slotIndex);
+        return s.container == player.getInventory() && s.getContainerSlot() == lockedSlot;
+    }
     /** True if crafted results go to the network instead of the player's inventory. */
     public boolean craftsToNetwork() { return toNetwork.get() != 0; }
     public int rows() { return rows; }
@@ -433,6 +447,8 @@ public class TerminalMenu extends AbstractCraftingMenu {
      */
     @Override
     public void clicked(int slotIndex, int button, ContainerInput input, Player player) {
+        // The held tablet stays put: no taking, shift-clicking, throwing or swapping it (a number or offhand key onto its hotbar slot too)
+        if (lockedSlot >= 0 && (isLocked(slotIndex) || (input == ContainerInput.SWAP && button == lockedSlot))) return;
         if (crafting && slotIndex == 0 && input == ContainerInput.PICKUP && craftsToNetwork() && slots.get(0).hasItem()) {
             craftIntoNetwork(player, slots.get(0));
             return;
@@ -472,6 +488,7 @@ public class TerminalMenu extends AbstractCraftingMenu {
 
     @Override
     public ItemStack quickMoveStack(Player p, int index) {
+        if (isLocked(index)) return ItemStack.EMPTY;
         Slot slot = slots.get(index);
         if (!slot.hasItem()) return ItemStack.EMPTY;
         if (crafting && index == 0) {

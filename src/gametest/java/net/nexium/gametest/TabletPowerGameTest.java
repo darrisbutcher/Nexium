@@ -54,6 +54,33 @@ public class TabletPowerGameTest {
     }
 
     @GameTest
+    public void theOpenTabletStaysInItsSlotAndTheScreenSurvivesAHandChange(GameTestHelper h) {
+        ServerPlayer player = player(h);
+        player.getInventory().setSelectedSlot(2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, tablet(h, 1_000));
+        player.getMainHandItem().getItem().use(h.getLevel(), player, InteractionHand.MAIN_HAND);
+        TerminalMenu menu = (TerminalMenu) player.containerMenu;
+        int tabletSlot = -1;
+        for (int i = 0; i < menu.slots.size(); i++) if (menu.slots.get(i).getItem().getItem() instanceof StorageTabletItem) tabletSlot = i;
+        h.assertTrue(tabletSlot >= 0, "the tablet shows in the menu's inventory");
+        // Nothing moves it: shift-click, a number key to another hotbar slot, a swap onto its own slot, a throw
+        menu.clicked(tabletSlot, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, player);
+        menu.clicked(tabletSlot, 4, net.minecraft.world.inventory.ContainerInput.SWAP, player);
+        menu.clicked(tabletSlot, 0, net.minecraft.world.inventory.ContainerInput.THROW, player);
+        menu.clicked(tabletSlot, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player);
+        h.assertTrue(menu.getCarried().isEmpty(), "it cannot be picked up");
+        h.assertTrue(player.getInventory().getItem(2).getItem() instanceof StorageTabletItem, "the tablet is still in its slot");
+        // A swap from another slot with the key for the tablet's hotbar slot is refused too
+        menu.clicked(menu.slots.size() - 1, 2, net.minecraft.world.inventory.ContainerInput.SWAP, player);
+        h.assertTrue(player.getInventory().getItem(2).getItem() instanceof StorageTabletItem, "a number key onto its slot does nothing");
+        // Another mod changing the selected slot does not close the screen
+        player.getInventory().setSelectedSlot(5);
+        player.tickCount += 1;
+        h.assertTrue(menu.stillValid(player), "the screen stays open when the selected slot changes");
+        h.succeed();
+    }
+
+    @GameTest
     public void openingCostsEnergyAndTheOpenScreenCostsMore(GameTestHelper h) {
         ServerPlayer player = player(h);
         player.setItemInHand(InteractionHand.MAIN_HAND, tablet(h, 1_000));
