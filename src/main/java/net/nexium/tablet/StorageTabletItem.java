@@ -106,32 +106,30 @@ public class StorageTabletItem extends Item implements net.nexium.energy.CellHol
         }
         net.nexium.energy.ItemEnergy.extract(stack, cost, false);
         long[] lastPaid = {-1};
+        // The tablet is tracked by the slot it was opened from, not by what is in the hand: another mod (a printer, say) changing
+        // the selected slot or the held item no longer closes the screen, and the slot cannot be moved while the screen is open
+        int slot = hand == InteractionHand.OFF_HAND ? net.minecraft.world.entity.player.Inventory.SLOT_OFFHAND : player.getInventory().getSelectedSlot();
         TerminalBlock.open((ServerPlayer) player, target, pos, true,
-                p -> holdsLinkedTablet(p, link) && target.isLoaded(pos) && target.getBlockState(pos).getBlock() instanceof TerminalBlock
-                        && payUpkeep(p, link, lastPaid),
-                null);
+                p -> holdsLinkedTablet(p, link, slot) && target.isLoaded(pos) && target.getBlockState(pos).getBlock() instanceof TerminalBlock
+                        && payUpkeep(p, link, lastPaid, slot),
+                null, slot);
         return InteractionResult.SUCCESS;
     }
 
     /** Pays this tick's upkeep once, from the linked tablet in hand; false when it cannot (the screen closes). */
-    private static boolean payUpkeep(Player p, GlobalPos link, long[] lastPaid) {
+    private static boolean payUpkeep(Player p, GlobalPos link, long[] lastPaid, int slot) {
         if (lastPaid[0] == p.tickCount) return true;
         lastPaid[0] = p.tickCount;
-        for (InteractionHand hand : InteractionHand.values()) {
-            ItemStack s = p.getItemInHand(hand);
-            if (s.getItem() instanceof StorageTabletItem && link.equals(s.get(ModComponents.TERMINAL_LINK))) {
-                return net.nexium.energy.ItemEnergy.extract(s, UPKEEP, false) >= UPKEEP;
-            }
+        ItemStack s = p.getInventory().getItem(slot);
+        if (s.getItem() instanceof StorageTabletItem && link.equals(s.get(ModComponents.TERMINAL_LINK))) {
+            return net.nexium.energy.ItemEnergy.extract(s, UPKEEP, false) >= UPKEEP;
         }
         return false;
     }
 
-    private static boolean holdsLinkedTablet(Player p, GlobalPos link) {
-        for (InteractionHand hand : InteractionHand.values()) {
-            ItemStack s = p.getItemInHand(hand);
-            if (s.getItem() instanceof StorageTabletItem && link.equals(s.get(ModComponents.TERMINAL_LINK))) return true;
-        }
-        return false;
+    private static boolean holdsLinkedTablet(Player p, GlobalPos link, int slot) {
+        ItemStack s = p.getInventory().getItem(slot);
+        return s.getItem() instanceof StorageTabletItem && link.equals(s.get(ModComponents.TERMINAL_LINK));
     }
 
     private static void offline(Player player) {

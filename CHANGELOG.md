@@ -3,6 +3,10 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.35.20
+
+* **The Storage Tablet stays in its slot while its screen is open.** The tablet can no longer be taken, shift-clicked, thrown or swapped (a number or offhand key onto its hotbar slot included) from the terminal screen, and the screen is tied to the slot it was opened from instead of to what is in your hand. Another mod changing the selected slot or the held item (a block printer, say) no longer closes the screen or takes the tablet away.
+
 ## 1.35.19
 
 * **The terminal tooltip says where an item is stored.** Hovering an item in the Crafting Terminal, the Storage Terminal or the Storage Tablet now lists the blocks that hold it under "In the network": each drawer, disk drive, chest or barrel with its position and how many it holds, biggest first (five lines, then "and N more blocks").
