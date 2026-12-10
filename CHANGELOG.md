@@ -3,6 +3,13 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.36.0
+
+* **New item: the Temppad** (a time door like the TVA's, from the show *Loki*). **Right-click** it for its list of saved places: type a name and press **Save here** to keep the spot you stand on (position, dimension and which way you face); it holds **32** places by default (`temppadMaxSpots`). Press a place to open a **pair of doorways**: a **green** one in front of you and a **blue** return doorway at that place. Walk into either and you come out of the other, on its far side, so you can walk back through the same way. Only players pass (mobs and items do not), and the doorway at the place keeps its chunks loaded while it is open, in any dimension. They are see-through glowing panels (no particles) that open from a thin line of light with a flash and fade out when they close. It runs on a **battery cell** (sneak + right-click to fit one) and costs **2,000 NE every tick** the doorways are open (`temppadEnergyPerTick`). They **close by themselves after 5 seconds** (`temppadGateSeconds`), or at once when the cell cannot pay. Crafted with Nexium ingots in the corners, ender pearls on the sides and a clock in the middle.
+* **New Backpack module: the Stacking Module** (Nexium ingots in the corners, chests on the sides, an ender chest in the middle). Once fitted it is always on, with no switch, and every stack in that Backpack holds **2,048** instead of 1,024. Stacks already over 1,024 stay when you take it out (they just cannot be added to). Feeding, Restocking and the Compacting Module all use the new limit.
+* **The Backpack has a 6th module slot**, for the new module.
+* **The Compacting Module never packs dried kelp.** It used to turn 9 dried kelp into a dried kelp block; dried kelp is left alone now.
+
 ## 1.35.20
 
 * **The Storage Tablet stays in its slot while its screen is open.** The tablet can no longer be taken, shift-clicked, thrown or swapped (a number or offhand key onto its hotbar slot included) from the terminal screen, and the screen is tied to the slot it was opened from instead of to what is in your hand. Another mod changing the selected slot or the held item (a block printer, say) no longer closes the screen or takes the tablet away.

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "N": "nexium:nexium_ingot",
+    "C": "minecraft:chest",
+    "E": "minecraft:ender_chest"
+  },
+  "pattern": [
+    "NCN",
+    "CEC",
+    "NCN"
+  ],
+  "result": {
+    "id": "nexium:stacking_module"
+  }
+}

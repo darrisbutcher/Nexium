@@ -253,6 +253,15 @@ public class BackpackScreen extends AbstractRecipeBookScreen<BackpackMenu> {
                 hints.set(button, Component.translatable("screen.nexium.backpack.module_empty.tooltip"));
                 continue;
             }
+            if (item.type().alwaysOn()) {
+                // No switch: it works while it is fitted
+                button.active = false;
+                button.setMessage(Component.translatable("screen.nexium.backpack.module_on").withStyle(ChatFormatting.GREEN));
+                hints.set(button, Component.empty()
+                        .append(Component.translatable("item.nexium." + item.type().id() + "_module.desc")).append("\n")
+                        .append(Component.translatable("screen.nexium.backpack.module_always").withStyle(ChatFormatting.GRAY)));
+                continue;
+            }
             boolean on = !module.has(net.nexium.registry.ModComponents.MODULE_OFF);
             button.active = true;
             button.setMessage(Component.translatable(on ? "screen.nexium.backpack.module_on" : "screen.nexium.backpack.module_off")

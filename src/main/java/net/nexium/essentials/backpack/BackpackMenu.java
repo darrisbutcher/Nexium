@@ -91,13 +91,13 @@ public class BackpackMenu extends AbstractCraftingMenu {
         @Override
         public int getMaxStackSize() {
             // The slots limit each stack; this keeps the container from clamping them
-            return BackpackContents.STACK_MAX;
+            return BackpackContents.STACK_MAX_STACKING;
         }
 
         @Override
         public int getMaxStackSize(ItemStack stack) {
             // The container clamps every stack it is given to this, not to the item's own limit
-            return BackpackContents.STACK_MAX;
+            return BackpackContents.STACK_MAX_STACKING;
         }
 
         @Override
@@ -145,12 +145,12 @@ public class BackpackMenu extends AbstractCraftingMenu {
 
                 @Override
                 public int getMaxStackSize() {
-                    return BackpackContents.STACK_MAX;
+                    return stackLimit();
                 }
 
                 @Override
                 public int getMaxStackSize(ItemStack stack) {
-                    return BackpackContents.maxStack(stack);
+                    return BackpackContents.maxStack(stack, stackLimit());
                 }
             });
         }
@@ -161,6 +161,14 @@ public class BackpackMenu extends AbstractCraftingMenu {
             for (int col = 0; col < 3; col++) gridSlots.add(addSlot(new GridSlot(craftSlots, col + row * 3, CRAFT_X + col * 18, CRAFT_Y + row * 18)));
         }
         trashSlot = addSlot(new Slot(trash, 0, TRASH_X, TRASH_Y));
+    }
+
+    /** How many of a stackable item fit in one of the Backpack's slots: doubled while a Stacking module is in a module slot (both sides: the module slots are synced). */
+    public int stackLimit() {
+        for (int i = 0; i < BackpackModules.SLOTS; i++) {
+            if (modules.getItem(i).getItem() instanceof BackpackModuleItem item && item.type() == BackpackModuleType.STACKING) return BackpackContents.STACK_MAX_STACKING;
+        }
+        return BackpackContents.STACK_MAX;
     }
 
     private Slot addCustomSlot(Slot slot) {
@@ -289,7 +297,7 @@ public class BackpackMenu extends AbstractCraftingMenu {
         for (int i = 0; i < 9; i++) {
             ItemStack stack = craftSlots.removeItemNoUpdate(i);
             if (stack.isEmpty()) continue;
-            ItemStack rest = BackpackContents.insert(stored, stack);
+            ItemStack rest = BackpackContents.insert(stored, stack, stackLimit());
             if (!rest.isEmpty()) player.getInventory().placeItemBackInInventory(rest, false, Prediction.SERVER_ONLY);
         }
         replaceContents(stored);
@@ -564,7 +572,7 @@ public class BackpackMenu extends AbstractCraftingMenu {
         int slot = id - BTN_TOGGLE_MODULE;
         if (slot < 0 || slot >= BackpackModules.SLOTS || !valid()) return true;
         ItemStack module = modules.getItem(slot);
-        if (!(module.getItem() instanceof BackpackModuleItem)) return true;
+        if (!(module.getItem() instanceof BackpackModuleItem always) || always.type().alwaysOn()) return true;
         ItemStack changed = module.copy();
         boolean nowOn = changed.has(net.nexium.registry.ModComponents.MODULE_OFF);
         if (nowOn) changed.remove(net.nexium.registry.ModComponents.MODULE_OFF);

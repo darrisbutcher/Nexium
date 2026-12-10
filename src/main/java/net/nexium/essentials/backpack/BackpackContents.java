@@ -23,6 +23,13 @@ public final class BackpackContents {
     public static final int SIZE = 36;
     /** How many of a stackable item fit in a slot of a Backpack (items that do not stack, such as tools, still hold one). */
     public static final int STACK_MAX = 1024;
+    /** The same with a Stacking module fitted. */
+    public static final int STACK_MAX_STACKING = 2 * STACK_MAX;
+
+    /** How many of a stackable item fit in a slot of this Backpack: doubled while it has a Stacking module. */
+    public static int stackLimit(ItemStack backpack) {
+        return BackpackModules.find(backpack, BackpackModuleType.STACKING).isEmpty() ? STACK_MAX : STACK_MAX_STACKING;
+    }
 
     /** One occupied slot. */
     public record Entry(int slot, ItemVariant variant, int count) {
@@ -102,8 +109,13 @@ public final class BackpackContents {
      * (up to {@value #STACK_MAX} for a stackable item). Returns what did not fit.
      */
     public static ItemStack insert(List<ItemStack> slots, ItemStack stack) {
+        return insert(slots, stack, STACK_MAX);
+    }
+
+    /** As {@link #insert(List, ItemStack)}, with this many of a stackable item to a slot (see {@link #stackLimit}). */
+    public static ItemStack insert(List<ItemStack> slots, ItemStack stack, int limit) {
         ItemStack left = stack.copy();
-        int max = maxStack(left);
+        int max = maxStack(left, limit);
         for (int i = 0; i < slots.size() && !left.isEmpty(); i++) {
             ItemStack there = slots.get(i);
             if (there.isEmpty() || !ItemStack.isSameItemSameComponents(there, left)) continue;
@@ -120,7 +132,11 @@ public final class BackpackContents {
 
     /** How many of this stack fit in one slot: {@link #STACK_MAX} for anything that stacks, one for anything that does not. */
     public static int maxStack(ItemStack stack) {
-        return stack.getMaxStackSize() > 1 ? STACK_MAX : 1;
+        return maxStack(stack, STACK_MAX);
+    }
+
+    public static int maxStack(ItemStack stack, int limit) {
+        return stack.getMaxStackSize() > 1 ? limit : 1;
     }
 
     private BackpackContents() {}

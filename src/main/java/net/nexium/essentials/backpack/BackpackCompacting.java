@@ -24,7 +24,7 @@ import java.util.function.Function;
  * Drawer finds its tiers ({@link CompactingRecipes}): only a pack that crafts straight back into the same items counts, so
  * nothing is lost or changed (sand never becomes sandstone), and modded blocks work too. The blocks go into the Backpack's
  * own free slots, and a pack that would not fit is left alone. Renamed, enchanted and other customised items are never
- * packed. It works while the Backpack's screen is open too, packing the slots on the screen as they are.
+ * packed, and dried kelp is never packed into dried kelp blocks. It works while the Backpack's screen is open too, packing the slots on the screen as they are.
  */
 public final class BackpackCompacting {
     private static final int INTERVAL = 20;
@@ -32,6 +32,9 @@ public final class BackpackCompacting {
     private static final int MAX_PASSES = 4;
     /** The smallest pack there is is 2 x 2. */
     private static final int SMALLEST_PACK = 4;
+
+    /** Items the module leaves as they are, though a recipe packs them: dried kelp stays dried kelp, it never becomes dried kelp blocks. */
+    private static final java.util.Set<Item> NEVER_PACKED = java.util.Set.of(net.minecraft.world.item.Items.DRIED_KELP);
 
     /** What each item packs into, found from the recipes the first time it is seen and kept until they are reloaded. */
     private static final Map<Item, Optional<CompactingRecipes.Pack>> RULES = new HashMap<>();
@@ -53,7 +56,7 @@ public final class BackpackCompacting {
         if (backpack.isEmpty()) return false;
         ServerLevel level = player.level();
         NonNullList<ItemStack> slots = Backpacks.read(player, backpack);
-        if (!compact(slots, item -> RULES.computeIfAbsent(item, i -> CompactingRecipes.packInto(level, i)))) return false;
+        if (!compact(slots, item -> RULES.computeIfAbsent(item, i -> CompactingRecipes.packInto(level, i)), BackpackContents.stackLimit(backpack))) return false;
         Backpacks.write(player, backpack, slots);
         return true;
     }
@@ -68,6 +71,10 @@ public final class BackpackCompacting {
      * takes for a pack of a pack. Returns whether anything was packed.
      */
     static boolean compact(List<ItemStack> slots, Function<Item, Optional<CompactingRecipes.Pack>> rules) {
+        return compact(slots, rules, BackpackContents.STACK_MAX);
+    }
+
+    static boolean compact(List<ItemStack> slots, Function<Item, Optional<CompactingRecipes.Pack>> rules, int limit) {
         boolean changed = false;
         for (int pass = 0; pass < MAX_PASSES; pass++) {
             Map<Item, Integer> totals = new LinkedHashMap<>();
@@ -77,8 +84,9 @@ public final class BackpackCompacting {
             boolean packed = false;
             for (Map.Entry<Item, Integer> total : totals.entrySet()) {
                 if (total.getValue() < SMALLEST_PACK) continue;
+                if (NEVER_PACKED.contains(total.getKey())) continue;
                 Optional<CompactingRecipes.Pack> rule = rules.apply(total.getKey());
-                if (rule.isPresent() && pack(slots, total.getKey(), total.getValue(), rule.get())) packed = true;
+                if (rule.isPresent() && pack(slots, total.getKey(), total.getValue(), rule.get(), limit)) packed = true;
             }
             if (!packed) break;
             changed = true;
@@ -87,12 +95,12 @@ public final class BackpackCompacting {
     }
 
     /** Packs as many whole packs of this item as the slots have room for the blocks of. */
-    private static boolean pack(List<ItemStack> slots, Item item, int total, CompactingRecipes.Pack pack) {
+    private static boolean pack(List<ItemStack> slots, Item item, int total, CompactingRecipes.Pack pack, int limit) {
         for (int blocks = total / pack.count(); blocks >= 1; blocks--) {
             List<ItemStack> trial = new ArrayList<>(slots.size());
             for (ItemStack stack : slots) trial.add(stack.copy());
             take(trial, item, blocks * pack.count());
-            if (!BackpackContents.insert(trial, new ItemStack(pack.into(), blocks)).isEmpty()) continue;
+            if (!BackpackContents.insert(trial, new ItemStack(pack.into(), blocks), limit).isEmpty()) continue;
             for (int i = 0; i < slots.size(); i++) slots.set(i, trial.get(i));
             return true;
         }

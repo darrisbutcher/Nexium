@@ -16,14 +16,27 @@ public enum BackpackModuleType {
     /** Tops up the stacks you are using (hotbar and offhand) from the Backpack, unpacking storage blocks when it has to. */
     RESTOCKING("restocking", false),
     /** Gives the Backpack's screen a 3x3 crafting grid that crafts from the grid and from what the Backpack holds. */
-    CRAFTING("crafting", false);
+    CRAFTING("crafting", false),
+    /** Doubles how many of a stackable item fit in a slot of the Backpack: {@value BackpackContents#STACK_MAX_STACKING} instead of {@value BackpackContents#STACK_MAX}. Always on once fitted. */
+    STACKING("stacking", false, true);
 
     private final String id;
     private final boolean retired;
+    private final boolean alwaysOn;
 
     BackpackModuleType(String id, boolean retired) {
+        this(id, retired, false);
+    }
+
+    BackpackModuleType(String id, boolean retired, boolean alwaysOn) {
         this.id = id;
         this.retired = retired;
+        this.alwaysOn = alwaysOn;
+    }
+
+    /** A module with no on/off switch: it works for as long as it is fitted. */
+    public boolean alwaysOn() {
+        return alwaysOn;
     }
 
     /** Item id prefix, as in {@code nexium:<id>_module}, and lang key part. */

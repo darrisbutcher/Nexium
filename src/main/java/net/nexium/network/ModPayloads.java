@@ -59,6 +59,9 @@ public final class ModPayloads {
         PayloadTypeRegistry.serverboundPlay().register(ElevatorRenamePayload.TYPE, ElevatorRenamePayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ElevatorGoPayload.TYPE, (payload, context) -> Elevators.go(context.player(), payload.pos(), payload.y()));
         ServerPlayNetworking.registerGlobalReceiver(ElevatorRenamePayload.TYPE, (payload, context) -> Elevators.rename(context.player(), payload.pos(), payload.name()));
+        PayloadTypeRegistry.clientboundPlay().register(net.nexium.temppad.TemppadOpenPayload.TYPE, net.nexium.temppad.TemppadOpenPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(net.nexium.temppad.TemppadActionPayload.TYPE, net.nexium.temppad.TemppadActionPayload.STREAM_CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(net.nexium.temppad.TemppadActionPayload.TYPE, (payload, context) -> net.nexium.temppad.Temppads.handle(context.player(), payload));
         PayloadTypeRegistry.serverboundPlay().register(ArmorBonusPayload.TYPE, ArmorBonusPayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ArmorBonusPayload.TYPE, (payload, context) -> NexiumArmor.toggle(context.player(), payload.bonus()));
         ServerPlayNetworking.registerGlobalReceiver(net.nexium.aiot.module.AreaTogglePayload.TYPE, (payload, context) -> ToolMenu.toggleArea(context.player()));

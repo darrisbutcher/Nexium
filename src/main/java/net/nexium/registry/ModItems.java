@@ -62,6 +62,8 @@ public final class ModItems {
     public static final UpgradeItem CONDUIT_SPEED_UPGRADE = register("conduit_speed_upgrade", p -> new UpgradeItem(p, UpgradeItem.Kind.CONDUIT_SPEED), new Item.Properties());
 
     public static final StorageTabletItem CRAFTING_TABLET = register("crafting_storage_tablet", p -> new StorageTabletItem(p), new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    /** The Temppad: saves places and opens a pair of doorways to one of them. */
+    public static final net.nexium.temppad.TemppadItem TEMPPAD = register("temppad", net.nexium.temppad.TemppadItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
     public static final DimensionalLinkCardItem LINK_CARD = register("dimensional_link_card", DimensionalLinkCardItem::new, new Item.Properties().stacksTo(1));
 
     /** The Conduit: one item that carries items, fluids and energy together. */

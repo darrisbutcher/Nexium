@@ -103,7 +103,7 @@ on). What is inside stays inside.
 Press **O** (`Sort Inventory` under Nexium in Controls) with the mouse over a container's slots to sort that container,
 or over the main inventory to sort that: only the area under the mouse, never both, and never the hotbar. Chests,
 barrels, ender chests, shulker boxes, hoppers, dispensers, droppers, Nexium barrels and the **Backpack's 36 slots** sort (its
-module slots never do; stacks merge to 1,024; a Backpack opened from an inventory slot stays in
+module slots never do; stacks merge to 1,024 (2,048 with the Stacking Module); a Backpack opened from an inventory slot stays in
 that slot when the inventory sorts). Stacks are merged first;
 shulker boxes and bundles go to the bottom-right slots. Everything sorts **A to Z** (there are no other orders). It works with
 the mouse over an item or an empty slot, and its key is separate from JEI's, REI's and EMI's (R shows recipes there as usual);
@@ -421,7 +421,7 @@ vanilla. Endermen never pick up blocks.
   (change the key under Controls > Key Binds), or **right-click** a Backpack in your hand to open that one. A Backpack
   can't hold another Backpack. Its contents are saved in the item: it drops with everything in it when you die (unless
   keepInventory is on), and can be kept in a chest.
-* It has **5 module slots** at the right of its screen. Each module fits once, and the button beside it switches it
+* It has **6 module slots** at the right of its screen. Each module fits once, and the button beside it switches it
   on or off. Modules only work while the Backpack is worn.
 * **Auto Torch Module** (4 torches around a redstone lamp, with copper nuggets in the corners): places torches taken
   straight from the Backpack wherever a hostile mob could still spawn within **32 blocks** of you in every direction:
@@ -446,7 +446,10 @@ vanilla. Endermen never pick up blocks.
   bale. It finds what packs into what from the crafting recipes, the way the Compacting Drawer does, and only uses packs that
   craft straight back, so nothing is lost or changed (sand never becomes sandstone) and modded blocks work too. The blocks
   go in the Backpack's own free slots, and renamed or enchanted items are left alone. It packs while the Backpack's screen is
-  open too: the blocks appear on the screen a moment after the last ingot goes in.
+  open too: the blocks appear on the screen a moment after the last ingot goes in. **Dried kelp is never packed** into dried kelp blocks.
+* **Stacking Module** (Nexium ingots in the corners, chests on the sides, an ender chest in the middle: `NCN / CEC / NCN`): doubles the stack
+  limit of that Backpack, from 1,024 to **2,048** per slot. It is **always on once fitted**, with no switch. Feeding, Restocking and
+  Compacting use the new limit. Stacks already over 1,024 stay if you take it out; they just cannot be added to.
 * **Restocking Module** (copper nuggets in the corners, 2 hoppers, 2 chests and a diamond in the middle: `IHI / CDC / IHI`): tops up
   what you are using. A stack in the hotbar or the offhand that is being used up (blocks you place, arrows you shoot) is refilled
   to a full stack from the Backpack when it gets down to 8 (the `restockTopUpAt` setting), or when the last
@@ -634,6 +637,21 @@ A block that **turns hostile mob spawning off for the whole world**. Make it at 
   reinforcement zombies, endermites from an ender pearl, creakings). **Mob spawners and spawn eggs still work.**
 * A **redstone signal** on a switch follows too: power turns hostile spawning off, and losing the power turns it back on.
 * Breaking a switch leaves the setting as it was, so keep one to turn it back. It drops with any tool.
+
+### Temppad
+
+A time door like the TVA's in *Loki*. **Craft:** Nexium ingots in the corners, ender pearls on the sides and a clock in the middle (`NPN / PKP / NPN`).
+
+* **Right-click** it for the list of saved places. Type a name and press **Save here** to keep where you stand (position, dimension and
+  facing); an empty name becomes "Place 1, 2, 3". It holds **32** places by default (`temppadMaxSpots`); press the red **X** to forget one.
+* It needs a **battery cell**: **sneak + right-click** to fit one. Opening the doorways and every tick they stay open cost
+  **2,000 NE** (`temppadEnergyPerTick`).
+* Press a place to open a **pair of doorways**: a **green** one two blocks in front of you and a **blue** return doorway at the saved
+  place. Walk into either to come out of the other, on its far side (so you can walk back through the same way). Only **players**
+  go through. If the way out is blocked, you stay where you are. A new pair replaces the one you had open.
+* The doorways are see-through glowing panels, drawn with no particles; they open from a line of light with a flash and fade out when they
+  close. They **close by themselves after 5 seconds** (`temppadGateSeconds`), or at once when the cell can no longer pay, or when you
+  leave. The far doorway keeps its chunks loaded while it is open, in any dimension. A restart closes every doorway.
 
 ### Elevator
 
@@ -963,6 +981,9 @@ nothing you typed is lost; fix it there and copy it back.
 | `diagonalPreview` | `true` | Client: outline the cell a diagonal or straight-across placement would put the block in, and mark the edge or face used, while the Diagonal Placement key is held |
 | `aiotHud` | `true` | Client: show the held AIOT's mode and module states in the bottom right corner |
 | `terminalSearchSync` | `true` | Client: the terminals' search, the recipe book's and JEI's or REI's stay the same |
+| `temppadMaxSpots` | `32` | Most places one Temppad saves, 1 to 256 |
+| `temppadGateSeconds` | `5` | How long a Temppad's doorways stay open, 1 to 60 seconds |
+| `temppadEnergyPerTick` | `2000` | NE the Temppad's cell pays every tick its doorways are open, 0 to 100,000 |
 | `freeCameraNoFog` | `true` | Client: the free camera draws no fog while it is away from you |
 | `freeCameraNightVision` | `true` | Client: the free camera sees with full night vision while it is away from you |
 | `freeCameraNoCaveCulling` | `true` | Client: the free camera turns the game's cave culling off while it is away from you |

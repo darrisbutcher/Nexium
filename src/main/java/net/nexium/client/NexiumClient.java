@@ -43,6 +43,7 @@ public class NexiumClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(net.nexium.client.dog.DogModel.ARMOR_LAYER,
                 () -> net.nexium.client.dog.DogModel.createLayer(new net.minecraft.client.model.geom.builders.CubeDeformation(0.4F)));
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(net.nexium.dog.ModDogs.DOG, net.nexium.client.dog.DogRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(net.nexium.temppad.TemppadEntities.DOORWAY, net.nexium.client.render.TemppadDoorwayRenderer::new);
         MenuScreens.register(ModMenus.UPGRADES, UpgradeScreen::new);
         MenuScreens.register(ModMenus.CONNECTOR, ConnectorScreen::new);
         MenuScreens.register(ModMenus.AUTOCRAFTER, net.nexium.client.screen.AutocrafterScreen::new);
@@ -118,6 +119,11 @@ public class NexiumClient implements ClientModInitializer {
         });
         ClientPlayNetworking.registerGlobalReceiver(net.nexium.autocraft.AutocraftPayloads.Jobs.TYPE, (payload, context) -> {
             if (context.client().gui.screen() instanceof net.nexium.client.screen.AutocraftMonitorScreen screen) screen.update(payload);
+        });
+        ClientPlayNetworking.registerGlobalReceiver(net.nexium.temppad.TemppadOpenPayload.TYPE, (payload, context) -> {
+            var client = context.client();
+            if (payload.open()) client.gui.setScreen(new net.nexium.client.screen.TemppadScreen(payload));
+            else if (client.gui.screen() instanceof net.nexium.client.screen.TemppadScreen screen) screen.update(payload);
         });
         ClientPlayNetworking.registerGlobalReceiver(net.nexium.elevator.ElevatorOpenPayload.TYPE, (payload, context) ->
                 context.client().gui.setScreen(new net.nexium.client.screen.ElevatorScreen(payload)));
