@@ -164,7 +164,7 @@ public final class BackpackFeeding {
         ItemStack eaten = slots.get(slot).split(1);
         ItemStack remainder = eaten.finishUsingItem(player.level(), player);
         if (!remainder.isEmpty()) {
-            remainder = BackpackContents.insert(slots, remainder);
+            remainder = BackpackContents.insert(slots, remainder, BackpackContents.stackLimit(backpack));
             if (!remainder.isEmpty()) player.getInventory().placeItemBackInInventory(remainder, Prediction.PREDICTED);
         }
         Backpacks.write(player, backpack, slots);

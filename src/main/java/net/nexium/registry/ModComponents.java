@@ -166,6 +166,10 @@ public final class ModComponents {
     public static final DataComponentType<net.minecraft.world.item.ItemStackTemplate> INSTALLED_CELL = register("installed_cell",
             b -> b.persistent(net.minecraft.world.item.ItemStackTemplate.CODEC).networkSynchronized(net.minecraft.world.item.ItemStackTemplate.STREAM_CODEC));
 
+    /** The places saved in a Temppad. */
+    public static final DataComponentType<List<net.nexium.temppad.Spot>> TEMPPAD_SPOTS = register("temppad_spots",
+            b -> b.persistent(net.nexium.temppad.Spot.CODEC.listOf()).networkSynchronized(net.nexium.temppad.Spot.STREAM_CODEC.apply(ByteBufCodecs.list())));
+
     private static <T> DataComponentType<T> register(String name, UnaryOperator<DataComponentType.Builder<T>> op) {
         return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Nexium.id(name),
                 op.apply(DataComponentType.builder()).build());

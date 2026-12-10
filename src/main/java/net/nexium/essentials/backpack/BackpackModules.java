@@ -15,8 +15,8 @@ import java.util.List;
  * stays with it when it is taken out.
  */
 public final class BackpackModules {
-    /** Module slots in a Backpack: one for each of the four modules (Auto Torch, Feeding, Compacting, Restocking) and a spare. */
-    public static final int SLOTS = 5;
+    /** Module slots in a Backpack: one for each of the six modules (Auto Torch, Feeding, Compacting, Restocking, Crafting, Stacking). */
+    public static final int SLOTS = 6;
 
     /** The Backpack's module slots, always {@link #SLOTS} long (empty stacks for empty slots). */
     public static NonNullList<ItemStack> slots(ItemStack backpack) {
@@ -45,13 +45,14 @@ public final class BackpackModules {
     /** Whether the Backpack has this module installed and switched on. */
     public static boolean active(ItemStack backpack, BackpackModuleType type) {
         ItemStack module = find(backpack, type);
-        return !module.isEmpty() && !module.has(net.nexium.registry.ModComponents.MODULE_OFF);
+        return !module.isEmpty() && (type.alwaysOn() || !module.has(net.nexium.registry.ModComponents.MODULE_OFF));
     }
 
     /** Switches the module in this slot on or off. Returns its new state, or null if the slot is empty. */
     public static @Nullable Boolean toggle(ItemStack backpack, int slot) {
         NonNullList<ItemStack> slots = slots(backpack);
         if (slot < 0 || slot >= SLOTS || slots.get(slot).isEmpty()) return null;
+        if (slots.get(slot).getItem() instanceof BackpackModuleItem always && always.type().alwaysOn()) return null;
         ItemStack module = slots.get(slot).copy();
         boolean nowOn = module.has(net.nexium.registry.ModComponents.MODULE_OFF);
         if (nowOn) module.remove(net.nexium.registry.ModComponents.MODULE_OFF);

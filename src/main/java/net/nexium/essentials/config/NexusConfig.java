@@ -168,6 +168,12 @@ public final class NexusConfig {
     public boolean aiotAreaMining = true;
     /** Longest tunnel the 3x3 Mining module can dig, in 3x3 layers. Players pick a shorter one (2, 3, 8, 16, 24, 32) per tool, in the tool menu or by holding the tunnel key and scrolling. */
     public int aiotTunnelMaxLength = 32;
+    /** Places one Temppad can hold. */
+    public int temppadMaxSpots = 32;
+    /** How long the Temppad's doorways stay open, in seconds. */
+    public int temppadGateSeconds = 5;
+    /** NE a Temppad's cell pays every tick the doorways are open. */
+    public int temppadEnergyPerTick = 2000;
     /** Client side: outline the blocks the AIOT in your hand would mine along with the one you look at. */
     public boolean aiotMiningPreview = true;
     /** Client side: outline where the Construction Builder in your hand would put blocks. */

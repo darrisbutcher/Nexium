@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": "nexium:nexium_ingot",
+    "P": "minecraft:ender_pearl",
+    "K": "minecraft:clock"
+  },
+  "pattern": [
+    "NPN",
+    "PKP",
+    "NPN"
+  ],
+  "result": {
+    "id": "nexium:temppad"
+  }
+}

@@ -59,6 +59,8 @@
     "compacting_module": 5,
     "restocking_module": 5,
     "crafting_module": 5,
+    "stacking_module": 1,
+    "temppad": 1,
     "enchanted_grindstone": 5,
     "farm_assembler": 5,
     "iron_farm": 5,

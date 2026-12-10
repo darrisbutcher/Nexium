@@ -57,7 +57,8 @@
         "anchor",
         "intake",
         "lava",
-        "elevator"
+        "elevator",
+        "temppad"
       ]
     },
     {
@@ -111,6 +112,7 @@
         "compacting_module",
         "restocking",
         "crafting_module",
+        "stacking_module",
         "elytra"
       ]
     },
@@ -1294,7 +1296,8 @@
         "feeding",
         "compacting_module",
         "restocking",
-        "crafting_module"
+        "crafting_module",
+        "stacking_module"
       ]
     },
     "auto_torch": {
@@ -1409,6 +1412,53 @@
         "backpack_modules",
         "backpack",
         "terminal"
+      ]
+    },
+    "stacking_module": {
+      "pages": [
+        "essentials.stacking_module"
+      ],
+      "icon": "nexium:stacking_module",
+      "recipes": [
+        "stacking_module"
+      ],
+      "items": [
+        "nexium:stacking_module"
+      ],
+      "aliases": [
+        "Stacking module",
+        "backpack stacking",
+        "bigger stacks",
+        "double stacks"
+      ],
+      "see": [
+        "backpack_modules",
+        "backpack"
+      ]
+    },
+    "temppad": {
+      "pages": [
+        "essentials.temppad",
+        "essentials.temppad2"
+      ],
+      "icon": "nexium:temppad",
+      "recipes": [
+        "temppad"
+      ],
+      "items": [
+        "nexium:temppad"
+      ],
+      "aliases": [
+        "Temppad",
+        "TemPad",
+        "teleport",
+        "doorway",
+        "portal",
+        "saved places"
+      ],
+      "see": [
+        "tablet",
+        "elevator"
       ]
     },
     "free_camera": {

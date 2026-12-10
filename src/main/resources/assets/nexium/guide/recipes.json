@@ -101,6 +101,8 @@
     "trash_can": {"type": "shapeless", "ingredients": ["minecraft:cauldron", "minecraft:hopper"], "result": {"id": "nexium:trash_can"}},
     "enchanted_grindstone": {"type": "shapeless", "ingredients": ["minecraft:grindstone", "minecraft:book", "minecraft:lapis_lazuli"], "result": {"id": "nexium:enchanted_grindstone"}},
     "crafting_module": {"type": "shaped", "pattern": ["IPI", "PTP", "IPI"], "key": {"I": "minecraft:copper_nugget", "P": "#minecraft:planks", "T": "minecraft:crafting_table"}, "result": {"id": "nexium:crafting_module"}},
+    "stacking_module": {"type": "shaped", "pattern": ["NCN", "CEC", "NCN"], "key": {"N": "nexium:nexium_ingot", "C": "minecraft:chest", "E": "minecraft:ender_chest"}, "result": {"id": "nexium:stacking_module"}},
+    "temppad": {"type": "shaped", "pattern": ["NPN", "PKP", "NPN"], "key": {"N": "nexium:nexium_ingot", "P": "minecraft:ender_pearl", "K": "minecraft:clock"}, "result": {"id": "nexium:temppad"}},
     "compressed_cobblestone": {"type": "shaped", "pattern": ["BBB", "BBB", "BBB"], "key": {"B": "minecraft:cobblestone"}, "result": {"id": "nexium:compressed_cobblestone"}},
     "compressed_cobblestone_to_cobblestone": {"type": "shapeless", "ingredients": ["nexium:compressed_cobblestone"], "result": {"id": "minecraft:cobblestone", "count": 9}, "verify": "nexium:compressed_cobblestone_to_cobblestone"},
     "large_sponge": {"type": "shaped", "pattern": ["SSS", "SSS", "SSS"], "key": {"S": "minecraft:sponge"}, "result": {"id": "nexium:large_sponge"}},

@@ -205,7 +205,7 @@ public class BackpackGameTest {
         ExtraSlots.of(player).setItem(ExtraSlots.BACKPACK, new ItemStack(ModItems.BACKPACK));
         BackpackMenu menu = openEquipped(player);
         h.assertValueEqual(menu.slots.size(), BackpackModules.SLOTS + BackpackContents.SIZE + 36 + 9 + 1 + 1,
-                "5 module slots, 36 backpack slots, the inventory, and after it the crafting grid (9), its result slot and the trash slot");
+                "6 module slots, 36 backpack slots, the inventory, and after it the crafting grid (9), its result slot and the trash slot");
         menu.getSlot(TORCH_SLOT).set(new ItemStack(Items.DIAMOND, 5));
         menu.getSlot(TORCH_SLOT + 35).set(new ItemStack(Items.APPLE, 7));
         ItemStack backpack = ExtraSlots.of(player).backpack();
@@ -1139,6 +1139,56 @@ public class BackpackGameTest {
         h.assertValueEqual(held(player, Items.IRON_BLOCK), 1, "an iron block");
         h.assertValueEqual(held(player, Items.IRON_INGOT), 1, "and an iron ingot");
         h.assertValueEqual(held(player, Items.IRON_NUGGET), 0, "and no nuggets");
+        h.succeed();
+    }
+
+    @GameTest(environment = EssentialsEnvironment.ID)
+    public void compactingNeverPacksDriedKelp(GameTestHelper h) {
+        ServerPlayer player = compactingWith(h, new ItemStack(Items.DRIED_KELP, 40), new ItemStack(Items.IRON_INGOT, 9));
+        h.assertTrue(BackpackCompacting.compactNow(player), "the iron still packs");
+        h.assertValueEqual(held(player, Items.IRON_BLOCK), 1, "9 iron ingots became a block");
+        h.assertValueEqual(held(player, Items.DRIED_KELP), 40, "the dried kelp is left as it is");
+        h.assertValueEqual(held(player, Items.DRIED_KELP_BLOCK), 0, "and none of it became dried kelp blocks");
+        h.assertTrue(!BackpackCompacting.compactNow(player), "a second pass has nothing to pack");
+        h.succeed();
+    }
+
+    // ---------------------------------------------------------------- Stacking
+
+    @GameTest(environment = EssentialsEnvironment.ID)
+    public void theStackingModuleDoublesTheStackLimitAndIsAlwaysOn(GameTestHelper h) {
+        ItemStack plain = backpackWith();
+        ItemStack stacking = backpackWith(BackpackModuleType.STACKING);
+        h.assertValueEqual(BackpackContents.stackLimit(plain), 1024, "a plain Backpack stacks to 1,024");
+        h.assertValueEqual(BackpackContents.stackLimit(stacking), 2048, "with the Stacking module it stacks to 2,048");
+        h.assertTrue(BackpackModules.active(stacking, BackpackModuleType.STACKING), "it is on without a switch");
+        h.assertTrue(BackpackModules.toggle(stacking, 0) == null, "and there is nothing to switch");
+        h.assertTrue(BackpackModules.active(stacking, BackpackModuleType.STACKING), "so it stays on");
+        // Slots: cobblestone fills 2,048 to a slot, a second slot takes the rest
+        List<ItemStack> slots = new ArrayList<>();
+        for (int i = 0; i < BackpackContents.SIZE; i++) slots.add(ItemStack.EMPTY);
+        ItemStack left = BackpackContents.insert(slots, new ItemStack(Items.COBBLESTONE, 5000), BackpackContents.stackLimit(stacking));
+        h.assertTrue(left.isEmpty(), "5,000 fit");
+        h.assertValueEqual(slots.get(0).getCount(), 2048, "the first slot holds 2,048");
+        h.assertValueEqual(slots.get(1).getCount(), 2048, "the second too");
+        h.assertValueEqual(slots.get(2).getCount(), 904, "and the rest is in the third");
+        h.assertValueEqual(BackpackContents.maxStack(new ItemStack(Items.DIAMOND_PICKAXE), 2048), 1, "tools still hold one");
+        h.succeed();
+    }
+
+    @GameTest(environment = EssentialsEnvironment.ID)
+    public void theBackpacksScreenStacksToTheModulesLimit(GameTestHelper h) {
+        ServerPlayer player = player(h);
+        ExtraSlots.of(player).setItem(ExtraSlots.BACKPACK, backpackWith(BackpackModuleType.STACKING));
+        BackpackMenu menu = openEquipped(player);
+        h.assertValueEqual(menu.stackLimit(), 2048, "the screen follows the module");
+        h.assertValueEqual(menu.getSlot(TORCH_SLOT).getMaxStackSize(new ItemStack(Items.COBBLESTONE)), 2048, "a slot takes 2,048");
+        menu.getSlot(TORCH_SLOT).set(new ItemStack(Items.COBBLESTONE, 2048));
+        h.assertValueEqual(BackpackContents.count(ExtraSlots.of(player).backpack(), Items.COBBLESTONE), 2048, "and it is saved in the Backpack");
+        // Without the module a slot takes 1,024
+        ServerPlayer other = player(h);
+        ExtraSlots.of(other).setItem(ExtraSlots.BACKPACK, backpackWith());
+        h.assertValueEqual(openEquipped(other).stackLimit(), 1024, "a Backpack with no module stacks to 1,024");
         h.succeed();
     }
 

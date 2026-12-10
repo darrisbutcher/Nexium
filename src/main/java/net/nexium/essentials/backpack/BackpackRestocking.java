@@ -129,7 +129,7 @@ public final class BackpackRestocking {
         int want = before.getMaxStackSize() - (same ? now.getCount() : 0);
         ServerLevel level = player.level();
         NonNullList<ItemStack> slots = Backpacks.read(player, backpack);
-        int got = fill(slots, before, want, item -> RULES.computeIfAbsent(item, i -> CompactingRecipes.packInto(level, i)));
+        int got = fill(slots, before, want, item -> RULES.computeIfAbsent(item, i -> CompactingRecipes.packInto(level, i)), BackpackContents.stackLimit(backpack));
         if (got <= 0) return;
         Backpacks.write(player, backpack, slots);
         if (same) now.grow(got);
@@ -142,6 +142,10 @@ public final class BackpackRestocking {
      * anything), only as many as it takes. What is unpacked and not taken stays in the slots. Returns how many came out.
      */
     public static int fill(List<ItemStack> slots, ItemStack template, int want, Function<Item, Optional<CompactingRecipes.Pack>> rules) {
+        return fill(slots, template, want, rules, BackpackContents.STACK_MAX);
+    }
+
+    public static int fill(List<ItemStack> slots, ItemStack template, int want, Function<Item, Optional<CompactingRecipes.Pack>> rules, int limit) {
         int got = takeSame(slots, template, want);
         if (got >= want || !isPlain(template)) return got;
 
@@ -169,23 +173,23 @@ public final class BackpackRestocking {
         if (need <= 0) return got;
 
         List<ItemStack> trial = copy(slots);
-        if (!ensure(trial, chain, ratio, 0, need)) return got;
+        if (!ensure(trial, chain, ratio, 0, need, limit)) return got;
         int took = takeSame(trial, template, need);
         for (int i = 0; i < slots.size(); i++) slots.set(i, trial.get(i));
         return got + took;
     }
 
     /** Makes sure the slots hold at least this many plain items of level {@code k} of the chain, unpacking the level above as needed. */
-    private static boolean ensure(List<ItemStack> slots, List<Item> chain, List<Integer> ratio, int k, int amount) {
+    private static boolean ensure(List<ItemStack> slots, List<Item> chain, List<Integer> ratio, int k, int amount, int limit) {
         int have = plainCount(slots, chain.get(k));
         if (have >= amount) return true;
         if (k + 1 >= chain.size()) return false;
         int perBlock = ratio.get(k + 1);
         int blocks = (amount - have + perBlock - 1) / perBlock;
-        if (!ensure(slots, chain, ratio, k + 1, blocks)) return false;
+        if (!ensure(slots, chain, ratio, k + 1, blocks, limit)) return false;
         removePlain(slots, chain.get(k + 1), blocks);
         // The pieces go back into the Backpack's own slots: if they do not fit, nothing is unpacked
-        return BackpackContents.insert(slots, new ItemStack(chain.get(k), blocks * perBlock)).isEmpty();
+        return BackpackContents.insert(slots, new ItemStack(chain.get(k), blocks * perBlock), limit).isEmpty();
     }
 
     /** Plain stacks only: nothing renamed, enchanted, damaged or otherwise different from a fresh one. */

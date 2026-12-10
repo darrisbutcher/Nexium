@@ -41,6 +41,7 @@ public class Nexium implements ModInitializer {
         ModBlocks.init();
         ModItems.init();
         net.nexium.dog.ModDogs.init();
+        net.nexium.temppad.TemppadEntities.init();
         ModRecipes.init();
         net.nexium.jetpack.JetpackFlight.init();
         ModBlockEntities.init();
@@ -50,6 +51,7 @@ public class Nexium implements ModInitializer {
         ModPayloads.init();
         net.nexium.quest.Quests.init();
         net.nexium.terminal.CraftDestination.init();
+        net.nexium.temppad.TemppadGates.init();
         net.nexium.quest.RecipeUnlock.init();
         net.nexium.filter.FilterSpecials.init();
         DrawerInteraction.init();
