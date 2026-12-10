@@ -105,29 +105,45 @@ public class BatteryCellGameTest {
     }
 
     @GameTest
-    public void upgradingACellOrABatteryKeepsItsCharge(GameTestHelper h) {
-        ItemStack redstone = new ItemStack(net.minecraft.world.item.Items.REDSTONE_BLOCK), diamond = new ItemStack(net.minecraft.world.item.Items.DIAMOND),
-                nexium = new ItemStack(ModItems.NEXIUM_INGOT), empty = ItemStack.EMPTY;
-        // Gold Cell to Diamond Cell: the pattern is  D / DCD / DRD
-        ItemStack gold = new ItemStack(ModItems.GOLD_CELL);
-        gold.set(net.nexium.registry.ModComponents.BATTERY_CHARGE, 750_000L);
-        ItemStack diamondCell = craft(h, java.util.List.of(empty, diamond, empty, diamond, gold, diamond, diamond, redstone, diamond));
-        h.assertTrue(diamondCell.is(ModItems.DIAMOND_CELL), "a Gold Cell, diamonds and a redstone block make a Diamond Cell");
-        h.assertValueEqual(ItemEnergy.stored(diamondCell), 750_000L, "and the Diamond Cell keeps the 750,000 NE the Gold Cell held");
-        // Diamond Cell to Nexium Cell, past what a cell took in before
-        diamondCell.set(net.nexium.registry.ModComponents.BATTERY_CHARGE, 9_000_000L);
-        ItemStack nexiumCell = craft(h, java.util.List.of(empty, nexium, empty, nexium, diamondCell, nexium, nexium, redstone, nexium));
-        h.assertTrue(nexiumCell.is(ModItems.NEXIUM_CELL), "a Diamond Cell, Nexium ingots and a redstone block make a Nexium Cell");
-        h.assertValueEqual(ItemEnergy.stored(nexiumCell), 9_000_000L, "with its 9,000,000 NE");
-        // An empty one gives an empty one
-        ItemStack fresh = craft(h, java.util.List.of(empty, diamond, empty, diamond, new ItemStack(ModItems.GOLD_CELL), diamond, diamond, redstone, diamond));
-        h.assertValueEqual(ItemEnergy.stored(fresh), 0L, "an empty Gold Cell gives an empty Diamond Cell");
-        // Batteries: Gold to Diamond  DRD / RBR / DRD
+    public void aCellIsCraftedAroundTheBatteryOfItsTierAndKeepsItsCharge(GameTestHelper h) {
+        ItemStack redstoneDust = new ItemStack(net.minecraft.world.item.Items.REDSTONE), redstone = new ItemStack(net.minecraft.world.item.Items.REDSTONE_BLOCK),
+                ironNugget = new ItemStack(net.minecraft.world.item.Items.IRON_NUGGET), goldNugget = new ItemStack(net.minecraft.world.item.Items.GOLD_NUGGET),
+                diamond = new ItemStack(net.minecraft.world.item.Items.DIAMOND), nexium = new ItemStack(ModItems.NEXIUM_INGOT), empty = ItemStack.EMPTY;
+        // Iron Cell:  I / IBI / IRI  with a bit of the battery's charge, and a battery that holds more than the cell can
+        ItemStack ironBattery = new ItemStack(ModBlocks.IRON_BATTERY);
+        ironBattery.set(net.nexium.registry.ModComponents.BATTERY_CHARGE, 100_000L);
+        ItemStack ironCell = craft(h, java.util.List.of(empty, ironNugget, empty, ironNugget, ironBattery, ironNugget, ironNugget, redstoneDust, ironNugget));
+        h.assertTrue(ironCell.is(ModItems.IRON_CELL), "an Iron Battery in iron nuggets, with redstone below, makes an Iron Cell");
+        h.assertValueEqual(ItemEnergy.stored(ironCell), 100_000L, "and the cell takes the 100,000 NE the battery held");
+        // Gold Cell: a full Gold Battery (1,000,000 NE here), and a Diamond Battery that holds more than a Diamond Cell can
         ItemStack goldBattery = new ItemStack(ModBlocks.GOLD_BATTERY);
         goldBattery.set(net.nexium.registry.ModComponents.BATTERY_CHARGE, 900_000L);
-        ItemStack diamondBattery = craft(h, java.util.List.of(diamond, redstone, diamond, redstone, goldBattery, redstone, diamond, redstone, diamond));
-        h.assertTrue(diamondBattery.is(ModBlocks.DIAMOND_BATTERY.asItem()), "a Gold Battery makes a Diamond Battery");
-        h.assertValueEqual(diamondBattery.get(net.nexium.registry.ModComponents.BATTERY_CHARGE), 900_000L, "keeping its 900,000 NE");
+        ItemStack goldCell = craft(h, java.util.List.of(empty, goldNugget, empty, goldNugget, goldBattery, goldNugget, goldNugget, redstone, goldNugget));
+        h.assertTrue(goldCell.is(ModItems.GOLD_CELL), "a Gold Battery in gold nuggets makes a Gold Cell");
+        h.assertValueEqual(ItemEnergy.stored(goldCell), 900_000L, "with its 900,000 NE");
+        ItemStack diamondBattery = new ItemStack(ModBlocks.DIAMOND_BATTERY);
+        diamondBattery.set(net.nexium.registry.ModComponents.BATTERY_CHARGE, 9_000_000L);
+        ItemStack diamondCell = craft(h, java.util.List.of(empty, diamond, empty, diamond, diamondBattery, diamond, diamond, redstone, diamond));
+        h.assertTrue(diamondCell.is(ModItems.DIAMOND_CELL), "a Diamond Battery in diamonds makes a Diamond Cell");
+        h.assertValueEqual(ItemEnergy.stored(diamondCell), 9_000_000L, "with its 9,000,000 NE");
+        ItemStack nexiumBattery = new ItemStack(ModBlocks.NEXIUM_BATTERY);
+        nexiumBattery.set(net.nexium.registry.ModComponents.BATTERY_CHARGE, 600_000_000L);
+        ItemStack nexiumCell = craft(h, java.util.List.of(empty, nexium, empty, nexium, nexiumBattery, nexium, nexium, redstone, nexium));
+        h.assertTrue(nexiumCell.is(ModItems.NEXIUM_CELL), "a Nexium Battery in Nexium Ingots makes a Nexium Cell");
+        h.assertValueEqual(ItemEnergy.stored(nexiumCell), 100_000_000L, "which holds only 100,000,000 NE of the battery's 600,000,000");
+        // An empty battery gives an empty cell
+        ItemStack fresh = craft(h, java.util.List.of(empty, goldNugget, empty, goldNugget, new ItemStack(ModBlocks.GOLD_BATTERY), goldNugget, goldNugget, redstone, goldNugget));
+        h.assertValueEqual(ItemEnergy.stored(fresh), 0L, "an empty Gold Battery gives an empty Gold Cell");
+        // The cells are not made from the cell below any more, and a battery of the wrong tier does not do
+        ItemStack lowerCell = new ItemStack(ModItems.GOLD_CELL);
+        h.assertTrue(craft(h, java.util.List.of(empty, diamond, empty, diamond, lowerCell, diamond, diamond, redstone, diamond)).isEmpty(), "a Gold Cell in diamonds makes nothing");
+        h.assertTrue(craft(h, java.util.List.of(empty, diamond, empty, diamond, new ItemStack(ModBlocks.GOLD_BATTERY), diamond, diamond, redstone, diamond)).isEmpty(), "a Gold Battery in diamonds makes nothing");
+        // Batteries still climb the tiers and keep their charge: Gold to Diamond  DRD / RBR / DRD
+        goldBattery = new ItemStack(ModBlocks.GOLD_BATTERY);
+        goldBattery.set(net.nexium.registry.ModComponents.BATTERY_CHARGE, 900_000L);
+        ItemStack upgraded = craft(h, java.util.List.of(diamond, redstone, diamond, redstone, goldBattery, redstone, diamond, redstone, diamond));
+        h.assertTrue(upgraded.is(ModBlocks.DIAMOND_BATTERY.asItem()), "a Gold Battery makes a Diamond Battery");
+        h.assertValueEqual(upgraded.get(net.nexium.registry.ModComponents.BATTERY_CHARGE), 900_000L, "keeping its 900,000 NE");
         h.succeed();
     }
 }

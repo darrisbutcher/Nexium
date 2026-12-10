@@ -53,10 +53,15 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
     /** No energy for this tick's work (not saved; worked out again every tick). */
     private boolean unpowered;
     /** Nexus Energy the Iron Farm uses each tick it works. */
-    public static final int ENERGY_PER_TICK = 40;
+    /** The base NE a tick it uses; what it really uses is {@link #energyPerTick()}, which the machine energy multiplier scales. */
+    public static final int BASE_ENERGY_PER_TICK = 40;
+
+    public static int energyPerTick() {
+        return net.nexium.energy.MachineEnergy.scale(BASE_ENERGY_PER_TICK);
+    }
     /** The Nexus Energy it runs on: ten seconds' worth. */
     private final net.nexium.energy.EnergyBuffer energy =
-            net.nexium.energy.EnergyBuffer.machine(ENERGY_PER_TICK * net.nexium.essentials.farm.FarmBlockEntity.ENERGY_TICKS, this::setChanged);
+            net.nexium.energy.EnergyBuffer.machine(energyPerTick() * net.nexium.essentials.farm.FarmBlockEntity.ENERGY_TICKS, this::setChanged);
 
     public net.nexium.energy.EnergyBuffer energy() { return energy; }
 
@@ -66,7 +71,7 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
     public net.nexium.energy.MachineCell cell() { return cell; }
 
 
-    /** The overclock level: 0 off, 1 is 2x, 2 is 4x, 3 is 8x. */
+    /** The overclock level: 0 off, 1 is 2x, 2 is 4x, 3 is 8x, 4 is 16x, 5 is 32x. */
     private int overclock;
 
     public int overclock() { return overclock; }
@@ -74,7 +79,7 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
     /** Sets the overclock level; the energy buffer is resized to hold ten seconds of work at the new speed. */
     public void setOverclock(int level) {
         overclock = net.nexium.essentials.farm.Overclock.clamp(level);
-        energy.setCapacity(net.nexium.essentials.farm.Overclock.capacity(ENERGY_PER_TICK, overclock));
+        energy.setCapacity(net.nexium.essentials.farm.Overclock.capacity(energyPerTick(), overclock));
         setChanged();
     }
 
@@ -119,10 +124,10 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
         full = !hasRoomForGolem();
         // A comparator reads 15 while the farm is stopped for lack of room
         if (full != wasFull && level != null) level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
-        int run = net.nexium.essentials.farm.Overclock.ticksOfWork(overclock, energy.stored(), ENERGY_PER_TICK);
+        int run = net.nexium.essentials.farm.Overclock.ticksOfWork(overclock, energy.stored(), energyPerTick());
         unpowered = run < 1;
         if (!full && !isPaused() && !unpowered) {
-            energy.use((long) ENERGY_PER_TICK * run);
+            energy.use((long) energyPerTick() * run);
             progress += run;
             int perGolem = config.ironFarmGolemTicks;
             while (progress >= perGolem && hasRoomForGolem()) {
@@ -285,7 +290,7 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
         ContainerHelper.loadAllItems(input, items);
         setTimersQuietly(input.read("timers", IronFarmTimers.CODEC).orElse(IronFarmTimers.NONE));
         overclock = net.nexium.essentials.farm.Overclock.clamp(input.getIntOr("overclock", 0));
-        energy.setCapacity(net.nexium.essentials.farm.Overclock.capacity(ENERGY_PER_TICK, overclock));
+        energy.setCapacity(net.nexium.essentials.farm.Overclock.capacity(energyPerTick(), overclock));
         energy.set(input.getLongOr("energy", 0L));
         cell.load(input);
     }

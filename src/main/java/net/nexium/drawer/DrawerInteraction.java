@@ -33,6 +33,11 @@ public final class DrawerInteraction {
     private record Click(BlockPos pos, long time) {}
 
     public static void init() {
+        // A player who leaves is forgotten, so these maps do not grow with every name that ever joined
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            LAST_CLICK.remove(handler.getPlayer().getUUID());
+            LAST_ATTACK.remove(handler.getPlayer().getUUID());
+        });
         AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
             BlockState state = level.getBlockState(pos);
             if (!(state.getBlock() instanceof FacingDrawerBlock)) return InteractionResult.PASS;

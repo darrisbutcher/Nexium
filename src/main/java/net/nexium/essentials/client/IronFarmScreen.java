@@ -38,14 +38,14 @@ public class IronFarmScreen extends AbstractContainerScreen<IronFarmMenu> {
         super.init();
         overclockButton = addRenderableWidget(OverclockUi.create(leftPos, topPos, imageWidth, menu.containerId, IronFarmMenu.BTN_OVERCLOCK, IronFarmMenu.BTN_OVERCLOCK_BACK));
         switchButton = addRenderableWidget(net.nexium.essentials.client.PowerSwitchUi.create(leftPos, topPos, imageWidth, menu.containerId, IronFarmMenu.BTN_SWITCH, IronFarmMenu.INVENTORY_TOP));
-        OverclockUi.refresh(overclockButton, menu.overclock(), IronFarmBlockEntity.ENERGY_PER_TICK);
+        OverclockUi.refresh(overclockButton, menu.overclock(), net.nexium.energy.MachineEnergy.shown(IronFarmBlockEntity.BASE_ENERGY_PER_TICK));
         net.nexium.essentials.client.PowerSwitchUi.refresh(switchButton, menu.off());
     }
 
     @Override
     protected void containerTick() {
         super.containerTick();
-        OverclockUi.refresh(overclockButton, menu.overclock(), IronFarmBlockEntity.ENERGY_PER_TICK);
+        OverclockUi.refresh(overclockButton, menu.overclock(), net.nexium.energy.MachineEnergy.shown(IronFarmBlockEntity.BASE_ENERGY_PER_TICK));
         net.nexium.essentials.client.PowerSwitchUi.refresh(switchButton, menu.off());
     }
 
@@ -62,7 +62,7 @@ public class IronFarmScreen extends AbstractContainerScreen<IronFarmMenu> {
             status = Component.translatable("screen.nexium.iron_farm_full");
             colour = FULL;
         } else if (menu.unpowered()) {
-            status = Component.translatable("screen.nexium.no_power", IronFarmBlockEntity.ENERGY_PER_TICK);
+            status = Component.translatable("screen.nexium.no_power", net.nexium.energy.MachineEnergy.shown(IronFarmBlockEntity.BASE_ENERGY_PER_TICK));
             colour = FULL;
         } else {
             status = Component.translatable("screen.nexium.iron_farm_working", ironPerHour());

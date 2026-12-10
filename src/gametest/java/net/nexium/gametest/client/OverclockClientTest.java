@@ -19,7 +19,7 @@ import net.nexium.freezer.FreezerBlockEntity;
 
 import java.util.function.Function;
 
-/** The Overclock button on the three farm screens in a real game: a real click steps the setting, Shift goes back. */
+/** The Overclock button on the farm screens in a real game: a real click steps the setting, Shift goes back. */
 public class OverclockClientTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext ctx) {
@@ -103,7 +103,7 @@ public class OverclockClientTest implements FabricClientGameTest {
                 BlockPos pos = at[0].south(2);
                 player.level().setBlockAndUpdate(pos, ModBlocks.XP_FARM.defaultBlockState());
                 var farm = (XpFarmBlockEntity) player.level().getBlockEntity(pos);
-                farm.setOverclock(3);
+                farm.setOverclock(5);
                 farm.energy().set(farm.energy().capacity());
                 farm.addExperience(5_000);
                 player.openMenu(farm);
@@ -113,10 +113,10 @@ public class OverclockClientTest implements FabricClientGameTest {
             ctx.runOnClient(mc -> mc.gui.toastManager().clear());
             ctx.getInput().setCursorPos(0, 0);
             ctx.waitTicks(3);
-            System.out.println("[nexus] overclock xp farm 8x: " + ctx.takeScreenshot("nexus_overclock_xp_farm_8x"));
+            System.out.println("[nexus] overclock xp farm 32x: " + ctx.takeScreenshot("nexus_overclock_xp_farm_32x"));
             click(ctx, mc -> ((XpFarmScreen) mc.gui.screen()).overclockCentre());
             int xp = world.getServer().computeOnServer(server -> ((XpFarmBlockEntity) server.overworld().getBlockEntity(at[0].south(2))).overclock());
-            check(xp == 0, "a click took the Experience Farm from 8x to off: " + xp);
+            check(xp == 0, "a click took the Experience Farm from 32x to off: " + xp);
 
             // The Freezer
             world.getServer().runOnServer(server -> {

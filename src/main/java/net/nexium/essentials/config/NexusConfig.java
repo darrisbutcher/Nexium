@@ -79,6 +79,8 @@ public final class NexusConfig {
 
     // --- Master Librarian
     /** How many villagers (spawn eggs or Captured Mobs) the Farm Assembler takes to make a Master Librarian. */
+    /** Scales what every machine costs to run (farms, Iron and Experience Farms, Freezer, Nexus Furnace, Autocrafter); see MachineEnergy. */
+    public int machineEnergyMultiplier = 5;
     public int librarianVillagers = 12;
 
     // --- Iron farm

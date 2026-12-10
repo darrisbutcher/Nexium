@@ -133,7 +133,7 @@ public class IronFarmMenu extends AbstractContainerMenu {
     public boolean unpowered() { return (data.get(D_FLAGS) & FLAG_UNPOWERED) != 0; }
     public int speedUp() { return Math.max(1, data.get(D_SPEED_UP)); }
     public int golemTicks() { return Math.max(1, data.get(D_GOLEM_TICKS)); }
-    /** The overclock level: 0 off, 1 is 2x, 2 is 4x, 3 is 8x. */
+    /** The overclock level: 0 off, 1 is 2x, 2 is 4x, 3 is 8x, 4 is 16x, 5 is 32x. */
     public int overclock() { return Overclock.clamp(data.get(D_OVERCLOCK)); }
 
     /** Whether the machine is switched off. */

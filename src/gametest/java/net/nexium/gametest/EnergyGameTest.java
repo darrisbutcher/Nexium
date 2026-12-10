@@ -86,22 +86,23 @@ public class EnergyGameTest {
         h.assertTrue(one.connectsTo(ConduitType.ENERGY, Direction.WEST), "it joins the generator");
         h.assertTrue(two.connectsTo(ConduitType.ENERGY, Direction.EAST), "and the farm");
         g.energy().set(CombustionGeneratorBlockEntity.CAPACITY);
-        // One tick of a Tier 1 conduit moves up to 2,500 NE: more than the farm holds, so it is filled at once
-        long room = farm.energy().capacity();
-        h.assertTrue(room < ConduitBundleBlockEntity.ENERGY_TIER_1, "the farm holds less than a tick of a Tier 1 conduit: " + room);
+        // One tick of a Tier 1 conduit moves up to 2,500 NE: more than the farm is short of, so it is filled at once
+        long full = farm.energy().capacity(), room = 2_000;
+        farm.energy().set(full - room);
+        h.assertTrue(room < ConduitBundleBlockEntity.ENERGY_TIER_1, "the farm is short of less than a tick of a Tier 1 conduit: " + room);
         nextTick(h);
         ConduitBundleBlockEntity.serverTick(h.getLevel(), one.getBlockPos(), one.getBlockState(), one);
-        h.assertValueEqual(farm.energy().stored(), room, "the farm is filled in a tick on Tier 1");
+        h.assertValueEqual(farm.energy().stored(), full, "the farm is filled in a tick on Tier 1");
         // The generator fills the pool first (a full 2,500); what the farm could not hold stays in the conduit
         h.assertValueEqual(g.energy().stored(), CombustionGeneratorBlockEntity.CAPACITY - ConduitBundleBlockEntity.ENERGY_TIER_1, "a Tier 1 tick taken from the generator");
         h.assertValueEqual(net.nexium.conduit.EnergyNetwork.of(one).stored(), ConduitBundleBlockEntity.ENERGY_TIER_1 - room, "the rest waits in the conduit");
-        // Tier 2 does the same once the farm is empty again
-        farm.energy().set(0);
+        // Tier 2 does the same once the farm is short again
+        farm.energy().set(full - room);
         one.addConduit(ConduitType.ENERGY, 2);
         two.addConduit(ConduitType.ENERGY, 2);
         nextTick(h);
         ConduitBundleBlockEntity.serverTick(h.getLevel(), one.getBlockPos(), one.getBlockState(), one);
-        h.assertValueEqual(farm.energy().stored(), room, "filled in a tick on Tier 2");
+        h.assertValueEqual(farm.energy().stored(), full, "filled in a tick on Tier 2");
         h.succeedWhen(() -> h.assertTrue(farm.progress() >= 20, "the farm runs: progress " + farm.progress()));
     }
 
@@ -235,10 +236,11 @@ public class EnergyGameTest {
         conduit.addConduit(ConduitType.ENERGY, 1);
         net.nexium.energy.BatteryBlockEntity b = h.getBlockEntity(battery, net.nexium.energy.BatteryBlockEntity.class);
         b.energy().set(100_000);
+        long full = farm.energy().capacity(), room = 2_000; // a Tier 1 conduit moves 2,500 NE a tick, more than the farm is short of
+        farm.energy().set(full - room);
         nextTick(h);
         ConduitBundleBlockEntity.serverTick(h.getLevel(), conduit.getBlockPos(), conduit.getBlockState(), conduit);
-        long room = farm.energy().capacity();
-        h.assertValueEqual(farm.energy().stored(), room, "the conduit fills the farm out of the battery in a tick");
+        h.assertValueEqual(farm.energy().stored(), full, "the conduit fills the farm out of the battery in a tick");
         h.assertValueEqual(b.energy().stored(), 100_000L - room, "from the battery");
         h.succeed();
     }
@@ -593,23 +595,23 @@ public class EnergyGameTest {
         FarmBlockEntity farm = farm(h, conduit.south());
         h.setBlock(conduit.east(), ModBlocks.SOLAR_PANEL);
         var panel = h.getBlockEntity(conduit.east(), net.nexium.energy.SolarPanelBlockEntity.class);
-        farm.energy().set(0);
+        long full = farm.energy().capacity(), room = 2_000; // a Tier 1 conduit moves 2,500 NE a tick, more than the farm is short of
+        farm.energy().set(full - room);
         battery.energy().set(100_000);
         panel.energy().set(0);
         c.changed();
         // The panel has nothing: the farm is short, so the battery covers it
-        long room = farm.energy().capacity();
         net.nexium.util.StorageEvents.conduitsChanged();
         netTick(h, c);
-        h.assertValueEqual(farm.energy().stored(), room, "the farm is served, from the battery");
+        h.assertValueEqual(farm.energy().stored(), full, "the farm is served, from the battery");
         h.assertValueEqual(battery.energy().stored(), 100_000L - room, "the battery gave exactly what the farm took");
         // The panel has 1,500 and the farm wants its full room: the panel goes first, the battery makes up the rest
-        farm.energy().set(0);
+        farm.energy().set(full - room);
         battery.energy().set(100_000);
         panel.energy().set(1_500);
         net.nexium.util.StorageEvents.conduitsChanged();
         netTick(h, c);
-        h.assertValueEqual(farm.energy().stored(), room, "the farm gets all it wants");
+        h.assertValueEqual(farm.energy().stored(), full, "the farm gets all it wants");
         h.assertValueEqual(panel.energy().stored(), 0L, "all of the panel's energy was used first");
         h.assertValueEqual(battery.energy().stored(), 100_000L - (room - 1_500L), "and the battery gave only what was short");
         // With the farm full, the panel's energy charges the battery instead, and the battery gives nothing

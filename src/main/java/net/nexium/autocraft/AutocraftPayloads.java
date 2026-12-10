@@ -119,22 +119,22 @@ public final class AutocraftPayloads {
             // A client with a terminal open does not know its block: it sends no position and the open menu supplies it.
             BlockPos anchor = player.containerMenu instanceof net.nexium.terminal.TerminalMenu tm && tm.terminalPos() != null ? tm.terminalPos() : p.anchor();
             StorageNetwork net = network(player, anchor);
-            if (net != null) ServerPlayNetworking.send(player, new OpenRequest(anchor, AutocraftingService.craftables((ServerLevel) player.level(), net)));
+            if (net != null) ServerPlayNetworking.send(player, new OpenRequest(anchor, AutocraftingService.craftables(player.level(), net)));
         });
         ServerPlayNetworking.registerGlobalReceiver(Plan.TYPE, (p, ctx) -> {
             ServerPlayer player = ctx.player();
             StorageNetwork net = network(player, p.anchor());
-            if (net != null && !p.item().isEmpty()) ServerPlayNetworking.send(player, plan((ServerLevel) player.level(), net, p, player));
+            if (net != null && !p.item().isEmpty()) ServerPlayNetworking.send(player, plan(player.level(), net, p, player));
         });
         ServerPlayNetworking.registerGlobalReceiver(RequestJobs.TYPE, (p, ctx) -> {
             ServerPlayer player = ctx.player();
             StorageNetwork net = network(player, p.anchor());
-            if (net != null) ServerPlayNetworking.send(player, new Jobs(jobs((ServerLevel) player.level(), net)));
+            if (net != null) ServerPlayNetworking.send(player, new Jobs(jobs(player.level(), net)));
         });
         ServerPlayNetworking.registerGlobalReceiver(Cancel.TYPE, (p, ctx) -> {
             ServerPlayer player = ctx.player();
             StorageNetwork net = network(player, p.anchor());
-            if (net != null) AutocraftingService.cancel((ServerLevel) player.level(), net, p.job());
+            if (net != null) AutocraftingService.cancel(player.level(), net, p.job());
         });
         PayloadTypeRegistry.serverboundPlay().register(EncoderFillPayload.TYPE, EncoderFillPayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(EncoderFillPayload.TYPE, (p, ctx) -> {

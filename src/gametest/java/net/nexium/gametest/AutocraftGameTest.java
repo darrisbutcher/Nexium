@@ -81,7 +81,7 @@ public class AutocraftGameTest {
         AutocrafterBlockEntity crafter = h.getBlockEntity(CRAFTER, AutocrafterBlockEntity.class);
         crafter.patterns().setItem(0, patternItem(sticksFromPlanks()));
         crafter.patterns().setItem(1, patternItem(planksFromLog()));
-        crafter.energy().set(AutocrafterBlockEntity.BUFFER);
+        crafter.energy().set(AutocrafterBlockEntity.buffer());
         StorageNetwork.clearCache();
         StorageNetwork net = StorageNetwork.find(h.getLevel(), h.absolutePos(TERMINAL));
         try (Transaction tx = Transaction.openOuter()) {
@@ -97,7 +97,7 @@ public class AutocraftGameTest {
         h.succeedWhen(() -> {
             h.assertTrue(net.countItem(ItemVariant.of(Items.STICK)) >= 4, "four sticks arrive");
             h.assertValueEqual(net.countItem(ItemVariant.of(Items.OAK_LOG)), 0L, "the log was used");
-            h.assertTrue(crafter.energy().stored() < AutocrafterBlockEntity.BUFFER, "crafting used energy");
+            h.assertTrue(crafter.energy().stored() < AutocrafterBlockEntity.buffer(), "crafting used energy");
         });
     }
 
@@ -131,7 +131,7 @@ public class AutocraftGameTest {
         AutocrafterBlockEntity crafter = h.getBlockEntity(CRAFTER, AutocrafterBlockEntity.class);
         Pattern pattern = new Pattern(true, List.of(new ItemStack(Items.COBBLESTONE, 2)), List.of(new ItemStack(Items.STONE)));
         crafter.patterns().setItem(0, patternItem(pattern));
-        crafter.energy().set(AutocrafterBlockEntity.BUFFER);
+        crafter.energy().set(AutocrafterBlockEntity.buffer());
         StorageNetwork.clearCache();
         StorageNetwork net = StorageNetwork.find(h.getLevel(), h.absolutePos(TERMINAL));
         try (Transaction tx = Transaction.openOuter()) {
@@ -275,7 +275,7 @@ public class AutocraftGameTest {
         drive.disks().setItem(0, new ItemStack(ModItems.STORAGE_DISKS.get(net.nexium.disk.DiskTier.K16)));
         AutocrafterBlockEntity crafter = h.getBlockEntity(CRAFTER, AutocrafterBlockEntity.class);
         crafter.patterns().setItem(0, patternItem(sticksFromAnyPlanks()));
-        crafter.energy().set(AutocrafterBlockEntity.BUFFER);
+        crafter.energy().set(AutocrafterBlockEntity.buffer());
         StorageNetwork.clearCache();
         StorageNetwork net = StorageNetwork.find(h.getLevel(), h.absolutePos(TERMINAL));
         try (Transaction tx = Transaction.openOuter()) {

@@ -333,7 +333,7 @@ is placed as one and uses two slabs.
   Autocrafter and the planner use the member the network has most of; every slot of the same tag takes the same member in one craft, and a crafting
   pattern tries members until the recipe makes what it says (planks into oak stairs needs oak). JEI's "+" still fills the encoder with specific items.
 * **Clearing a Pattern**: sneak and right-click with an encoded Pattern to turn it back into a Blank Pattern.
-* **Autocrafter**: 27 pattern slots, on the storage network, powered by Nexus Energy (20,000 NE buffer, 100 NE per crafting step, 50 NE per push).
+* **Autocrafter**: 27 pattern slots, on the storage network, powered by Nexus Energy (100,000 NE buffer, 500 NE per crafting step, 250 NE per push).
 * **Crafting Terminal > Craft**: pick an item and an amount; the plan shows what is crafted, taken from storage and missing, and Start runs it. Ingredients are crafted
   first from other patterns, and requests run side by side. Processing patterns push into machines next to the Autocrafter.
 * **Autocrafting Monitor**: lists every request with progress and status, and cancels them.
@@ -342,8 +342,10 @@ is placed as one and uses two slabs.
 * **Battery cells** (Iron Cell 250,000 NE, Gold Cell 1,000,000, Diamond Cell 10,000,000, Nexium Cell 100,000,000; the Batteries are the same up to Diamond, and the Nexium Battery holds 1,000,000,000) keep their charge in the
   item; a bar under the item shows it. The **Charging Station** holds four of them (or a Jetpack or Tablet with a cell in it) and
   charges them from what it takes in from touching Energy Conduits and Batteries, 40,000 NE a tick in all, shared by the cells that are
-  charging (one cell gets 40,000, two get 20,000 each, all four 10,000 each). It holds 10,000,000 NE itself. The Nexium Cell and Nexium Battery
-  are made from a Diamond one, redstone blocks and Nexium ingots, and crafting a Cell or Battery up a tier **keeps its charge**.
+  charging (one cell gets 40,000, two get 20,000 each, all four 10,000 each). It holds 10,000,000 NE itself. A **cell is crafted around the
+  Battery of its own tier** (`_N_ / NBN / NRN`: nuggets, diamonds or Nexium ingots round it, redstone below: iron nuggets and a redstone, gold nuggets
+  and a redstone block, diamonds and a redstone block, Nexium ingots and a redstone block), and takes the charge the battery held, as far as the cell
+  can hold it; crafting a Battery up a tier **keeps its charge** too.
 * **Jetpack**: right-click to wear it in the **wings slot** (or the chest slot), so a chestplate can be worn too. Sneak and right-click it
   (or press **J**, Controls > Key Binds > Open Jetpack, while it is worn) to put a battery cell in. Jump in the air to take off; then
   jump rises, letting go **hovers** and sneaking sinks. It uses 8 NE a tick thrusting and 4 hovering, and when the cell runs out the
@@ -830,19 +832,22 @@ The Farm Assembler's list scrolls (mouse wheel) now that it has more than seven 
 | **Bee Farm** | 2 bees, 2 beehives, 2 campfires, 8 flowers, 4 glass bottles, 288 planks (any kind) | Every 20 s: 1 to 3 honeycomb, and 2 bottles of honey, both into its output slots |
 | **Froglight Farm** | 9 frogs of any variant and 9 slimes (Captured Mobs), 576 glass of any colour | Every 20 s: 5 ochre, 5 verdant and 5 pearlescent froglights |
 | **Tree Farm** | 9 stacks of logs (576, any kinds); no other parts | Every 20 s, 8 logs of the tree its mode button picks (oak, spruce, birch, jungle, acacia, dark oak, mangrove, cherry, pale oak, poplar, crimson or warped stems); on chorus, 4 chorus fruit and a 5% chorus flower. Shift-click the button to go back |
-| **Experience Farm** | 64 Bottles o' Enchanting; no other parts | Makes **40 XP a second** (2 a tick) on **10 NE/t** and banks it up to **200 levels' worth** (149,720 points). Right-click it: **Collect all** gives you everything banked, **+1 level** and **+10 levels** give just enough to rise that many levels (or all that is banked if less). Every point taken **mends first**, as an experience orb does: a random damaged Mending item you carry or wear (the wings slot included) is repaired before the rest becomes levels, so a press can leave you short of a level when something needed mending. It stops when full and starts again once you collect; a redstone signal pauses it, a comparator reads how full the bank is, and broken it gives the bank back as experience orbs. XP is only collected by hand: it cannot be moved by conduits |
+| **Experience Farm** | 64 Bottles o' Enchanting; no other parts | Makes **40 XP a second** (2 a tick) on **50 NE/t** and banks it up to **200 levels' worth** (149,720 points). Right-click it: **Collect all** gives you everything banked, **+1 level** and **+10 levels** give just enough to rise that many levels (or all that is banked if less). Every point taken **mends first**, as an experience orb does: a random damaged Mending item you carry or wear (the wings slot included) is repaired before the rest becomes levels, so a press can leave you short of a level when something needed mending. It stops when full and starts again once you collect; a redstone signal pauses it, a comparator reads how full the bank is, and broken it gives the bank back as experience orbs. XP is only collected by hand: it cannot be moved by conduits |
 | **Moss Farm** | 16 moss blocks, 4 azaleas, 2 water buckets, 4 bone blocks, 288 clay | Every 20 s: 3 moss blocks, 2 moss carpet, 3 pale moss blocks, 2 pale moss carpet, 2 pale hanging moss, 6 resin clumps, a 10% azalea. |
 
 ### Power (Nexus Energy)
 Every one-block farm and the Freezer runs on **Nexus Energy (NE)**; the Disk Drive and the rest of the network need none.
-A farm uses 10 NE a tick (Sugar Cane, Bamboo, Nether Wart, Crop, Gourd and Cactus, Generator, Moss, Tree), 20 (every other
-farm and the Freezer) or 40 (Iron Farm), and keeps 10 seconds' worth in a buffer. Without power it waits and its screen says so.
+A farm uses 50 NE a tick (Sugar Cane, Bamboo, Nether Wart, Crop, Gourd and Cactus, Generator, Moss, Tree), 100 (every other
+farm and the Freezer) or 200 (Iron Farm); the Experience Farm uses 50 and the Nexus Furnace 150 for each working slot. A machine keeps
+10 seconds' worth in a buffer. Without power it waits and its screen says so. These are five times the base costs: the
+**Machine energy multiplier** setting (5 by default, 1 to 100) scales every machine, and generators, the Jetpack and the Temppad are
+not affected.
 
 * **On/Off**: every one-block farm, the Iron Farm, the Experience Farm, the Freezer, the Nexus Furnace and the Charging Station has an **On/Off** button beside the
   Inventory label of its screen. Off, the machine does no work and uses no power. The setting is saved with the machine and kept in the
   dropped item.
 * **Overclock**: every one-block farm, the Iron Farm, the Experience Farm and the Freezer has an **OC** button at the top right of its screen.
-  Click it to step through **off, x2, x4 and x8** (Shift-click goes back). At x4 the farm does 4 ticks of work a tick, so it cycles four
+  Click it to step through **off, x2, x4, x8, x16 and x32** (Shift-click goes back). At x4 the farm does 4 ticks of work a tick, so it cycles four
   times as fast, and draws 4 times the NE/t, so **a cycle costs the same energy at any speed**. The buffer grows with the setting to
   keep holding ten seconds' worth. Short of energy it does not stop: it runs as fast as the energy it holds can pay for. The setting is
   saved with the farm and kept in the dropped item.
@@ -904,7 +909,7 @@ a blast furnace and a smoker, then a redstone block, an iron nugget and a copper
 
 * **Eight inputs, eight outputs**: each input slot has an output slot of its own. It cooks anything a furnace, a blast
   furnace or a smoker does, each item in **2.5 seconds**.
-* **30 NE/t for every working slot** (240 NE/t for all eight), with a buffer of ten seconds' worth. With less energy than the
+* **150 NE/t for every working slot** (1,200 NE/t for all eight), with a buffer of ten seconds' worth. With less energy than the
   working slots need, it runs as many slots as it can pay for and they take turns, so all of them cook the same amount over
   time. Its screen shows how many are cooking.
 * **A stack you put in is shared out evenly** over the input slots, by hand, shift-click, hopper or pipe: 64 iron ore become
@@ -932,10 +937,10 @@ a blast furnace and a smoker, then a redstone block, an iron nugget and a copper
 
 ## Quests
 
-A quest book with thirteen chapters and 104 quests, in order (Storage, Backpack, Disks, Power, Batteries, Fluids, Farms, More Farms, Mobs & Brews, Autocrafting, Tools, World Tweaks, Nexium), opened with the **Quests** button at the top of the
+A quest book with thirteen chapters and 103 quests, in order (Storage, Backpack, Disks, Power, Batteries, Fluids, Farms, More Farms, Mobs & Brews, Autocrafting, Tools, World Tweaks, Nexium), opened with the **Quests** button at the top of the
 Codex or the *Open Quests* key (no key until you pick one). Each quest asks you to make or have an item and counts what you have
 already done (crafting statistics, or what you hold). Every chapter is open from the start, but inside a chapter the quests go in order: a quest opens when every quest before it in its chapter is done (the first of a chapter is always open), and each chapter goes from the simplest things to the biggest. A quest finished before the quests were put in order stays finished. A quest finishes by itself when its goal is met, but its reward is collected by hand: the quest shows a **Claim** button in the book. Every quest gives
-1 random item from the mod, picked by weight (basic things come up often, the top ones rarely; the weights are in `data/nexium/quest_reward_weights.json`), never a Compressed block or a drawer, a disk or disk part, a barrel, an upgrade, a builder, a filter, a connector, the Level Emitter, the Import/Export Bus, the Conduit Scanner, a Fuel Rod or a Diamond Nugget. A player never gets the same reward item twice until the pool runs out (then the ordinary items start over); the farms are given only once ever. A tool or piece of armor is given with every enchantment it can take, at its top level (of enchantments that exclude each other, a random one; no curses). A quest can take a whole item tag instead of one item (the Drawer
+1 random item from the mod, picked by weight (basic things come up often, the top ones rarely, and only the quests of the last two chapters, World Tweaks and Nexium, can give the top ones; the weights are in `data/nexium/quest_reward_weights.json`), never a Compressed block or a drawer, a disk or disk part, a barrel, an upgrade, a builder, a filter, a connector, the Level Emitter, the Import/Export Bus, the Conduit Scanner, a Fuel Rod or a Diamond Nugget. A player never gets the same reward item twice until the pool runs out (then the ordinary items start over); the farms are given only once ever. A tool or piece of armor is given with every enchantment it can take, at its top level (of enchantments that exclude each other, a random one; no curses). A quest can take a whole item tag instead of one item (the Drawer
 quest takes a drawer of any wood or size). No recipe is ever locked, and **every Nexium recipe is put in your recipe book when you join
 a world** (and after a `/reload`). Progress is saved on the player. The quests are in `data/nexium/quests.json` in the mod.
 

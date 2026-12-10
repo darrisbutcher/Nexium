@@ -146,6 +146,31 @@ public class QuestGameTest {
         h.succeed();
     }
 
+    @GameTest(maxTicks = 100)
+    public void theTopItemsOnlyComeFromTheLastTwoChapters(GameTestHelper h) {
+        List<Chapter> chapters = QuestBook.chapters();
+        for (int i = 0; i < chapters.size(); i++) {
+            h.assertValueEqual(Quests.givesTopItems(i), i >= chapters.size() - 2, "chapter " + i + " of " + chapters.size());
+        }
+        Set<Item> top = Quests.topItems();
+        h.assertTrue(top.size() >= 20, "there are top items: " + top.size());
+        h.assertTrue(top.contains(ModItems.NEXIUM_INGOT) && top.contains(ModItems.NEXIUM_BLOCK), "Nexium is among them");
+        net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(13);
+        // The first chapter never gives one, over many more rewards than there are items (the ordinary ones start over)
+        ServerPlayer early = h.makeMockServerPlayerInLevel();
+        for (int r = 0; r < 1500; r++) {
+            for (ItemStack s : Quests.rollFor(early, random, chapters.getFirst())) h.assertTrue(!top.contains(s.getItem()), s + " is a top item from the first chapter");
+        }
+        // The last chapter does
+        ServerPlayer late = h.makeMockServerPlayerInLevel();
+        boolean gotOne = false;
+        for (int r = 0; r < 1500 && !gotOne; r++) {
+            for (ItemStack s : Quests.rollFor(late, random, chapters.getLast())) gotOne |= top.contains(s.getItem());
+        }
+        h.assertTrue(gotOne, "the last chapter gives top items");
+        h.succeed();
+    }
+
     @GameTest
     public void toolAndArmorRewardsHaveEveryEnchantment(GameTestHelper h) {
         var registries = h.getLevel().registryAccess();

@@ -64,16 +64,16 @@ public class NexusFurnaceScreen extends AbstractContainerScreen<NexusFurnaceMenu
         if (wanting == 0) {
             status = Component.translatable("screen.nexium.furnace.idle");
         } else if (working == 0) {
-            status = Component.translatable("screen.nexium.furnace.no_power", NexusFurnaceBlockEntity.ENERGY_PER_SLOT);
+            status = Component.translatable("screen.nexium.furnace.no_power", net.nexium.energy.MachineEnergy.shown(NexusFurnaceBlockEntity.BASE_ENERGY_PER_SLOT));
             colour = WARN;
         } else if (working < wanting) {
             status = Component.translatable("screen.nexium.furnace.low_power", working, wanting);
             colour = WARN;
         } else {
-            status = Component.translatable("screen.nexium.furnace.working", working, working * NexusFurnaceBlockEntity.ENERGY_PER_SLOT);
+            status = Component.translatable("screen.nexium.furnace.working", working, working * net.nexium.energy.MachineEnergy.shown(NexusFurnaceBlockEntity.BASE_ENERGY_PER_SLOT));
         }
         g.text(font, status, BAR_X, BAR_Y + BAR_H + 4, colour, false);
-        g.text(font, Component.translatable("screen.nexium.furnace.energy", number(menu.energy()), number(NexusFurnaceBlockEntity.CAPACITY)),
+        g.text(font, Component.translatable("screen.nexium.furnace.energy", number(menu.energy()), number(capacity())),
                 BAR_X, BAR_Y + BAR_H + 15, MUTED, false);
     }
 
@@ -104,7 +104,7 @@ public class NexusFurnaceScreen extends AbstractContainerScreen<NexusFurnaceMenu
         int bx = leftPos + BAR_X, by = topPos + BAR_Y;
         g.fill(bx - 1, by - 1, bx + BAR_W + 1, by + BAR_H + 1, SLOT_DARK);
         g.fill(bx, by, bx + BAR_W, by + BAR_H, SLOT_FILL);
-        int full = Math.round(BAR_W * Math.min(1.0F, (float) menu.energy() / NexusFurnaceBlockEntity.CAPACITY));
+        int full = Math.round(BAR_W * Math.min(1.0F, (float) menu.energy() / capacity()));
         if (full > 0) {
             g.fill(bx, by, bx + full, by + BAR_H, ENERGY);
             g.fill(bx, by, bx + full, by + 1, ENERGY_TOP);
@@ -117,8 +117,8 @@ public class NexusFurnaceScreen extends AbstractContainerScreen<NexusFurnaceMenu
         if (net.nexium.client.MachineCellUi.tip(g, font, hoveredSlot, menu.slots.getLast(), mouseX, mouseY)) return;
         if (isHovering(BAR_X, BAR_Y, BAR_W, BAR_H, mouseX, mouseY)) {
             net.nexium.client.Tooltips.show(g, font, List.of(
-                    Component.translatable("screen.nexium.furnace.energy", number(menu.energy()), number(NexusFurnaceBlockEntity.CAPACITY)),
-                    Component.translatable("screen.nexium.furnace.tip", NexusFurnaceBlockEntity.ENERGY_PER_SLOT,
+                    Component.translatable("screen.nexium.furnace.energy", number(menu.energy()), number(capacity())),
+                    Component.translatable("screen.nexium.furnace.tip", net.nexium.energy.MachineEnergy.shown(NexusFurnaceBlockEntity.BASE_ENERGY_PER_SLOT),
                             NexusFurnaceBlockEntity.COOK_TICKS / 20.0).withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
         }
     }
@@ -127,5 +127,10 @@ public class NexusFurnaceScreen extends AbstractContainerScreen<NexusFurnaceMenu
         g.fill(x - 1, y - 1, x + 17, y + 17, SLOT_DARK);
         g.fill(x, y, x + 17, y + 17, SLOT_LIGHT);
         g.fill(x, y, x + 16, y + 16, SLOT_FILL);
+    }
+
+    /** Ten seconds of energy for every slot, at the cost this client was told. */
+    private static long capacity() {
+        return (long) net.nexium.energy.MachineEnergy.shown(NexusFurnaceBlockEntity.BASE_ENERGY_PER_SLOT) * NexusFurnaceBlockEntity.SLOTS * 200;
     }
 }

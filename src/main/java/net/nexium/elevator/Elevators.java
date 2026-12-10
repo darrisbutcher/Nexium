@@ -62,8 +62,10 @@ public final class Elevators {
         ServerPlayNetworking.send(player, new ElevatorOpenPayload(pos, own, floors));
     }
 
+    /** Whether the elevator at pos (a position the client sent) is one this player may use: near enough, and checked in that order, because looking a block up far away would load its chunk. */
     private static boolean valid(ServerPlayer player, BlockPos pos) {
-        return isElevator(player.level(), pos) && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= REACH_SQR;
+        return player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= REACH_SQR
+                && player.level().hasChunkAt(pos) && isElevator(player.level(), pos);
     }
 
     /** Takes the player from the elevator at pos to the one at height y in the same column. Returns whether it worked. */

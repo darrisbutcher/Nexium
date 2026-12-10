@@ -1,5 +1,5 @@
 {
-  "_comment": "Quest reward weights: a reward item's chance is its weight over the total. 10 = basic things, 5 = mid-game things, 1 = the top ones. An item not listed counts as 5.",
+  "_comment": "Quest reward weights: a reward item's chance is its weight over the total. 10 = basic things, 5 = mid-game things, 1 = the top ones, which only come from the quests of the last two chapters. An item not listed counts as 5.",
   "weights": {
     "controller_slave": 10,
     "fluid_intake": 10,

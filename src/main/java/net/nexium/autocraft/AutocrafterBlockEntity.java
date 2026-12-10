@@ -36,19 +36,32 @@ import java.util.UUID;
 /**
  * The Autocrafter: a network block that holds up to {@value #SLOTS} encoded patterns and does what they say, on Nexus Energy, when
  * an {@link AutocraftingService} job asks it to. A crafting pattern is crafted here (it takes {@value #CRAFT_TICKS} ticks and
- * {@value #CRAFT_COST} NE a craft, up to {@value #MAX_BATCH} at a time) and the result goes back into the network. A processing
- * pattern pushes its inputs into a block next to the Autocrafter ({@value #PUSH_COST} NE a craft); what the machine makes has to
+ * {@value #BASE_CRAFT_COST} NE (x5 by default) a craft, up to {@value #MAX_BATCH} at a time) and the result goes back into the network. A processing
+ * pattern pushes its inputs into a block next to the Autocrafter ({@value #BASE_PUSH_COST} NE, x5 by default, a craft); what the machine makes has to
  * find its own way back to the network (an Import/Export Bus, a conduit).
  */
 public class AutocrafterBlockEntity extends BlockEntity implements ExtendedMenuProvider<BlockPos> {
     public static final int SLOTS = 27;
-    public static final long BUFFER = 20_000, CRAFT_COST = 100, PUSH_COST = 50;
+    /** The base energy it holds and what a craft and a push cost; what they really are is {@link #buffer()}, {@link #craftCost()} and {@link #pushCost()}, which the machine energy multiplier scales. */
+    public static final long BASE_BUFFER = 20_000, BASE_CRAFT_COST = 100, BASE_PUSH_COST = 50;
+
+    public static long buffer() {
+        return net.nexium.energy.MachineEnergy.scale(BASE_BUFFER);
+    }
+
+    public static long craftCost() {
+        return net.nexium.energy.MachineEnergy.scale(BASE_CRAFT_COST);
+    }
+
+    public static long pushCost() {
+        return net.nexium.energy.MachineEnergy.scale(BASE_PUSH_COST);
+    }
     public static final int CRAFT_TICKS = 10, MAX_BATCH = 8;
 
     /** Why a start did not happen. */
     public enum Start { STARTED, BUSY, NO_ENERGY, NO_ITEMS, NO_MACHINE, BAD_PATTERN }
 
-    private final EnergyBuffer energy = EnergyBuffer.machine(BUFFER, this::setChanged);
+    private final EnergyBuffer energy = EnergyBuffer.machine(buffer(), this::setChanged);
     private final SimpleContainer patterns = new SimpleContainer(SLOTS) {
         @Override public void setChanged() {
             super.setChanged();
@@ -158,12 +171,12 @@ public class AutocrafterBlockEntity extends BlockEntity implements ExtendedMenuP
         }
         if (found == null) return Start.BAD_PATTERN;
         var recipe = java.util.Optional.of(found);
-        long affordable = energy.stored() / CRAFT_COST;
+        long affordable = energy.stored() / craftCost();
         if (affordable <= 0) return Start.NO_ENERGY;
         long crafts = Math.min(Math.min(wanted, MAX_BATCH), affordable);
         for (; crafts >= 1; crafts = crafts > 1 ? 1 : 0) {
             if (extractInputs(net, pattern, crafts)) {
-                energy.remove(crafts * CRAFT_COST, false);
+                energy.remove(crafts * craftCost(), false);
                 ItemStack made = result.copy();
                 made.setCount((int) (made.getCount() * crafts));
                 pending.add(made);
@@ -206,7 +219,7 @@ public class AutocrafterBlockEntity extends BlockEntity implements ExtendedMenuP
         long limit = Math.min(wanted, MAX_BATCH);
         Start why = Start.STARTED;
         for (int n = 0; n < limit; n++) {
-            if (energy.stored() < PUSH_COST) {
+            if (energy.stored() < pushCost()) {
                 why = Start.NO_ENERGY;
                 break;
             }
@@ -214,7 +227,7 @@ public class AutocrafterBlockEntity extends BlockEntity implements ExtendedMenuP
                 why = Start.NO_ITEMS;
                 break;
             }
-            energy.remove(PUSH_COST, false);
+            energy.remove(pushCost(), false);
             started++;
         }
         if (started > 0) {

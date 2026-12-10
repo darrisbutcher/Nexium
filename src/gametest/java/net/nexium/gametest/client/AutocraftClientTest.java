@@ -62,7 +62,7 @@ public class AutocraftClientTest implements FabricClientGameTest {
                 crafter.patterns().setItem(1, pattern(grid(Items.OAK_PLANKS, null, null, Items.OAK_PLANKS), new ItemStack(Items.STICK, 4)));
                 crafter.patterns().setItem(2, pattern(grid(Items.COBBLESTONE, Items.COBBLESTONE, Items.COBBLESTONE, Items.COBBLESTONE, null, Items.COBBLESTONE,
                         Items.COBBLESTONE, Items.COBBLESTONE, Items.COBBLESTONE), new ItemStack(Items.FURNACE)));
-                crafter.energy().set(AutocrafterBlockEntity.BUFFER);
+                crafter.energy().set(AutocrafterBlockEntity.buffer());
                 level.setBlockAndUpdate(base[0].offset(1, 0, 4), ModBlocks.IRON_BATTERY.defaultBlockState());
                 // The encoder shows the sticks recipe, as a player would have laid it out
                 var encoder = (net.nexium.autocraft.PatternEncoderBlockEntity) level.getBlockEntity(base[0].offset(-2, 0, 3));

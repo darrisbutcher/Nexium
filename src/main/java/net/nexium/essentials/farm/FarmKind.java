@@ -82,12 +82,22 @@ public enum FarmKind {
 
     public boolean hasInput() { return input != Input.NONE; }
 
-    /** Nexus Energy the farm uses each tick it works: 20 for the farms that keep mobs, 10 for those that grow or make blocks. */
-    public int energyPerTick() {
+    /** The base Nexus Energy a tick the farm uses while it works: 20 for the farms that keep mobs, 10 for those that grow or make blocks. */
+    public int baseEnergyPerTick() {
         return switch (this) {
             case SUGAR_CANE, BAMBOO, NETHER_WART, CROP, GOURD, GENERATOR, MOSS, TREE -> 10;
             default -> 20;
         };
+    }
+
+    /** Nexus Energy the farm uses each tick it works: the base cost times the machine energy multiplier (x5 by default). */
+    public int energyPerTick() {
+        return net.nexium.energy.MachineEnergy.scale(baseEnergyPerTick());
+    }
+
+    /** The same as a screen shows it: with the multiplier the server told this client. */
+    public int shownEnergyPerTick() {
+        return net.nexium.energy.MachineEnergy.shown(baseEnergyPerTick());
     }
 
     /** Empty output slots a cycle needs, so its drops always fit. */

@@ -105,7 +105,7 @@ public class FreezerMenu extends AbstractContainerMenu {
     public FreezerMode mode() { return FreezerMode.byOrdinal(data.get(D_MODE)); }
     /** Water in the tank, in millibuckets. */
     public int waterMilli() { return data.get(D_WATER); }
-    /** The overclock level: 0 off, 1 is 2x, 2 is 4x, 3 is 8x. */
+    /** The overclock level: 0 off, 1 is 2x, 2 is 4x, 3 is 8x, 4 is 16x, 5 is 32x. */
     public int overclock() { return net.nexium.essentials.farm.Overclock.clamp(data.get(D_OVERCLOCK)); }
 
     /** Whether the machine is switched off. */

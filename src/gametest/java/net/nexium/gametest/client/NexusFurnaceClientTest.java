@@ -29,7 +29,7 @@ public class NexusFurnaceClientTest implements FabricClientGameTest {
                 at[0] = player.blockPosition().offset(2, 0, 2);
                 player.level().setBlockAndUpdate(at[0], ModBlocks.NEXUS_FURNACE.defaultBlockState());
                 var furnace = (NexusFurnaceBlockEntity) player.level().getBlockEntity(at[0]);
-                furnace.energy().set(NexusFurnaceBlockEntity.CAPACITY / 2);
+                furnace.energy().set(NexusFurnaceBlockEntity.capacity() / 2);
                 player.openMenu(furnace);
             });
             ctx.waitTicks(10);

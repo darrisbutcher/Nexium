@@ -22,7 +22,7 @@ public class AutocrafterScreen extends BaseScreen<AutocrafterMenu> {
     @Override
     protected void renderExtraBg(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         if (!menu.getSlot(AutocrafterBlockEntity.SLOTS).hasItem()) net.nexium.client.MachineCellUi.hint(g, leftPos + AutocrafterMenu.CELL_X, topPos + AutocrafterMenu.CELL_Y);
-        g.text(font, Component.literal(Fmt.compact(menu.stored()) + " / " + Fmt.compact(AutocrafterBlockEntity.BUFFER) + " NE"),
+        g.text(font, Component.literal(Fmt.compact(menu.stored()) + " / " + Fmt.compact(net.nexium.energy.MachineEnergy.shown(AutocrafterBlockEntity.BASE_BUFFER)) + " NE"),
                 leftPos + 8, topPos + 80, 0xFF55D86B, false);
     }
 }

@@ -86,11 +86,23 @@ public final class Quests {
         enabled = on;
     }
 
+    /** The fewest ticks between two refreshes one player may ask for, and when each last asked. */
+    private static final int REFRESH_TICKS = 3;
+    private static final java.util.Map<java.util.UUID, Integer> LAST_REFRESH = new java.util.HashMap<>();
+
     public static void init() {
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay().register(QuestStatePayload.TYPE, QuestStatePayload.STREAM_CODEC);
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(QuestRequestPayload.TYPE, QuestRequestPayload.STREAM_CODEC);
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> LAST_REFRESH.remove(handler.getPlayer().getUUID()));
         ServerPlayNetworking.registerGlobalReceiver(QuestRequestPayload.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
+            // Every refresh rechecks every quest and sends the whole book, so a modified client asking each tick is answered at most every few ticks.
+            // A claim always goes through (it is one quest, and cheap)
+            if (payload.claim().isEmpty()) {
+                int now = player.level().getServer().getTickCount();
+                Integer last = LAST_REFRESH.put(player.getUUID(), now);
+                if (last != null && now - last < REFRESH_TICKS) return;
+            }
             check(player);
             if (!payload.claim().isEmpty()) claim(player, payload.claim());
             send(player, payload.open());
@@ -203,7 +215,7 @@ public final class Quests {
     /** Gives the random items for a finished quest and says so in chat. */
     private static void reward(ServerPlayer player, Chapter chapter, Quest quest) {
         RandomSource random = player.getRandom();
-        List<ItemStack> given = rollFor(player, random);
+        List<ItemStack> given = rollFor(player, random, chapter);
         Component list = Component.empty();
         for (int i = 0; i < given.size(); i++) {
             ItemStack stack = given.get(i);
@@ -219,6 +231,21 @@ public final class Quests {
 
     /** How many items a quest gives. */
     public static final int REWARD_ITEMS = 1;
+
+    /** How many of the book's last chapters give the top items (the ones that weigh 1). The chapters before them never do. */
+    public static final int TOP_CHAPTERS = 2;
+
+    /** Whether the quests of the chapter at this place in the book (counting from 0) may give the top items. */
+    public static boolean givesTopItems(int chapterIndex) {
+        return chapterIndex >= QuestBook.chapters().size() - TOP_CHAPTERS;
+    }
+
+    /** The top items of the pool: the ones that weigh 1, the least. */
+    public static Set<Item> topItems() {
+        Set<Item> out = new java.util.HashSet<>();
+        for (var e : rewardWeights().entrySet()) if (e.getValue() <= 1) out.add(e.getKey());
+        return out;
+    }
 
     /** The weight of an item that the data file does not list. */
     public static final int DEFAULT_WEIGHT = 5;
@@ -322,12 +349,28 @@ public final class Quests {
         if (aiot) net.nexium.aiot.AiotEnchanting.normalize(stack, null);
     }
 
-    /** Rolls a reward for a player from the items they have not received, and remembers it. */
+    /** Rolls the reward of a finished quest of this chapter: the top items only come from the last {@value #TOP_CHAPTERS} chapters. */
+    public static List<ItemStack> rollFor(ServerPlayer player, RandomSource random, Chapter chapter) {
+        return rollFor(player, random, givesTopItems(QuestBook.chapters().indexOf(chapter)));
+    }
+
+    /** Rolls a reward for a player from the whole pool, the top items too (see {@link #rollFor(ServerPlayer, RandomSource, boolean)}). */
     public static List<ItemStack> rollFor(ServerPlayer player, RandomSource random) {
+        return rollFor(player, random, true);
+    }
+
+    /**
+     * Rolls a reward for a player from the items they have not received, and remembers it. {@code topItems} says whether the quest's
+     * chapter may give the top items (see {@link #givesTopItems}): when it may not, they are left out of the roll.
+     */
+    public static List<ItemStack> rollFor(ServerPlayer player, RandomSource random, boolean topItems) {
         Set<Item> received = receivedItems(player);
-        long ordinaryLeft = rewardPool().stream().filter(i -> !isFarm(i) && !received.contains(i)).count();
+        Set<Item> barred = topItems ? Set.of() : topItems();
+        long ordinaryLeft = rewardPool().stream().filter(i -> !isFarm(i) && !received.contains(i) && !barred.contains(i)).count();
         if (ordinaryLeft < REWARD_ITEMS) received.removeIf(i -> !isFarm(i));
-        List<ItemStack> given = rollDistinct(random, REWARD_ITEMS, received);
+        Set<Item> skip = new java.util.HashSet<>(received);
+        skip.addAll(barred);
+        List<ItemStack> given = rollDistinct(random, REWARD_ITEMS, skip);
         for (ItemStack s : given) received.add(s.getItem());
         player.setAttached(RECEIVED, received.stream().map(i -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i).toString()).sorted().toList());
         return given;
