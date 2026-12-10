@@ -309,6 +309,9 @@ public class AutocrafterBlockEntity extends BlockEntity implements ExtendedMenuP
         output.store("pending", ItemStack.OPTIONAL_CODEC.listOf(), new ArrayList<>(pending));
         output.putInt("pending_crafts", pendingCrafts);
         output.putInt("ticks_left", ticksLeft);
+        // So a job that was waiting for this craft still gets its count after a restart
+        output.putInt("completed", completed);
+        if (job != null) output.store("job", net.minecraft.core.UUIDUtil.CODEC, job);
     }
 
     @Override
@@ -323,5 +326,7 @@ public class AutocrafterBlockEntity extends BlockEntity implements ExtendedMenuP
         pending.removeIf(ItemStack::isEmpty);
         pendingCrafts = input.getIntOr("pending_crafts", 0);
         ticksLeft = input.getIntOr("ticks_left", 0);
+        completed = Math.max(0, input.getIntOr("completed", 0));
+        job = input.read("job", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
     }
 }

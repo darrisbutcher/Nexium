@@ -25,8 +25,8 @@ import java.util.UUID;
 
 /**
  * Plans craft requests and runs the jobs they become. A job is a list of pattern runs, ingredients first; each tick it asks the
- * Autocrafter that holds the pattern to do the next piece. Jobs are kept in memory (a restart forgets them; whatever an
- * Autocrafter was in the middle of still finishes). Everything is looked up through the network a request was made on.
+ * Autocrafter that holds the pattern to do the next piece. Running jobs are saved with the world ({@link AutocraftJobsData}), so a
+ * restart or a crash carries them on where they were. Everything is looked up through the network a request was made on.
  */
 public final class AutocraftingService {
     /** Ticks a job may make no progress before it gives up (five minutes). */
@@ -47,7 +47,7 @@ public final class AutocraftingService {
     public record Info(UUID id, ItemStack target, long done, long total, String status, boolean finished) {}
 
     public static final class Job {
-        final UUID id = UUID.randomUUID();
+        final UUID id;
         final ResourceKey<Level> dimension;
         final BlockPos anchor;
         final ItemStack target;
@@ -58,10 +58,21 @@ public final class AutocraftingService {
         boolean finished;
 
         Job(ResourceKey<Level> dimension, BlockPos anchor, ItemStack target, UUID owner) {
+            this(UUID.randomUUID(), dimension, anchor, target, owner);
+        }
+
+        Job(UUID id, ResourceKey<Level> dimension, BlockPos anchor, ItemStack target, UUID owner) {
+            this.id = id;
             this.dimension = dimension;
             this.anchor = anchor;
             this.target = target;
             this.owner = owner;
+        }
+
+        AutocraftJobsData.SavedJob save() {
+            List<AutocraftJobsData.SavedStep> saved = new ArrayList<>();
+            for (StepState s : steps) saved.add(new AutocraftJobsData.SavedStep(s.step, s.started, s.done, s.baseline));
+            return new AutocraftJobsData.SavedJob(id, dimension, anchor, target, owner, saved, index, idle, status);
         }
 
         long total() {
@@ -81,7 +92,50 @@ public final class AutocraftingService {
 
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register(AutocraftingService::tick);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> JOBS.clear());
+        ServerLifecycleEvents.SERVER_STARTED.register(AutocraftJobsData::load);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            JOBS.clear();
+            AutocraftJobsData.unload();
+        });
+    }
+
+    // ---------------------------------------------------------------- saving
+
+    /** The jobs still running, as they are saved (a finished job is not worth carrying over a restart). */
+    static List<AutocraftJobsData.SavedJob> snapshot() {
+        List<AutocraftJobsData.SavedJob> out = new ArrayList<>();
+        for (Job job : JOBS.values()) if (!job.finished) out.add(job.save());
+        return out;
+    }
+
+    /** Puts saved jobs back, replacing whatever is running (it is the world's own list that was loaded). */
+    static void restore(List<AutocraftJobsData.SavedJob> saved) {
+        JOBS.clear();
+        for (AutocraftJobsData.SavedJob s : saved) {
+            if (s.steps().isEmpty() || s.target().isEmpty()) continue;
+            Job job = new Job(s.id(), s.dimension(), s.anchor(), s.target().copy(), s.owner());
+            for (AutocraftJobsData.SavedStep step : s.steps()) {
+                StepState state = new StepState(step.step());
+                state.started = Math.max(0, step.started());
+                state.done = Math.max(0, step.done());
+                state.baseline = step.baseline();
+                job.steps.add(state);
+            }
+            job.index = Math.max(0, Math.min(job.steps.size(), s.index()));
+            job.idle = Math.max(0, s.idle());
+            job.status = s.status();
+            JOBS.put(job.id, job);
+        }
+    }
+
+    /** Drops every job from memory without touching what is saved (a server stopping, or a test pretending it did). */
+    static void forget() {
+        JOBS.clear();
+    }
+
+    /** What a restart does to the jobs in memory (for tests): they are gone until the saved data is loaded again. */
+    public static void forgetForTest() {
+        forget();
     }
 
     // ---------------------------------------------------------------- patterns and plans
@@ -120,6 +174,7 @@ public final class AutocraftingService {
         Job job = new Job(level.dimension(), anchor.immutable(), shown, player == null ? new UUID(0, 0) : player.getUUID());
         for (Step step : plan.steps()) job.steps.add(new StepState(step));
         JOBS.put(job.id, job);
+        AutocraftJobsData.changed();
         return job;
     }
 
@@ -155,25 +210,35 @@ public final class AutocraftingService {
         job.finished = true;
         job.status = status;
         job.finishedFor = 0;
+        AutocraftJobsData.changed();
     }
 
     private static void tick(MinecraftServer server) {
         if (JOBS.isEmpty()) return;
         var it = JOBS.values().iterator();
+        boolean running = false;
         while (it.hasNext()) {
             Job job = it.next();
             if (job.finished) {
                 if (++job.finishedFor > LINGER) it.remove();
                 continue;
             }
+            running = true;
             ServerLevel level = server.getLevel(job.dimension);
             if (level == null) continue;
             run(server, level, job);
         }
+        // A running job moves a little every tick: the next save writes where it got to
+        if (running) AutocraftJobsData.changed();
     }
 
     private static void run(MinecraftServer server, ServerLevel level, Job job) {
-        StorageNetwork net = level.hasChunkAt(job.anchor) ? StorageNetwork.find(level, job.anchor) : null;
+        if (!level.hasChunkAt(job.anchor)) {
+            // Nobody is near and nothing keeps the chunk loaded (or the world has only just started): wait, without the clock running
+            job.status = "no_network";
+            return;
+        }
+        StorageNetwork net = StorageNetwork.find(level, job.anchor);
         if (net == null) {
             job.status = "no_network";
             if (++job.idle > TIMEOUT) finish(job, "failed_network");

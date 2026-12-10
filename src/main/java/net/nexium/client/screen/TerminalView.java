@@ -26,6 +26,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.nexium.terminal.TerminalActionPayload;
 import net.nexium.terminal.TerminalMenu;
+import net.nexium.terminal.TerminalQuery;
 import net.nexium.terminal.TerminalSyncPayload;
 import net.nexium.util.Fmt;
 import org.jetbrains.annotations.Nullable;
@@ -84,6 +85,7 @@ final class TerminalView {
         search = new EditBox(font, 0, 0, 54, 11, Component.translatable("screen.nexium.search"));
         search.setMaxLength(50);
         search.setBordered(true);
+        search.setTooltip(Tooltip.create(Component.translatable("screen.nexium.search.tip")));
         search.setValue(query);
         // Opening with an empty search takes the recipe viewer's, so both start the same
         String viewer = syncing() ? RecipeViewerSearch.get() : null;
@@ -127,20 +129,15 @@ final class TerminalView {
         String q = search == null ? "" : search.getValue().toLowerCase(Locale.ROOT).trim();
         lastQuery = q;
         seenRevision = menu.clientRevision();
-        boolean mod = q.startsWith("@");
-        String term = mod ? q.substring(1) : q;
+        TerminalQuery query = TerminalQuery.parse(q);
 
         List<TerminalSyncPayload.FluidEntry> fluids = new ArrayList<>();
         for (TerminalSyncPayload.FluidEntry e : menu.clientFluids()) {
-            String text = mod ? BuiltInRegistries.FLUID.getKey(e.fluid()).getNamespace()
-                    : fluidName(e.fluid()).getString().toLowerCase(Locale.ROOT);
-            if (term.isEmpty() || text.contains(term)) fluids.add(e);
+            if (query.isEmpty() || query.matches(new FluidSubject(e.fluid()))) fluids.add(e);
         }
         List<TerminalSyncPayload.ItemEntry> items = new ArrayList<>();
         for (TerminalSyncPayload.ItemEntry e : menu.clientItems()) {
-            String text = mod ? BuiltInRegistries.ITEM.getKey(e.stack().getItem()).getNamespace()
-                    : e.stack().getHoverName().getString().toLowerCase(Locale.ROOT);
-            if (term.isEmpty() || text.contains(term)) items.add(e);
+            if (query.isEmpty() || query.matches(new ItemSubject(e.stack()))) items.add(e);
         }
         Comparator<TerminalSyncPayload.FluidEntry> fluidOrder = Comparator.comparingLong(TerminalSyncPayload.FluidEntry::amount);
         // Counts read biggest-first when descending; names and mods read A-Z when descending
@@ -155,6 +152,99 @@ final class TerminalView {
         for (TerminalSyncPayload.FluidEntry f : fluids) visible.add(new Entry(f, null));
         for (TerminalSyncPayload.ItemEntry i : items) visible.add(new Entry(null, i));
         scroll = Math.min(scroll, maxScroll());
+    }
+
+    /** What the search words look at for one item: the tags and the tooltip are only worked out if a word asks. */
+    private final class ItemSubject implements TerminalQuery.Subject {
+        private final ItemStack stack;
+        private String name;
+
+        ItemSubject(ItemStack stack) {
+            this.stack = stack;
+        }
+
+        @Override
+        public String name() {
+            if (name == null) name = stack.getHoverName().getString().toLowerCase(Locale.ROOT);
+            return name;
+        }
+
+        @Override
+        public String namespace() {
+            return BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
+        }
+
+        @Override
+        public boolean hasTag(String text) {
+            return stack.typeHolder().tags().anyMatch(tag -> tag.location().toString().contains(text));
+        }
+
+        @Override
+        public boolean tooltipHas(String text) {
+            return tooltipText(stack).contains(text);
+        }
+    }
+
+    /** The same for a fluid, whose tooltip is its name. */
+    private static final class FluidSubject implements TerminalQuery.Subject {
+        private final Fluid fluid;
+
+        FluidSubject(Fluid fluid) {
+            this.fluid = fluid;
+        }
+
+        @Override
+        public String name() {
+            return fluidName(fluid).getString().toLowerCase(Locale.ROOT);
+        }
+
+        @Override
+        public String namespace() {
+            return BuiltInRegistries.FLUID.getKey(fluid).getNamespace();
+        }
+
+        @Override
+        public boolean hasTag(String text) {
+            return BuiltInRegistries.FLUID.wrapAsHolder(fluid).tags().anyMatch(tag -> tag.location().toString().contains(text));
+        }
+
+        @Override
+        public boolean tooltipHas(String text) {
+            return name().contains(text);
+        }
+    }
+
+    /** An item and its components as a map key. */
+    private record StackKey(ItemStack stack) {
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof StackKey key && ItemStack.isSameItemSameComponents(stack, key.stack);
+        }
+
+        @Override
+        public int hashCode() {
+            return ItemStack.hashItemAndComponents(stack);
+        }
+    }
+
+    /** Tooltips are slow to build (enchantments, potions, attributes), so a "$" search keeps what it has built while the screen is open. */
+    private final java.util.Map<StackKey, String> tooltips = new java.util.HashMap<>();
+    private static final int MAX_CACHED_TOOLTIPS = 20_000;
+
+    /** All the lines of an item's tooltip, lower case, one per line. */
+    private String tooltipText(ItemStack stack) {
+        StackKey key = new StackKey(stack.copyWithCount(1));
+        String text = tooltips.get(key);
+        if (text == null) {
+            StringBuilder lines = new StringBuilder();
+            for (Component line : net.minecraft.client.gui.screens.Screen.getTooltipFromItem(Minecraft.getInstance(), key.stack())) {
+                lines.append(line.getString().toLowerCase(Locale.ROOT)).append('\n');
+            }
+            text = lines.toString();
+            if (tooltips.size() >= MAX_CACHED_TOOLTIPS) tooltips.clear();
+            tooltips.put(key, text);
+        }
+        return text;
     }
 
     private int maxScroll() {

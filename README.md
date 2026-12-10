@@ -90,7 +90,7 @@ on). What is inside stays inside.
   filter, speed upgrades and redstone setting apply. This replaces the **Import/Export Bus**, which can no longer be made: one in a world turns into a Tier 2 Item, Fluid and Energy
   Conduit whose side on its old face is set to Net, with its filter (a filtered bus keeps the filter on the item side and leaves the fluid side off).
 * **Level Emitter**: a redstone signal while the network holds at least (or fewer than) an amount of one item or fluid.
-* **Crafting Terminal**: items and fluids in one grid with search (`@modname` filters by mod) and sorting (A to Z to start with; the button cycles name, count and mod), a network
+* **Crafting Terminal**: items and fluids in one grid with search (words work together; `@mod` filters by mod, `#tag` by item tag, `$text` by tooltip text, a leading `-` leaves matches out, quotes keep a phrase together) and sorting (A to Z to start with; the button cycles name, count and mod), a network
   fill bar, the vanilla recipe book, and a red **X** that empties the crafting grid. Hovering an item lists the drawers, disks and chests that hold it, and the **Inv / Net** button picks whether crafted items go to your inventory or the network (per player; your inventory if the network is full). **Shift-clicking the result** crafts
   until the network's ingredients run out, but at most **2 stacks of the result per click** (click again for more), so one
   click cannot empty the network. JEI / REI "+" fills the grid from
