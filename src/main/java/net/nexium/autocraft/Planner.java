@@ -1,5 +1,7 @@
 package net.nexium.autocraft;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.minecraft.core.BlockPos;
 
@@ -20,10 +22,21 @@ public final class Planner {
     public static final long MAX_CRAFTS = 20_000;
 
     /** One pattern in one Autocrafter slot. */
-    public record PatternRef(BlockPos crafter, int slot, Pattern pattern) {}
+    public record PatternRef(BlockPos crafter, int slot, Pattern pattern) {
+        public static final Codec<PatternRef> CODEC = RecordCodecBuilder.create(i -> i.group(
+                BlockPos.CODEC.fieldOf("crafter").forGetter(PatternRef::crafter),
+                Codec.INT.fieldOf("slot").forGetter(PatternRef::slot),
+                Pattern.CODEC.fieldOf("pattern").forGetter(PatternRef::pattern)
+        ).apply(i, PatternRef::new));
+    }
 
     /** Run {@code ref} {@code crafts} times. */
-    public record Step(PatternRef ref, long crafts) {}
+    public record Step(PatternRef ref, long crafts) {
+        public static final Codec<Step> CODEC = RecordCodecBuilder.create(i -> i.group(
+                PatternRef.CODEC.fieldOf("ref").forGetter(Step::ref),
+                Codec.LONG.fieldOf("crafts").forGetter(Step::crafts)
+        ).apply(i, Step::new));
+    }
 
     /**
      * @param steps   the pattern runs, ingredients first

@@ -4,13 +4,17 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.nexium.autocraft.AutocraftJobsData;
 import net.nexium.autocraft.AutocrafterBlockEntity;
 import net.nexium.autocraft.AutocraftingService;
 import net.nexium.autocraft.Pattern;
@@ -99,6 +103,74 @@ public class AutocraftGameTest {
             h.assertValueEqual(net.countItem(ItemVariant.of(Items.OAK_LOG)), 0L, "the log was used");
             h.assertTrue(crafter.energy().stored() < AutocrafterBlockEntity.buffer(), "crafting used energy");
         });
+    }
+
+    /** The chain of recipes, but the world is "restarted" a few ticks in: the job is written, forgotten and loaded again, and still finishes. */
+    @GameTest(maxTicks = 200)
+    public void aJobCarriesOnAfterARestart(GameTestHelper h) {
+        h.setBlock(TERMINAL, ModBlocks.CRAFTING_TERMINAL);
+        h.setBlock(CRAFTER, ModBlocks.AUTOCRAFTER);
+        h.setBlock(DRIVE, ModBlocks.DISK_DRIVE);
+        h.getBlockEntity(DRIVE, net.nexium.disk.DiskDriveBlockEntity.class).disks().setItem(0, new ItemStack(ModItems.STORAGE_DISKS.get(net.nexium.disk.DiskTier.K16)));
+        AutocrafterBlockEntity crafter = h.getBlockEntity(CRAFTER, AutocrafterBlockEntity.class);
+        crafter.patterns().setItem(0, patternItem(sticksFromPlanks()));
+        crafter.patterns().setItem(1, patternItem(planksFromLog()));
+        crafter.energy().set(AutocrafterBlockEntity.buffer());
+        StorageNetwork.clearCache();
+        StorageNetwork net = StorageNetwork.find(h.getLevel(), h.absolutePos(TERMINAL));
+        try (Transaction tx = Transaction.openOuter()) {
+            net.insertItem(ItemVariant.of(Items.OAK_LOG), 1, tx);
+            tx.commit();
+        }
+        ServerLevel level = h.getLevel();
+        Planner.Plan plan = AutocraftingService.plan(level, net, ItemVariant.of(Items.STICK), 4);
+        h.assertTrue(plan.ok(), "the plan works");
+        UUID id = AutocraftingService.start(level, h.absolutePos(TERMINAL), null, ItemVariant.of(Items.STICK), 4, plan).id();
+        h.runAfterDelay(12, () -> {
+            var server = level.getServer();
+            var codec = AutocraftJobsData.TYPE.codec();
+            var ops = RegistryOps.create(NbtOps.INSTANCE, server.registryAccess());
+            var data = server.overworld().getDataStorage().computeIfAbsent(AutocraftJobsData.TYPE);
+            h.assertTrue(AutocraftingService.job(id) != null, "the job is running");
+            var saved = codec.encodeStart(ops, data).getOrThrow();
+            // The server stops: memory forgets the job, and nothing else knows about it but what was written
+            AutocraftingService.forgetForTest();
+            h.assertTrue(AutocraftingService.job(id) == null, "a restart forgets what was in memory");
+            codec.parse(ops, saved).getOrThrow();
+            h.assertTrue(AutocraftingService.job(id) != null, "the saved job is back");
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(net.countItem(ItemVariant.of(Items.STICK)) >= 4, "the four sticks still arrive");
+            h.assertValueEqual(net.countItem(ItemVariant.of(Items.OAK_LOG)), 0L, "the log was used");
+        });
+    }
+
+    /** An Autocrafter in the middle of a craft remembers which job it is for and what it finished, so that job gets its count after a restart. */
+    @GameTest
+    public void anAutocrafterRemembersItsJob(GameTestHelper h) {
+        h.setBlock(TERMINAL, ModBlocks.CRAFTING_TERMINAL);
+        h.setBlock(CRAFTER, ModBlocks.AUTOCRAFTER);
+        h.setBlock(DRIVE, ModBlocks.DISK_DRIVE);
+        h.getBlockEntity(DRIVE, net.nexium.disk.DiskDriveBlockEntity.class).disks().setItem(0, new ItemStack(ModItems.STORAGE_DISKS.get(net.nexium.disk.DiskTier.K16)));
+        AutocrafterBlockEntity crafter = h.getBlockEntity(CRAFTER, AutocrafterBlockEntity.class);
+        crafter.patterns().setItem(0, patternItem(planksFromLog()));
+        crafter.energy().set(AutocrafterBlockEntity.buffer());
+        StorageNetwork.clearCache();
+        StorageNetwork net = StorageNetwork.find(h.getLevel(), h.absolutePos(TERMINAL));
+        try (Transaction tx = Transaction.openOuter()) {
+            net.insertItem(ItemVariant.of(Items.OAK_LOG), 2, tx);
+            tx.commit();
+        }
+        UUID job = UUID.randomUUID();
+        h.assertValueEqual(crafter.startCrafting(h.getLevel(), net, crafter.pattern(0), 2, job), AutocrafterBlockEntity.Start.STARTED, "the craft starts");
+        var registries = h.getLevel().registryAccess();
+        var tag = crafter.saveWithFullMetadata(registries);
+        var loaded = BlockEntity.loadStatic(h.absolutePos(CRAFTER), crafter.getBlockState(), tag, registries);
+        h.assertTrue(loaded instanceof AutocrafterBlockEntity, "it loads again");
+        AutocrafterBlockEntity again = (AutocrafterBlockEntity) loaded;
+        h.assertValueEqual(again.job(), job, "it still knows which job the craft is for");
+        h.assertTrue(again.busy(), "and that it is in the middle of it");
+        h.succeed();
     }
 
     @GameTest
