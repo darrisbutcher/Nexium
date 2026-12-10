@@ -1,13 +1,14 @@
 package net.nexium.essentials.farm;
 
 /**
- * The overclock setting of a farm: off, 2x, 4x or 8x. A farm on a setting does that many ticks of work each tick and
- * uses that many times the energy, so a cycle costs the same energy at any speed. Short of energy it still works,
- * as fast as what it holds can pay for. Its energy buffer grows with the setting to keep holding ten seconds' worth.
+ * The overclock setting of a farm: off, 2x, 4x, 8x, 16x or 32x. A farm on a setting does that many ticks of work each
+ * tick and uses that many times the energy, so a cycle costs the same energy at any speed. Short of energy it still
+ * works, as fast as what it holds can pay for. Its energy buffer grows with the setting to keep holding ten seconds'
+ * worth.
  */
 public final class Overclock {
-    /** Off, 2x, 4x and 8x. */
-    public static final int LEVELS = 4;
+    /** Off, 2x, 4x, 8x, 16x and 32x. */
+    public static final int LEVELS = 6;
     public static final int MAX_LEVEL = LEVELS - 1;
     public static final int MAX_MULTIPLIER = 1 << MAX_LEVEL;
 
@@ -16,7 +17,7 @@ public final class Overclock {
         return Math.max(0, Math.min(MAX_LEVEL, level));
     }
 
-    /** Ticks of work done each tick on this level: 1, 2, 4 or 8. */
+    /** Ticks of work done each tick on this level: 1, 2, 4, 8, 16 or 32. */
     public static int multiplier(int level) {
         return 1 << clamp(level);
     }

@@ -1,13 +1,14 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "nexium:charge_keeping_shaped",
   "category": "misc",
   "key": {
     "I": "minecraft:iron_nugget",
+    "B": "nexium:iron_battery",
     "R": "minecraft:redstone"
   },
   "pattern": [
     " I ",
-    "IRI",
+    "IBI",
     "IRI"
   ],
   "result": {

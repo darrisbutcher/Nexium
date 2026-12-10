@@ -339,25 +339,27 @@ public class FarmGameTest {
     @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 20)
     public void farmsNeedPower(GameTestHelper h) {
         FarmBlockEntity cane = farm(h, FarmKind.SUGAR_CANE);
-        h.assertValueEqual(FarmKind.SUGAR_CANE.energyPerTick(), 10, "a plant farm uses 10 NE a tick");
-        h.assertValueEqual(FarmKind.MONSTER.energyPerTick(), 20, "a mob farm uses 20");
+        int multiplier = net.nexium.energy.MachineEnergy.multiplier();
+        long perTick = FarmKind.SUGAR_CANE.energyPerTick();
+        h.assertValueEqual(FarmKind.SUGAR_CANE.energyPerTick(), 10 * multiplier, "a plant farm uses 10 NE a tick at the base cost, times the machine energy multiplier");
+        h.assertValueEqual(FarmKind.MONSTER.energyPerTick(), 20 * multiplier, "a mob farm uses 20, times the same");
         // With no energy it waits
         for (int i = 0; i < 50; i++) FarmBlockEntity.serverTick(h.getLevel(), cane.getBlockPos(), cane.getBlockState(), cane);
         h.assertValueEqual(cane.progress(), 0, "no work without power");
         h.assertTrue(cane.isUnpowered(), "and it says so");
-        // 100 NE is 10 ticks of work, then it waits again
-        h.assertValueEqual(cane.energy().insert(100, false), 100L, "energy goes in from outside");
+        // 10 ticks' worth of energy is 10 ticks of work, then it waits again
+        h.assertValueEqual(cane.energy().insert(perTick * 10, false), perTick * 10, "energy goes in from outside");
         for (int i = 0; i < 50; i++) FarmBlockEntity.serverTick(h.getLevel(), cane.getBlockPos(), cane.getBlockState(), cane);
-        h.assertValueEqual(cane.progress(), 10, "10 ticks of work on 100 NE");
+        h.assertValueEqual(cane.progress(), 10, "10 ticks of work on 10 ticks' worth of energy");
         h.assertValueEqual(cane.energy().stored(), 0L, "all used");
         // The buffer holds ten seconds of work and gives nothing back out
-        h.assertValueEqual(cane.energy().capacity(), 2000L, "200 ticks' worth");
-        h.assertValueEqual(cane.energy().insert(5000, false), 2000L, "it fills up");
+        h.assertValueEqual(cane.energy().capacity(), perTick * 200, "200 ticks' worth");
+        h.assertValueEqual(cane.energy().insert(perTick * 500, false), perTick * 200, "it fills up");
         h.assertValueEqual(cane.energy().extract(100, false), 0L, "a machine's energy can't be taken out");
         // A full output uses no energy
         for (int i = 0; i < FarmBlockEntity.OUTPUT_SLOTS; i++) cane.setItem(i, new ItemStack(Items.DIRT, 64));
         FarmBlockEntity.serverTick(h.getLevel(), cane.getBlockPos(), cane.getBlockState(), cane);
-        h.assertValueEqual(cane.energy().stored(), 2000L, "nothing used while stopped");
+        h.assertValueEqual(cane.energy().stored(), perTick * 200, "nothing used while stopped");
         // It is found by the energy lookup, and kept when saved
         h.assertTrue(net.nexium.energy.NexusEnergy.SIDED.find(h.getLevel(), cane.getBlockPos(), net.minecraft.core.Direction.UP) == cane.energy(), "conduits can find it");
         var out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, h.getLevel().registryAccess());
@@ -365,7 +367,7 @@ public class FarmGameTest {
         FarmBlockEntity loaded = new FarmBlockEntity(cane.getBlockPos(), cane.getBlockState());
         loaded.setLevel(h.getLevel());
         loaded.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, h.getLevel().registryAccess(), out.buildResult()));
-        h.assertValueEqual(loaded.energy().stored(), 2000L, "the energy is saved");
+        h.assertValueEqual(loaded.energy().stored(), perTick * 200, "the energy is saved");
         h.succeed();
     }
 

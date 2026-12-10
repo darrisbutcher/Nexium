@@ -40,7 +40,7 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
         super.init();
         overclockButton = addRenderableWidget(OverclockUi.create(leftPos, topPos, imageWidth, menu.containerId, FarmMenu.BTN_OVERCLOCK, FarmMenu.BTN_OVERCLOCK_BACK));
         switchButton = addRenderableWidget(net.nexium.essentials.client.PowerSwitchUi.create(leftPos, topPos, imageWidth, menu.containerId, FarmMenu.BTN_SWITCH, FarmMenu.INVENTORY_TOP));
-        OverclockUi.refresh(overclockButton, menu.overclock(), menu.kind().energyPerTick());
+        OverclockUi.refresh(overclockButton, menu.overclock(), menu.kind().shownEnergyPerTick());
         net.nexium.essentials.client.PowerSwitchUi.refresh(switchButton, menu.off());
         if (!menu.kind().modes().isEmpty()) {
             // Right of the status line: click to step through what the farm makes
@@ -61,7 +61,7 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
     protected void containerTick() {
         super.containerTick();
         if (modeButton != null) refreshModeButton();
-        OverclockUi.refresh(overclockButton, menu.overclock(), menu.kind().energyPerTick());
+        OverclockUi.refresh(overclockButton, menu.overclock(), menu.kind().shownEnergyPerTick());
         net.nexium.essentials.client.PowerSwitchUi.refresh(switchButton, menu.off());
     }
 
@@ -76,7 +76,7 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
         } else if (menu.full()) {
             status = Component.translatable("screen.nexium.farm_full");
         } else if (menu.unpowered()) {
-            status = Component.translatable("screen.nexium.no_power", menu.kind().energyPerTick());
+            status = Component.translatable("screen.nexium.no_power", menu.kind().shownEnergyPerTick());
         } else if (menu.starved()) {
             status = Component.translatable("screen.nexium." + menu.kind().lang("needs"));
         } else {

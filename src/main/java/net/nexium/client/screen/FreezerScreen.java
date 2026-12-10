@@ -42,7 +42,7 @@ public class FreezerScreen extends AbstractContainerScreen<FreezerMenu> {
                 FreezerMenu.BTN_OVERCLOCK, FreezerMenu.BTN_OVERCLOCK_BACK));
         switchButton = addRenderableWidget(net.nexium.essentials.client.PowerSwitchUi.create(leftPos, topPos, imageWidth, menu.containerId, FreezerMenu.BTN_SWITCH, FreezerMenu.INVENTORY_TOP));
         net.nexium.essentials.client.PowerSwitchUi.refresh(switchButton, menu.off());
-        net.nexium.essentials.client.OverclockUi.refresh(overclockButton, menu.overclock(), FreezerBlockEntity.ENERGY_PER_TICK);
+        net.nexium.essentials.client.OverclockUi.refresh(overclockButton, menu.overclock(), net.nexium.energy.MachineEnergy.shown(FreezerBlockEntity.BASE_ENERGY_PER_TICK));
         net.nexium.essentials.client.PowerSwitchUi.refresh(switchButton, menu.off());
         modeButton = addRenderableWidget(Button.builder(Component.empty(), b -> {
                     if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, FreezerMenu.BTN_MODE);
@@ -57,7 +57,7 @@ public class FreezerScreen extends AbstractContainerScreen<FreezerMenu> {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         modeButton.setMessage(modeLabel(menu.mode()));
-        net.nexium.essentials.client.OverclockUi.refresh(overclockButton, menu.overclock(), FreezerBlockEntity.ENERGY_PER_TICK);
+        net.nexium.essentials.client.OverclockUi.refresh(overclockButton, menu.overclock(), net.nexium.energy.MachineEnergy.shown(FreezerBlockEntity.BASE_ENERGY_PER_TICK));
         net.nexium.essentials.client.PowerSwitchUi.refresh(switchButton, menu.off());
         super.extractRenderState(g, mouseX, mouseY, partialTick);
     }
@@ -73,7 +73,7 @@ public class FreezerScreen extends AbstractContainerScreen<FreezerMenu> {
         } else if (menu.full()) {
             status = Component.translatable("screen.nexium.freezer.full");
         } else if (menu.unpowered()) {
-            status = Component.translatable("screen.nexium.no_power", net.nexium.freezer.FreezerBlockEntity.ENERGY_PER_TICK);
+            status = Component.translatable("screen.nexium.no_power", net.nexium.energy.MachineEnergy.shown(FreezerBlockEntity.BASE_ENERGY_PER_TICK));
         } else if (menu.dry()) {
             status = Component.translatable("screen.nexium.freezer.dry");
         } else {

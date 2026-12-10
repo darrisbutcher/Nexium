@@ -3,12 +3,12 @@
   "category": "misc",
   "key": {
     "N": "nexium:nexium_ingot",
-    "C": "nexium:diamond_cell",
+    "B": "nexium:nexium_battery",
     "R": "minecraft:redstone_block"
   },
   "pattern": [
     " N ",
-    "NCN",
+    "NBN",
     "NRN"
   ],
   "result": {

@@ -23,7 +23,7 @@ import net.nexium.essentials.client.NexiumEssentialsClient;
 
 /**
  * A Backpack's screen: its 36 slots top left, the player's inventory below, and on the right its module slots, each with
- * a button that switches that module on or off. Torch counts above 99 show in full while the Torch Stack module is on.
+ * a button that switches that module on or off. Counts above 99 show in full, because a Backpack stacks to 1,024 (2,048 with the Stacking Module).
  * The Backpack's own slot in the inventory is outlined when it was opened from there: it can't be moved while the
  * screen is open. The Open Backpack key closes the screen again.
  *

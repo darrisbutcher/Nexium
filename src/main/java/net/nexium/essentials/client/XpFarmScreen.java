@@ -59,7 +59,7 @@ public class XpFarmScreen extends AbstractContainerScreen<XpFarmMenu> {
 
     private void updateButtons() {
         if (collectAll == null) return;
-        OverclockUi.refresh(overclockButton, menu.overclock(), XpFarmBlockEntity.ENERGY_PER_TICK);
+        OverclockUi.refresh(overclockButton, menu.overclock(), net.nexium.energy.MachineEnergy.shown(XpFarmBlockEntity.BASE_ENERGY_PER_TICK));
         net.nexium.essentials.client.PowerSwitchUi.refresh(switchButton, menu.off());
         collectAll.setMessage(Component.translatable("screen.nexium.xp_farm.collect_all", number(menu.experience())));
         boolean any = menu.experience() > 0;
@@ -96,7 +96,7 @@ public class XpFarmScreen extends AbstractContainerScreen<XpFarmMenu> {
             status = Component.translatable("screen.nexium.xp_farm.full");
             colour = WARN;
         } else if (menu.unpowered()) {
-            status = Component.translatable("screen.nexium.no_power", XpFarmBlockEntity.ENERGY_PER_TICK);
+            status = Component.translatable("screen.nexium.no_power", net.nexium.energy.MachineEnergy.shown(XpFarmBlockEntity.BASE_ENERGY_PER_TICK));
             colour = WARN;
         } else {
             status = Component.translatable("screen.nexium.xp_farm.working", XpFarmBlockEntity.XP_PER_TICK * 20 * Overclock.multiplier(menu.overclock()));
@@ -113,7 +113,7 @@ public class XpFarmScreen extends AbstractContainerScreen<XpFarmMenu> {
     }
 
     private long energyCapacity() {
-        return Overclock.capacity(XpFarmBlockEntity.ENERGY_PER_TICK, menu.overclock());
+        return Overclock.capacity(net.nexium.energy.MachineEnergy.shown(XpFarmBlockEntity.BASE_ENERGY_PER_TICK), menu.overclock());
     }
 
     @Override
@@ -145,7 +145,7 @@ public class XpFarmScreen extends AbstractContainerScreen<XpFarmMenu> {
         if (isHovering(BAR_X, ENERGY_Y, BAR_W, ENERGY_H, mouseX, mouseY)) {
             net.nexium.client.Tooltips.show(g, font, List.of(
                     Component.translatable("screen.nexium.xp_farm.energy", number(menu.energy()), number(energyCapacity())),
-                    Component.translatable("screen.nexium.xp_farm.energy.tip", XpFarmBlockEntity.ENERGY_PER_TICK * Overclock.multiplier(menu.overclock()),
+                    Component.translatable("screen.nexium.xp_farm.energy.tip", net.nexium.energy.MachineEnergy.shown(XpFarmBlockEntity.BASE_ENERGY_PER_TICK) * Overclock.multiplier(menu.overclock()),
                             XpFarmBlockEntity.XP_PER_TICK * 20 * Overclock.multiplier(menu.overclock())).withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
         }
     }

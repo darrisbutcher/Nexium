@@ -283,7 +283,7 @@ public class BackpackMenu extends AbstractCraftingMenu {
     public void slotsChanged(Container container) {
         super.slotsChanged(container);
         if (container == craftSlots && player instanceof ServerPlayer sp) {
-            ServerLevel level = (ServerLevel) sp.level();
+            ServerLevel level = sp.level();
             CraftingInput input = craftSlots.asCraftInput();
             Optional<RecipeHolder<CraftingRecipe>> recipe = craftingActive() ? level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level) : Optional.empty();
             resultSlots.setItem(0, recipe.map(r -> r.value().assemble(input)).orElse(ItemStack.EMPTY));
@@ -413,7 +413,7 @@ public class BackpackMenu extends AbstractCraftingMenu {
     /** A recipe picked in JEI or REI: fill the grid the same way the recipe book does. */
     public void fillGrid(ServerPlayer sp, net.nexium.terminal.FillGridPayload payload) {
         if (!craftingActive()) return;
-        ServerLevel level = (ServerLevel) sp.level();
+        ServerLevel level = sp.level();
         level.recipeAccess().byKey(payload.recipe()).ifPresent(holder -> {
             handlePlacement(payload.maxItems(), true, holder, level, sp.getInventory());
             broadcastChanges();

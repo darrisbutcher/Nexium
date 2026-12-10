@@ -107,8 +107,14 @@ public class PowerMeterGameTest {
         // A generator (its conduit side is Both by default, so it counts as something the conduit could feed) that is emptied every tick
         // must not look like a machine going without
         build(h);
+        // A second generator: one makes 40 NE a tick and a plant farm uses more than that, at the default machine cost. The farm starts
+        // with a full buffer, so what the generators make is not all going into filling it
+        BlockPos second = new BlockPos(3, 2, 3);
+        h.setBlock(second, ModBlocks.COMBUSTION_GENERATOR);
+        h.getBlockEntity(second, CombustionGeneratorBlockEntity.class).setItem(0, new ItemStack(Items.COAL, 16));
         BlockPos meter = h.absolutePos(METER);
         FarmBlockEntity farm = h.getBlockEntity(FARM, FarmBlockEntity.class);
+        farm.energy().set(farm.energy().capacity());
         h.succeedWhen(() -> {
             h.assertTrue(h.getTick() > 90, "waiting for a few full seconds to be counted");
             EnergyNetwork.Report r = PowerMeter.networkOf(h.getLevel(), meter).report(h.getLevel());

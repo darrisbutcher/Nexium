@@ -80,7 +80,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
     private final net.nexium.energy.EnergyBuffer energy;
     /** Not saved: items a cycle made that found no room. */
     private int overflow;
-    /** The overclock level: 0 off, then 2x, 4x and 8x (see {@link Overclock}). */
+    /** The overclock level: 0 off, then 2x, 4x, 8x, 16x and 32x (see {@link Overclock}). */
     private int overclock;
 
     public FarmBlockEntity(BlockPos pos, BlockState state) {
@@ -100,7 +100,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
     public net.nexium.energy.MachineCell cell() { return cell; }
 
 
-    /** The overclock level: 0 off, 1 is 2x, 2 is 4x, 3 is 8x. */
+    /** The overclock level: 0 off, 1 is 2x, 2 is 4x, 3 is 8x, 4 is 16x, 5 is 32x. */
     public int overclock() { return overclock; }
 
     /** Sets the overclock level; the energy buffer is resized to hold ten seconds of work at the new speed. */

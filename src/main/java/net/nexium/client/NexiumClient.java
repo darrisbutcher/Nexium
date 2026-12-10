@@ -137,6 +137,10 @@ public class NexiumClient implements ClientModInitializer {
             if (payload.open()) client.gui.setScreen(new net.nexium.client.screen.ConduitScannerScreen(payload));
             else if (client.gui.screen() instanceof net.nexium.client.screen.ConduitScannerScreen screen) screen.update(payload);
         });
+        // On a server of its own, screens show the server's machine costs (in single player the game's own setting is the server's)
+        ClientPlayNetworking.registerGlobalReceiver(net.nexium.energy.MachineEnergy.Payload.TYPE, (payload, context) ->
+                net.nexium.energy.MachineEnergy.setTold(context.client().hasSingleplayerServer() ? 0 : payload.multiplier()));
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> net.nexium.energy.MachineEnergy.setTold(0));
         ClientPlayNetworking.registerGlobalReceiver(net.nexium.quest.QuestStatePayload.TYPE, (payload, context) -> {
             var client = context.client();
             if (payload.open()) client.gui.setScreen(new net.nexium.client.screen.QuestScreen(payload));

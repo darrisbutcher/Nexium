@@ -27,12 +27,17 @@ import net.nexium.util.ComparatorReadable;
 
 /**
  * The Experience Farm: turns Nexus Energy into experience and keeps it until a player collects it. Every tick it has
- * power it uses {@value #ENERGY_PER_TICK} NE and banks {@value #XP_PER_TICK} points (40 a second), until the bank holds
+ * power it uses {@value #BASE_ENERGY_PER_TICK} NE (x5 by default) and banks {@value #XP_PER_TICK} points (40 a second), until the bank holds
  * {@value #CAP_LEVELS} levels' worth. A redstone signal pauses it. Break it and the bank comes out as experience orbs.
  */
 public class XpFarmBlockEntity extends BlockEntity implements ExtendedMenuProvider<BlockPos>, ComparatorReadable {
     /** Nexus Energy used each tick it works. */
-    public static final int ENERGY_PER_TICK = 10;
+    /** The base NE a tick it uses; what it really uses is {@link #energyPerTick()}, which the machine energy multiplier scales. */
+    public static final int BASE_ENERGY_PER_TICK = 10;
+
+    public static int energyPerTick() {
+        return net.nexium.energy.MachineEnergy.scale(BASE_ENERGY_PER_TICK);
+    }
     /** Experience points banked each tick it works: 40 a second. */
     public static final int XP_PER_TICK = 2;
     /** The bank stops filling at this many levels' worth of points. */
@@ -41,7 +46,7 @@ public class XpFarmBlockEntity extends BlockEntity implements ExtendedMenuProvid
     public static final long CAPACITY = ExperienceMath.totalForLevel(CAP_LEVELS);
 
     /** The Nexus Energy it runs on: ten seconds' worth. */
-    private final EnergyBuffer energy = EnergyBuffer.machine(ENERGY_PER_TICK * FarmBlockEntity.ENERGY_TICKS, this::setChanged);
+    private final EnergyBuffer energy = EnergyBuffer.machine(energyPerTick() * FarmBlockEntity.ENERGY_TICKS, this::setChanged);
     private long experience;
     /** What it did last tick (not saved; worked out again every tick). */
     private boolean full, unpowered, working;
@@ -58,7 +63,7 @@ public class XpFarmBlockEntity extends BlockEntity implements ExtendedMenuProvid
     public net.nexium.energy.MachineCell cell() { return cell; }
 
 
-    /** The overclock level: 0 off, 1 is 2x, 2 is 4x, 3 is 8x. */
+    /** The overclock level: 0 off, 1 is 2x, 2 is 4x, 3 is 8x, 4 is 16x, 5 is 32x. */
     private int overclock;
 
     public int overclock() { return overclock; }
@@ -66,7 +71,7 @@ public class XpFarmBlockEntity extends BlockEntity implements ExtendedMenuProvid
     /** Sets the overclock level; the energy buffer is resized to hold ten seconds of work at the new speed. */
     public void setOverclock(int level) {
         overclock = Overclock.clamp(level);
-        energy.setCapacity(Overclock.capacity(ENERGY_PER_TICK, overclock));
+        energy.setCapacity(Overclock.capacity(energyPerTick(), overclock));
         setChanged();
     }
 
@@ -104,11 +109,11 @@ public class XpFarmBlockEntity extends BlockEntity implements ExtendedMenuProvid
         int before = comparatorSignal();
         boolean paused = isPaused();
         full = experience >= CAPACITY;
-        int run = Overclock.ticksOfWork(overclock, energy.stored(), ENERGY_PER_TICK);
+        int run = Overclock.ticksOfWork(overclock, energy.stored(), energyPerTick());
         unpowered = !full && !paused && run < 1;
         working = false;
         if (!full && !paused && !unpowered) {
-            energy.use((long) ENERGY_PER_TICK * run);
+            energy.use((long) energyPerTick() * run);
             experience = Math.min(CAPACITY, experience + (long) XP_PER_TICK * run);
             full = experience >= CAPACITY;
             working = true;
@@ -200,7 +205,7 @@ public class XpFarmBlockEntity extends BlockEntity implements ExtendedMenuProvid
         energy.setClosed(off);
         experience = Math.max(0, Math.min(CAPACITY, input.getLongOr("experience", 0L)));
         overclock = Overclock.clamp(input.getIntOr("overclock", 0));
-        energy.setCapacity(Overclock.capacity(ENERGY_PER_TICK, overclock));
+        energy.setCapacity(Overclock.capacity(energyPerTick(), overclock));
         energy.set(input.getLongOr("energy", 0L));
         cell.load(input);
     }

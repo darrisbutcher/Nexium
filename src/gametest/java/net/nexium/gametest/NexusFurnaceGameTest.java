@@ -47,7 +47,7 @@ public class NexusFurnaceGameTest {
     public void itCooksWhatAFurnaceABlastFurnaceAndASmokerDo(GameTestHelper h) {
         placed = 0;
         NexusFurnaceBlockEntity f = furnace(h);
-        f.energy().set(NexusFurnaceBlockEntity.CAPACITY);
+        f.energy().set(NexusFurnaceBlockEntity.capacity());
         f.setItem(0, new ItemStack(Items.IRON_ORE, 2));   // smelting and blasting
         f.setItem(1, new ItemStack(Items.BEEF, 2));       // smelting and smoking
         f.setItem(2, new ItemStack(Items.SAND, 2));       // smelting
@@ -66,13 +66,13 @@ public class NexusFurnaceGameTest {
     public void allEightSlotsCookAtOnceAtTheirOwnPace(GameTestHelper h) {
         placed = 0;
         NexusFurnaceBlockEntity f = furnace(h);
-        f.energy().set(NexusFurnaceBlockEntity.CAPACITY);
+        f.energy().set(NexusFurnaceBlockEntity.capacity());
         for (int i = 0; i < 8; i++) f.setItem(i, new ItemStack(Items.RAW_IRON, 4));
         long before = f.energy().stored();
         tick(h, f, 1);
         h.assertValueEqual(f.working(), 8, "eight slots working");
-        h.assertValueEqual(NexusFurnaceBlockEntity.ENERGY_PER_SLOT, 30, "30 NE/t a slot");
-        h.assertValueEqual(before - f.energy().stored(), 240L, "30 NE/t each, 240 for all eight");
+        h.assertValueEqual(NexusFurnaceBlockEntity.energyPerSlot(), 30 * net.nexium.energy.MachineEnergy.multiplier(), "30 NE/t a slot, times the machine energy multiplier");
+        h.assertValueEqual(before - f.energy().stored(), 8L * NexusFurnaceBlockEntity.energyPerSlot(), "that much each, for all eight");
         tick(h, f, NexusFurnaceBlockEntity.COOK_TICKS - 1);
         h.assertValueEqual(count(f, 8, 16, Items.IRON_INGOT), 8, "eight ingots after 2.5 seconds");
         tick(h, f, NexusFurnaceBlockEntity.COOK_TICKS * 3);
@@ -87,7 +87,7 @@ public class NexusFurnaceGameTest {
         NexusFurnaceBlockEntity f = furnace(h);
         for (int i = 0; i < 8; i++) f.setItem(i, new ItemStack(Items.RAW_IRON, 64));
         for (int t = 0; t < 100; t++) {
-            f.energy().set(3L * NexusFurnaceBlockEntity.ENERGY_PER_SLOT); // 3 slots' worth each tick
+            f.energy().set(3L * NexusFurnaceBlockEntity.energyPerSlot()); // 3 slots' worth each tick
             tick(h, f, 1);
         }
         int min = 99, max = 0, sum = 0;
@@ -201,7 +201,7 @@ public class NexusFurnaceGameTest {
     public void aFullOutputStopsOnlyItsOwnSlot(GameTestHelper h) {
         placed = 0;
         NexusFurnaceBlockEntity f = furnace(h);
-        f.energy().set(NexusFurnaceBlockEntity.CAPACITY);
+        f.energy().set(NexusFurnaceBlockEntity.capacity());
         f.setItem(0, new ItemStack(Items.RAW_IRON, 4));
         f.setItem(8, new ItemStack(Items.IRON_INGOT, 64)); // slot 0's output is full
         f.setItem(1, new ItemStack(Items.RAW_IRON, 4));
@@ -217,7 +217,7 @@ public class NexusFurnaceGameTest {
     public void theExperienceIsKeptUntilCollected(GameTestHelper h) {
         placed = 0;
         NexusFurnaceBlockEntity f = furnace(h);
-        f.energy().set(NexusFurnaceBlockEntity.CAPACITY);
+        f.energy().set(NexusFurnaceBlockEntity.capacity());
         for (int i = 0; i < 8; i++) f.setItem(i, new ItemStack(Items.RAW_IRON, 1));
         tick(h, f, NexusFurnaceBlockEntity.COOK_TICKS);
         h.assertValueEqual(f.experience(), 56.0, "raw iron gives 0.7 x 10 = 7 each, 56 for eight");
@@ -229,7 +229,7 @@ public class NexusFurnaceGameTest {
         h.assertTrue(f.experience() == 0.0, "nothing is left: " + f.experience());
         // A fraction stays: beef gives 0.35 x 10 = 3.5 each
         NexusFurnaceBlockEntity beef = furnace(h);
-        beef.energy().set(NexusFurnaceBlockEntity.CAPACITY);
+        beef.energy().set(NexusFurnaceBlockEntity.capacity());
         beef.setItem(0, new ItemStack(Items.BEEF, 1));
         tick(h, beef, NexusFurnaceBlockEntity.COOK_TICKS);
         h.assertValueEqual(beef.experience(), 3.5, "a steak gives 3.5");
@@ -245,7 +245,7 @@ public class NexusFurnaceGameTest {
         NexusFurnaceBlockEntity full = furnace(h);
         for (int i = 0; i < 8; i++) full.setItem(i, new ItemStack(Items.RAW_IRON, 64));
         for (int t = 0; t < 64 * NexusFurnaceBlockEntity.COOK_TICKS; t++) {
-            full.energy().set(NexusFurnaceBlockEntity.CAPACITY);
+            full.energy().set(NexusFurnaceBlockEntity.capacity());
             tick(h, full, 1);
             for (int i = 0; i < 8; i++) if (full.getItem(8 + i).getCount() >= 60) full.setItem(8 + i, ItemStack.EMPTY); // an output taken away
         }
@@ -257,7 +257,7 @@ public class NexusFurnaceGameTest {
         for (int i = 0; i < 8; i++) short_.setItem(i, new ItemStack(Items.RAW_IRON, 16));
         int cooked = 0;
         for (int t = 0; t < 40_000 && count(short_, 0, 8, Items.RAW_IRON) > 0; t++) {
-            short_.energy().set(3L * NexusFurnaceBlockEntity.ENERGY_PER_SLOT);
+            short_.energy().set(3L * NexusFurnaceBlockEntity.energyPerSlot());
             tick(h, short_, 1);
             for (int i = 0; i < 8; i++) {
                 int made = short_.getItem(8 + i).getCount();
@@ -275,7 +275,7 @@ public class NexusFurnaceGameTest {
     public void theBankNeverDriftsBelowAWholeNumber(GameTestHelper h) {
         placed = 0;
         NexusFurnaceBlockEntity f = furnace(h);
-        f.energy().set(NexusFurnaceBlockEntity.CAPACITY);
+        f.energy().set(NexusFurnaceBlockEntity.capacity());
         f.setItem(0, new ItemStack(Items.RAW_IRON, 10));
         for (int t = 0; t < 10 * NexusFurnaceBlockEntity.COOK_TICKS; t++) tick(h, f, 1);
         h.assertValueEqual(count(f, 8, 16, Items.IRON_INGOT), 10, "ten ingots");
@@ -306,7 +306,7 @@ public class NexusFurnaceGameTest {
     public void itLightsWhileCookingAndTheRecipeIsCraftable(GameTestHelper h) {
         placed = 0;
         NexusFurnaceBlockEntity f = furnace(h);
-        f.energy().set(NexusFurnaceBlockEntity.CAPACITY);
+        f.energy().set(NexusFurnaceBlockEntity.capacity());
         f.setItem(0, new ItemStack(Items.RAW_IRON, 2));
         tick(h, f, 1);
         h.assertTrue(h.getLevel().getBlockState(f.getBlockPos()).getValue(net.nexium.energy.NexusFurnaceBlock.LIT), "lit while it cooks");

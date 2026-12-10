@@ -138,6 +138,7 @@ public final class ConfigSchema {
         bool("tools", "freeCameraNightVision", true),
         bool("tools", "freeCameraNoCaveCulling", true),
         number("items", "restockTopUpAt", 1, 63),
+        number("farms", "machineEnergyMultiplier", 1, 100),
         number("farms", "librarianVillagers", 1, 54),
         number("farms", "ironFarmGolemTicks", 1, 24000),
         number("farms", "villagerBreederTicks", 1, 1000000),

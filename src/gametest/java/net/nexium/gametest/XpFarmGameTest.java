@@ -21,7 +21,7 @@ import net.nexium.essentials.xpfarm.XpFarmBlock;
 import net.nexium.essentials.xpfarm.XpFarmBlockEntity;
 
 /**
- * The Experience Farm: 40 XP a second on 10 NE/t, banked up to 200 levels, collected all at once or a level or ten at a
+ * The Experience Farm: 40 XP a second on 10 NE/t at the base cost (five times that by default), banked up to 200 levels, collected all at once or a level or ten at a
  * time, paused by redstone, read by a comparator, and given back as orbs when it is broken.
  */
 public class XpFarmGameTest {
@@ -52,10 +52,12 @@ public class XpFarmGameTest {
     @GameTest
     public void itMakesFortyExperienceASecondOnTenEnergyATick(GameTestHelper h) {
         XpFarmBlockEntity f = farm(h);
-        f.energy().set(2_000);
+        long perTick = XpFarmBlockEntity.energyPerTick();
+        h.assertValueEqual(perTick, 10L * net.nexium.energy.MachineEnergy.multiplier(), "10 NE a tick at the base cost, times the machine energy multiplier");
+        f.energy().set(perTick * 100);
         tick(h, f, 20);
         h.assertValueEqual(f.experience(), 40L, "40 points in a second");
-        h.assertValueEqual(f.energy().stored(), 2_000L - 200L, "for 200 NE, 10 a tick");
+        h.assertValueEqual(f.energy().stored(), perTick * 80, "for 20 ticks' worth of energy");
         h.assertTrue(f.isWorking() && !f.isUnpowered() && !f.isFull(), "working");
         h.succeed();
     }
@@ -63,10 +65,11 @@ public class XpFarmGameTest {
     @GameTest
     public void itWaitsForPowerAndStopsWhenTheBankIsFull(GameTestHelper h) {
         XpFarmBlockEntity f = farm(h);
-        f.energy().set(9);
+        long perTick = XpFarmBlockEntity.energyPerTick();
+        f.energy().set(perTick - 1);
         tick(h, f, 5);
-        h.assertValueEqual(f.experience(), 0L, "nothing without 10 NE");
-        h.assertValueEqual(f.energy().stored(), 9L, "and no energy used");
+        h.assertValueEqual(f.experience(), 0L, "nothing without a tick's worth of energy");
+        h.assertValueEqual(f.energy().stored(), perTick - 1, "and no energy used");
         h.assertTrue(f.isUnpowered() && !f.isWorking(), "it says it needs power");
         f.energy().set(2_000);
         f.addExperience(XpFarmBlockEntity.CAPACITY - 1);

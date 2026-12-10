@@ -54,9 +54,10 @@ public final class PowerMeter {
         send(player, meter, false);
     }
 
+    /** Whether the meter at pos (a position the client sent) is near enough; checked first, because looking a block up far away would load its chunk. */
     private static boolean reachable(ServerPlayer player, BlockPos pos) {
-        return isMeter(player.level(), pos)
-                && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= REACH_SQR;
+        return player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= REACH_SQR
+                && player.level().hasChunkAt(pos) && isMeter(player.level(), pos);
     }
 
     private static void send(ServerPlayer player, BlockPos pos, boolean open) {

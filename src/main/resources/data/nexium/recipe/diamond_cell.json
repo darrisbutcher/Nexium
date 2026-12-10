@@ -3,12 +3,12 @@
   "category": "misc",
   "key": {
     "D": "minecraft:diamond",
-    "C": "nexium:gold_cell",
+    "B": "nexium:diamond_battery",
     "R": "minecraft:redstone_block"
   },
   "pattern": [
     " D ",
-    "DCD",
+    "DBD",
     "DRD"
   ],
   "result": {

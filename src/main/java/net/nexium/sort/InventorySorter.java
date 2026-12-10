@@ -26,8 +26,8 @@ import net.nexium.essentials.backpack.BackpackMenu;
  * armor or offhand). Stacks are merged first, then put A to Z; shulker boxes and bundles go to the bottom-right slots
  * when there is room, so the rest of the items stay at the top.
  *
- * <p>In a Backpack's screen the container is its 36 storage slots (never its module slots), torches merge up to the
- * Backpack's own limit (512 with the Torch Stack module on), and the inventory slot the Backpack was opened from stays
+ * <p>In a Backpack's screen the container is its 36 storage slots (never its module slots), every stack merges up to the
+ * Backpack's own limit (1,024, or 2,048 with the Stacking Module), and the inventory slot the Backpack was opened from stays
  * where it is when the main inventory is sorted.
  */
 public final class InventorySorter {
@@ -96,7 +96,7 @@ public final class InventorySorter {
         // A Backpack opened from an inventory slot is locked there: the slots around it sort, it stays
         if (playerRegion && menu instanceof BackpackMenu backpack) slots.removeIf(slot -> slot.getContainerSlot() == backpack.source());
         if (slots.isEmpty()) return false;
-        // The Backpack's slots know their own limit (torches to 512 with the Torch Stack module on)
+        // The Backpack's slots know their own limit (1,024, or 2,048 with the Stacking Module)
         boolean changed = !playerRegion && menu instanceof BackpackMenu ? sort(slots, Slot::getMaxStackSize) : sort(slots);
         if (changed) menu.broadcastChanges();
         return changed;

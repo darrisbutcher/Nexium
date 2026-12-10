@@ -544,7 +544,7 @@ public class TerminalMenu extends AbstractCraftingMenu {
     public void slotsChanged(Container container) {
         super.slotsChanged(container);
         if (crafting && container == craftSlots && player instanceof ServerPlayer sp) {
-            ServerLevel level = (ServerLevel) sp.level();
+            ServerLevel level = sp.level();
             CraftingInput input = craftSlots.asCraftInput();
             Optional<RecipeHolder<CraftingRecipe>> recipe = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level);
             ItemStack result = recipe.map(r -> r.value().assemble(input)).orElse(ItemStack.EMPTY);
@@ -718,7 +718,7 @@ public class TerminalMenu extends AbstractCraftingMenu {
     /** A recipe picked in JEI or REI: fill the grid the same way the recipe book does. */
     public void fillGrid(ServerPlayer sp, FillGridPayload payload) {
         if (!crafting) return;
-        ServerLevel level = (ServerLevel) sp.level();
+        ServerLevel level = sp.level();
         level.recipeAccess().byKey(payload.recipe()).ifPresent(holder -> {
             handlePlacement(payload.maxItems(), true, holder, level, sp.getInventory());
             broadcastChanges();

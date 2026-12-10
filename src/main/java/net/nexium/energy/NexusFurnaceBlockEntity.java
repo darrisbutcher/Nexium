@@ -36,7 +36,7 @@ import java.util.Optional;
 
 /**
  * The Nexus Furnace: eight input slots, each with an output slot of its own, all cooking at once. It smelts anything a
- * furnace, a blast furnace or a smoker does, in {@value #COOK_TICKS} ticks, for {@value #ENERGY_PER_SLOT} NE a tick per
+ * furnace, a blast furnace or a smoker does, in {@value #COOK_TICKS} ticks, for {@value #BASE_ENERGY_PER_SLOT} NE (x5 by default) a tick per
  * slot that is working. With less energy than every working slot needs, it runs as many slots as it can pay for and the
  * rest wait their turn, so every slot cooks the same amount over time. A stack put in is shared out evenly over the
  * input slots. The experience the recipes give, times {@value #XP_MULTIPLIER}, is kept until a player collects it.
@@ -46,16 +46,24 @@ public class NexusFurnaceBlockEntity extends BaseContainerBlockEntity implements
     public static final int COOK_TICKS = 50;
     /** Every item gives ten times the experience its recipe does. */
     public static final int XP_MULTIPLIER = 10;
-    public static final int ENERGY_PER_SLOT = 30;
+    /** The base NE a tick for each working slot; what it really costs is {@link #energyPerSlot()}, which the machine energy multiplier scales. */
+    public static final int BASE_ENERGY_PER_SLOT = 30;
+
+    public static int energyPerSlot() {
+        return net.nexium.energy.MachineEnergy.scale(BASE_ENERGY_PER_SLOT);
+    }
+
     /** Ten seconds of energy for every slot. */
-    public static final long CAPACITY = (long) ENERGY_PER_SLOT * SLOTS * 200;
+    public static long capacity() {
+        return (long) energyPerSlot() * SLOTS * 200;
+    }
 
     private static final int[] INPUT_SLOTS = {0, 1, 2, 3, 4, 5, 6, 7};
     private static final int[] OUTPUT_SLOTS = {8, 9, 10, 11, 12, 13, 14, 15};
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
     private final int[] progress = new int[SLOTS];
-    private final EnergyBuffer energy = EnergyBuffer.machine(CAPACITY, this::setChanged);
+    private final EnergyBuffer energy = EnergyBuffer.machine(capacity(), this::setChanged);
     private final Inputs inputs = new Inputs();
     private double experience;
     private int rotation;
@@ -144,10 +152,10 @@ public class NexusFurnaceBlockEntity extends BaseContainerBlockEntity implements
             if (room) want[n++] = i;
         }
         wanting = n;
-        int run = (int) Math.min(n, energy.stored() / ENERGY_PER_SLOT);
+        int run = (int) Math.min(n, energy.stored() / energyPerSlot());
         working = run;
         if (run > 0) {
-            energy.use((long) run * ENERGY_PER_SLOT);
+            energy.use((long) run * energyPerSlot());
             // The slots that run take turns when the energy is short, so all of them cook the same amount over time
             int start = Math.floorMod(rotation, n);
             for (int k = 0; k < run; k++) {
