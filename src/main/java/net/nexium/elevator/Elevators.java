@@ -12,6 +12,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.nexium.lock.Locks;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,10 +63,13 @@ public final class Elevators {
         ServerPlayNetworking.send(player, new ElevatorOpenPayload(pos, own, floors));
     }
 
-    /** Whether the elevator at pos (a position the client sent) is one this player may use: near enough, and checked in that order, because looking a block up far away would load its chunk. */
+    /**
+     * Whether the elevator at pos (a position the client sent) is one this player may use: near enough, and checked in that order, because
+     * looking a block up far away would load its chunk; and not behind a padlock that is not theirs.
+     */
     private static boolean valid(ServerPlayer player, BlockPos pos) {
         return player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= REACH_SQR
-                && player.level().hasChunkAt(pos) && isElevator(player.level(), pos);
+                && player.level().hasChunkAt(pos) && isElevator(player.level(), pos) && Locks.mayUse(player, player.level(), pos);
     }
 
     /** Takes the player from the elevator at pos to the one at height y in the same column. Returns whether it worked. */

@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.nexium.essentials.assembler.AssemblyTarget;
+import net.nexium.essentials.assembler.Buildable;
 import net.nexium.essentials.assembler.FarmAssemblerMenu;
 import net.nexium.essentials.assembler.Requirement;
 
@@ -35,10 +35,10 @@ public class FarmAssemblerScreen extends AbstractContainerScreen<FarmAssemblerMe
     private static final int SCROLLBAR = 0xFF5A5A82, SCROLLBAR_BACK = 0xFF0C0C10;
     /** Index of the first row showing. */
     private int listScroll;
-    private AssemblyTarget lastChosen;
+    private Buildable lastChosen;
 
     private static int targets() {
-        return AssemblyTarget.values().length;
+        return Buildable.all().size();
     }
 
     private int maxScroll() {
@@ -49,14 +49,14 @@ public class FarmAssemblerScreen extends AbstractContainerScreen<FarmAssemblerMe
         return targets() > VISIBLE_ROWS;
     }
 
-    /** Whether this target's row is showing right now. */
-    private boolean rowShowing(AssemblyTarget t) {
-        return t.ordinal() >= listScroll && t.ordinal() < listScroll + VISIBLE_ROWS;
+    /** Whether the row of the target in this place of the list is showing right now. */
+    private boolean rowShowing(int index) {
+        return index >= listScroll && index < listScroll + VISIBLE_ROWS;
     }
 
-    /** The top of this target's row (when it is showing). */
-    private int rowTop(AssemblyTarget t) {
-        return topPos + LIST_Y + 1 + (t.ordinal() - listScroll) * LIST_ROW;
+    /** The top of that row (when it is showing). */
+    private int rowTop(int index) {
+        return topPos + LIST_Y + 1 + (index - listScroll) * LIST_ROW;
     }
 
     /** Where the rows' text may reach: a scroll bar takes a few pixels on the right. */
@@ -66,11 +66,12 @@ public class FarmAssemblerScreen extends AbstractContainerScreen<FarmAssemblerMe
 
     /** The list follows a changed choice: the chosen row is always in view. */
     private void keepChosenInView() {
-        AssemblyTarget chosen = menu.target();
-        if (chosen == lastChosen) return;
+        Buildable chosen = menu.target();
+        if (chosen.equals(lastChosen)) return;
         lastChosen = chosen;
-        if (chosen.ordinal() < listScroll) listScroll = chosen.ordinal();
-        if (chosen.ordinal() >= listScroll + VISIBLE_ROWS) listScroll = chosen.ordinal() - VISIBLE_ROWS + 1;
+        int place = Buildable.indexOf(chosen);
+        if (place < listScroll) listScroll = place;
+        if (place >= listScroll + VISIBLE_ROWS) listScroll = place - VISIBLE_ROWS + 1;
         listScroll = Math.max(0, Math.min(maxScroll(), listScroll));
     }
 
@@ -116,20 +117,21 @@ public class FarmAssemblerScreen extends AbstractContainerScreen<FarmAssemblerMe
         g.fill(x + w - 2, y + 2, x + w - 1, y + h - 1, SHADOW);
         for (Slot s : menu.slots) slot(g, leftPos + s.x, topPos + s.y);
 
-        AssemblyTarget chosen = menu.target();
+        Buildable chosen = menu.target();
 
         // What it can make
         int lx = leftPos + LIST_X, ly = topPos + LIST_Y;
-        AssemblyTarget[] all = AssemblyTarget.values();
+        List<Buildable> all = Buildable.all();
         keepChosenInView();
-        int shown = Math.min(all.length, VISIBLE_ROWS);
+        int shown = Math.min(all.size(), VISIBLE_ROWS);
         int rowW = rowWidth();
         g.fill(lx, ly, lx + LIST_W, ly + shown * LIST_ROW + 2, OUTLINE);
         g.fill(lx + 1, ly + 1, lx + LIST_W - 1, ly + shown * LIST_ROW + 1, WELL);
-        for (AssemblyTarget t : all) {
-            if (!rowShowing(t)) continue;
-            int ry = rowTop(t);
-            boolean sel = t == chosen, hot = !sel && inside(mouseX, mouseY, lx + 1, ry, rowW, LIST_ROW);
+        for (int place = 0; place < all.size(); place++) {
+            Buildable t = all.get(place);
+            if (!rowShowing(place)) continue;
+            int ry = rowTop(place);
+            boolean sel = t.equals(chosen), hot = !sel && inside(mouseX, mouseY, lx + 1, ry, rowW, LIST_ROW);
             if (sel) {
                 g.fill(lx + 1, ry, lx + 1 + rowW, ry + LIST_ROW, SELECTED_EDGE);
                 g.fill(lx + 2, ry + 1, lx + rowW, ry + LIST_ROW - 1, SELECTED);
@@ -143,7 +145,7 @@ public class FarmAssemblerScreen extends AbstractContainerScreen<FarmAssemblerMe
             // A scroll bar down the right edge of the list
             int bx = lx + LIST_W - 4, top = ly + 1, height = shown * LIST_ROW;
             g.fill(bx, top, bx + 3, top + height, SCROLLBAR_BACK);
-            int thumb = Math.max(8, height * VISIBLE_ROWS / all.length);
+            int thumb = Math.max(8, height * VISIBLE_ROWS / all.size());
             int thumbY = top + (maxScroll() == 0 ? 0 : (height - thumb) * listScroll / maxScroll());
             g.fill(bx, thumbY, bx + 3, thumbY + thumb, SCROLLBAR);
         }
@@ -188,12 +190,14 @@ public class FarmAssemblerScreen extends AbstractContainerScreen<FarmAssemblerMe
     @Override
     protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         super.extractTooltip(g, mouseX, mouseY);
-        AssemblyTarget chosen = menu.target();
+        Buildable chosen = menu.target();
         int lx = leftPos + LIST_X, ly = topPos + LIST_Y;
-        for (AssemblyTarget t : AssemblyTarget.values()) {
-            if (rowShowing(t) && inside(mouseX, mouseY, lx + 1, rowTop(t), rowWidth(), LIST_ROW)) {
+        List<Buildable> all = Buildable.all();
+        for (int place = 0; place < all.size(); place++) {
+            Buildable t = all.get(place);
+            if (rowShowing(place) && inside(mouseX, mouseY, lx + 1, rowTop(place), rowWidth(), LIST_ROW)) {
                 List<Component> lines = new ArrayList<>(List.of(t.displayName().copy().withStyle(ChatFormatting.WHITE), t.makes().copy().withStyle(ChatFormatting.GRAY)));
-                if (t != chosen) lines.add(Component.translatable("screen.nexium.assembler.switch").withStyle(ChatFormatting.DARK_GRAY));
+                if (!t.equals(chosen)) lines.add(Component.translatable("screen.nexium.assembler.switch").withStyle(ChatFormatting.DARK_GRAY));
                 net.nexium.client.Tooltips.show(g, font, lines, mouseX, mouseY);
                 return;
             }
@@ -231,7 +235,7 @@ public class FarmAssemblerScreen extends AbstractContainerScreen<FarmAssemblerMe
         }
     }
 
-    private List<Component> buildTip(AssemblyTarget chosen) {
+    private List<Component> buildTip(Buildable chosen) {
         List<Component> lines = new ArrayList<>();
         if (menu.outputFull()) {
             lines.add(Component.translatable("screen.nexium.assembler.take_first").withStyle(ChatFormatting.RED));
@@ -253,9 +257,11 @@ public class FarmAssemblerScreen extends AbstractContainerScreen<FarmAssemblerMe
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && minecraft != null && minecraft.gameMode != null) {
             double mx = event.x(), my = event.y();
             int lx = leftPos + LIST_X, ly = topPos + LIST_Y;
-            for (AssemblyTarget t : AssemblyTarget.values()) {
-                if (t != menu.target() && rowShowing(t) && inside(mx, my, lx + 1, rowTop(t), rowWidth(), LIST_ROW)) {
-                    press(t.ordinal());
+            Buildable chosen = menu.target();
+            List<Buildable> all = Buildable.all();
+            for (int place = 0; place < all.size(); place++) {
+                if (!all.get(place).equals(chosen) && rowShowing(place) && inside(mx, my, lx + 1, rowTop(place), rowWidth(), LIST_ROW)) {
+                    press(place);
                     return true;
                 }
             }
@@ -273,6 +279,13 @@ public class FarmAssemblerScreen extends AbstractContainerScreen<FarmAssemblerMe
             }
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    /** The centre of this target's row, in screen coordinates, or null while the list is scrolled past it (for tests, which click it with the real mouse). */
+    public int[] rowCentre(Buildable target) {
+        int place = Buildable.indexOf(target);
+        if (!rowShowing(place)) return null;
+        return new int[]{leftPos + LIST_X + 1 + rowWidth() / 2, rowTop(place) + LIST_ROW / 2};
     }
 
     /** The centre of the "From network" button, in screen coordinates (for tests, which click it with the real mouse). */

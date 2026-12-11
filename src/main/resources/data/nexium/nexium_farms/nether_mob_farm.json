@@ -1,0 +1,39 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.blazes"
+      },
+      "count": 2,
+      "mob": "minecraft:blaze"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.magma_cubes"
+      },
+      "count": 1,
+      "mob": "minecraft:magma_cube"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.lava_buckets"
+      },
+      "count": 4,
+      "item": "minecraft:lava_bucket"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.magma_blocks"
+      },
+      "count": 8,
+      "item": "minecraft:magma_block"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.netherrack"
+    },
+    "count": 256,
+    "item": "minecraft:netherrack"
+  }
+}

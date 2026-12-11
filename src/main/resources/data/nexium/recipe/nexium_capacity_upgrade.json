@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "nexium:netherite_capacity_upgrade",
+    "nexium:nexium_ingot"
+  ],
+  "result": {
+    "id": "nexium:nexium_capacity_upgrade",
+    "count": 1
+  }
+}

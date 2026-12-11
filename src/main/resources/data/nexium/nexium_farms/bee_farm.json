@@ -1,0 +1,48 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.bees"
+      },
+      "count": 2,
+      "mob": "minecraft:bee"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.beehives"
+      },
+      "count": 2,
+      "item": "minecraft:beehive"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.campfires"
+      },
+      "count": 2,
+      "item": "minecraft:campfire"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.flowers"
+      },
+      "count": 8,
+      "tag": "minecraft:small_flowers",
+      "icon": "minecraft:poppy"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.glass_bottles"
+      },
+      "count": 4,
+      "item": "minecraft:glass_bottle"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.planks"
+    },
+    "count": 288,
+    "tag": "minecraft:planks",
+    "icon": "minecraft:oak_planks"
+  }
+}

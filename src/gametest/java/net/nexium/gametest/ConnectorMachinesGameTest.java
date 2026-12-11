@@ -52,7 +52,7 @@ public class ConnectorMachinesGameTest {
     @GameTest(environment = EssentialsEnvironment.ID)
     public void aConnectorSkipsNexiumsMachines(GameTestHelper h) {
         h.setBlock(CONNECTOR, ModBlocks.STORAGE_CONNECTOR);
-        List<Block> machines = new ArrayList<>(List.of(ModBlocks.NEXUS_FURNACE, ModBlocks.COMBUSTION_GENERATOR, ModBlocks.FREEZER,
+        List<Block> machines = new ArrayList<>(List.of(ModBlocks.NEXUS_FURNACE, ModBlocks.COMBUSTION_GENERATOR, ModBlocks.NEXIUM_COMBUSTION_GENERATOR, ModBlocks.NEXIUM_SOLAR_PANEL, ModBlocks.FREEZER,
                 ModBlocks.REDSTONE_REACTOR, net.nexium.essentials.registry.ModBlocks.IRON_FARM, net.nexium.essentials.registry.ModBlocks.XP_FARM,
                 net.nexium.essentials.registry.ModBlocks.FARM_ASSEMBLER, net.nexium.essentials.registry.ModBlocks.TRASH_CAN));
         machines.addAll(net.nexium.essentials.registry.ModBlocks.FARMS.values());

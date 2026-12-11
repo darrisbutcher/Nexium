@@ -8,7 +8,9 @@
           "modifier": {
             "type": "minecraft:copy_components",
             "include": [
-              "nexium:farm_progress"
+              "nexium:farm_progress",
+              "nexium:overclock",
+              "nexium:machine_off"
             ],
             "source": "block_entity"
           },

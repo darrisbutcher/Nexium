@@ -8,7 +8,9 @@
           "modifier": {
             "type": "minecraft:copy_components",
             "include": [
-              "nexium:iron_farm_timers"
+              "nexium:iron_farm_timers",
+              "nexium:overclock",
+              "nexium:machine_off"
             ],
             "source": "block_entity"
           },

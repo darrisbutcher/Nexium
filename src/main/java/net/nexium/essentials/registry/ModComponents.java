@@ -36,9 +36,17 @@ public final class ModComponents {
     public static final DataComponentType<Integer> FARM_PROGRESS = register("farm_progress",
             b -> b.persistent(ExtraCodecs.POSITIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
-    /** Which mode a Gourd and Cactus Farm or a Generator was on, kept in the dropped item. */
+    /** The one mode a Generator or Tree Farm was on before it had an Outputs menu. Read from old items and no longer written. */
     public static final DataComponentType<Integer> FARM_MODE = register("farm_mode",
             b -> b.persistent(ExtraCodecs.POSITIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Which outputs of a farm are picked (a bit mask over its Outputs menu), kept in the dropped item when they are not the kind's default. */
+    public static final DataComponentType<Integer> FARM_OUTPUTS = register("farm_outputs",
+            b -> b.persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Which farm a Custom Farm is (the name of a {@code nexium_farms} file a data pack added), kept in the item. */
+    public static final DataComponentType<net.minecraft.resources.Identifier> FARM_DEFINITION = register("farm_definition",
+            b -> b.persistent(net.minecraft.resources.Identifier.CODEC).networkSynchronized(net.minecraft.resources.Identifier.STREAM_CODEC));
 
     /** On a machine (farm, Iron Farm, Experience Farm, Freezer, Nexus Furnace): switched off from its screen, kept in the dropped item. */
     public static final DataComponentType<net.minecraft.util.Unit> MACHINE_OFF = register("machine_off",

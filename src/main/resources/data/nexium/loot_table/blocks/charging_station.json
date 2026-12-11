@@ -11,7 +11,14 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "nexium:charging_station"
+          "name": "nexium:charging_station",
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "include": [
+              "nexium:machine_off"
+            ],
+            "source": "block_entity"
+          }
         }
       ],
       "rolls": 1.0

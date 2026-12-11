@@ -57,7 +57,8 @@ public class NexusJadePlugin implements IWailaPlugin {
                 return new long[]{network.stored(), network.capacity()};
             }
             NexusEnergy energy = NexusEnergy.SIDED.find(block.getLevel(), block.getPosition(), null);
-            return energy == null ? null : new long[]{energy.stored(), energy.capacity()};
+            // Another mod's energy (seen through the Team Reborn Energy bridge) is Jade's own to show, in that mod's units
+            return energy == null || energy.foreign() ? null : new long[]{energy.stored(), energy.capacity()};
         }
 
         @Override

@@ -123,7 +123,74 @@ public class JetpackClientTest implements FabricClientGameTest {
             long ironAfter = world.getServer().computeOnServer(server ->
                     ItemEnergy.stored(((ChargingStationBlockEntity) server.overworld().getBlockEntity(at[0])).slots().getItem(0)));
             check(ironAfter > 0, "the Charging Station charged the Iron Cell: " + ironAfter);
+
+            tiers(ctx, world);
         }
+    }
+
+    /**
+     * The three Jetpacks in a real game: each worn on the back in its own colours (screenshots), an Iron Jetpack's hop with the real jump key
+     * (it thrusts for its hop and then no more, and the fall does not hurt), and a Nexium Jetpack's speed reaching the client.
+     */
+    private static void tiers(ClientGameTestContext ctx, TestSingleplayerContext world) {
+        ctx.getInput().pressKey(options -> options.keyInventory); // closes the Charging Station
+        ctx.waitTicks(10);
+        ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        for (var item : new net.minecraft.world.item.Item[] {ModItems.IRON_JETPACK, ModItems.JETPACK, ModItems.NEXIUM_JETPACK}) {
+            wear(world, item);
+            ctx.waitTicks(10);
+            ctx.runOnClient(mc -> mc.gui.toastManager().clear());
+            String name = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath();
+            System.out.println("[nexus] " + name + " worn, back: " + ctx.takeScreenshot("nexus_" + name + "_back"));
+        }
+        ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+
+        // The Nexium Jetpack's speed is on the client's player too (it is what the client flies by)
+        float fast = ctx.computeOnClient(mc -> mc.player.getAbilities().getFlyingSpeed());
+        check(Math.abs(fast - 0.1F) < 1e-4F, "a Nexium Jetpack doubles the flying speed on the client: " + fast);
+        wear(world, ModItems.JETPACK);
+        ctx.waitTicks(10);
+        float normal = ctx.computeOnClient(mc -> mc.player.getAbilities().getFlyingSpeed());
+        check(Math.abs(normal - 0.05F) < 1e-4F, "and a Diamond one puts it back: " + normal);
+
+        // An Iron Jetpack's hop: hold jump in the air; it thrusts for its hop (30 ticks) and no more, though jump is still held
+        wear(world, ModItems.IRON_JETPACK);
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+            player.snapTo(player.getX(), player.getY() + 10, player.getZ(), 0.0F, 10.0F);
+        });
+        ctx.waitTicks(5);
+        ctx.getInput().holdKey(options -> options.keyJump);
+        ctx.waitTicks(15);
+        check(world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getAbilities().flying), "holding jump in the air takes off with an Iron Jetpack");
+        // Until the hop is used up (it rises for all of it, so the player is in the air the whole time)
+        int used = 0;
+        for (int i = 0; i < 60 && used < 30; i++) {
+            ctx.waitTicks(1);
+            used = world.getServer().computeOnServer(server -> net.nexium.jetpack.JetpackFlight.hopTicksUsed(server.getPlayerList().getPlayers().get(0)));
+        }
+        boolean flying = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getAbilities().flying);
+        ctx.getInput().releaseKey(options -> options.keyJump);
+        check(!flying, "after its hop the flight ends though jump is still held");
+        check(used == 30, "the hop used all of its 30 ticks of thrust: " + used);
+        ctx.waitTicks(100);
+        boolean landed = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).onGround());
+        float health = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getHealth());
+        int after = world.getServer().computeOnServer(server -> net.nexium.jetpack.JetpackFlight.hopTicksUsed(server.getPlayerList().getPlayers().get(0)));
+        check(landed, "the player lands");
+        check(health >= 20.0F, "the fall from the end of a hop does not hurt: " + health);
+        check(after == 0, "and touching down gives the hop back: " + after);
+    }
+
+    private static void wear(TestSingleplayerContext world, net.minecraft.world.item.Item item) {
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+            ItemStack jetpack = new ItemStack(item);
+            ItemStack cell = new ItemStack(ModItems.GOLD_CELL);
+            cell.set(ModComponents.BATTERY_CHARGE, 600_000L);
+            ItemEnergy.setCell(jetpack, cell);
+            ExtraSlots.of(player).setItem(ExtraSlots.WINGS, jetpack);
+        });
     }
 
     private static void check(boolean ok, String what) {

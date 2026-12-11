@@ -227,6 +227,12 @@ public class AssemblerGameTest {
                 add(list, Items.CLAY, 288);
             }
             case TREE -> add(list, Items.OAK_LOG, 576);
+            case GEM -> {
+                add(list, Items.DIAMOND_BLOCK, 9);
+                add(list, Items.EMERALD_BLOCK, 9);
+                add(list, net.nexium.registry.ModItems.NEXIUM_INGOT, 8);
+                add(list, Items.DEEPSLATE, 576);
+            }
             case FROGLIGHT -> {
                 // Any 9 frogs count, of any variant
                 String[] variants = {"temperate", "warm", "cold"};

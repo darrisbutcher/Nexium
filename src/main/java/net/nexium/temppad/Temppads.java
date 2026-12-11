@@ -2,6 +2,7 @@ package net.nexium.temppad;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -16,9 +17,15 @@ import net.nexium.registry.ModComponents;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /** The server side of the Temppad: its saved places, its screen's buttons, and opening a pair of doorways. */
 public final class Temppads {
+    /** What the server found out about a place before its screen lists it: a doorway and a player fit there, they do not, its chunk is not loaded, its dimension is gone. */
+    public static final int CLEAR = 0, BLOCKED = 1, UNLOADED = 2, GONE = 3;
+    /** The name the place remembered for Back carries (the screen shows its own words for it). */
+    public static final String BACK_NAME = "Back";
+
     public static int maxSpots() {
         return Math.max(1, NexusConfig.get().temppadMaxSpots);
     }
@@ -38,6 +45,11 @@ public final class Temppads {
         return stack.getOrDefault(ModComponents.TEMPPAD_SPOTS, List.of());
     }
 
+    /** Where the owner stood before the last doorway they went through, or null if this Temppad has not seen one. */
+    public static Spot back(ItemStack stack) {
+        return stack.get(ModComponents.TEMPPAD_BACK);
+    }
+
     /** The Temppad in this hand (the real stack), or empty. */
     private static ItemStack temppad(ServerPlayer player, int source) {
         if (source != CellSource.MAIN_HAND && source != CellSource.OFF_HAND) return ItemStack.EMPTY;
@@ -49,8 +61,21 @@ public final class Temppads {
     public static void open(ServerPlayer player, int source, boolean open) {
         ItemStack stack = temppad(player, source);
         if (stack.isEmpty()) return;
-        ServerPlayNetworking.send(player, new TemppadOpenPayload(open, source, List.copyOf(spots(stack)), maxSpots(), ItemEnergy.stored(stack),
+        List<TemppadOpenPayload.Place> places = new ArrayList<>();
+        for (Spot spot : spots(stack)) places.add(new TemppadOpenPayload.Place(spot, reach(player, spot)));
+        Spot back = back(stack);
+        ServerPlayNetworking.send(player, new TemppadOpenPayload(open, source, List.copyOf(places),
+                Optional.ofNullable(back).map(spot -> new TemppadOpenPayload.Place(spot, reach(player, spot))), maxSpots(), ItemEnergy.stored(stack),
                 ItemEnergy.capacity(stack), !ItemEnergy.cell(stack).isEmpty(), perTick(), gateTicks()));
+    }
+
+    /** Whether a doorway and a player fit at this place now, as far as can be told without loading anything (see {@link #CLEAR}). */
+    public static int reach(ServerPlayer player, Spot spot) {
+        MinecraftServer server = player.level().getServer();
+        ServerLevel there = server == null ? null : server.getLevel(spot.dimension());
+        if (there == null) return GONE;
+        if (!there.hasChunkAt(BlockPos.containing(spot.x(), spot.y(), spot.z()))) return UNLOADED;
+        return TemppadGates.roomAt(player, there, spot) ? CLEAR : BLOCKED;
     }
 
     /** A button in the screen. */
@@ -81,6 +106,10 @@ public final class Temppads {
             case TemppadActionPayload.OPEN -> {
                 if (payload.index() < 0 || payload.index() >= spots.size()) return;
                 openGates(player, payload.source(), stack, spots.get(payload.index()));
+            }
+            case TemppadActionPayload.BACK -> {
+                Spot back = back(stack);
+                if (back != null) openGates(player, payload.source(), stack, back);
             }
             default -> {}
         }
@@ -123,6 +152,19 @@ public final class Temppads {
             }
         }
         return false;
+    }
+
+    /** Remembers where the owner stands, just before they go through a doorway: the Temppad's Back entry leads there. */
+    static void rememberDeparture(ServerPlayer owner, int slot) {
+        ItemStack pad = owner.getInventory().getItem(slot);
+        if (!(pad.getItem() instanceof TemppadItem)) {
+            pad = ItemStack.EMPTY;
+            for (int i = 0; i < owner.getInventory().getContainerSize() && pad.isEmpty(); i++) {
+                if (owner.getInventory().getItem(i).getItem() instanceof TemppadItem) pad = owner.getInventory().getItem(i);
+            }
+        }
+        if (pad.isEmpty()) return;
+        pad.set(ModComponents.TEMPPAD_BACK, new Spot(BACK_NAME, owner.level().dimension(), owner.getX(), owner.getY(), owner.getZ(), owner.getYRot()));
     }
 
     /** The side of the world a yaw faces, snapped to the four horizontal directions. */

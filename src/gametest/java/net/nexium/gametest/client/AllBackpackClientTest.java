@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * Backpack, BackpackCrafting, FeedingSetting: related client tests that used to each start a world of their own. They run one after the other in
+ * Backpack, BackpackCrafting, BackpackModules, FeedingSetting: related client tests that used to each start a world of their own. They run one after the other in
  * one world, with the same checks and screenshots as before; starting a world is a good part of what a small client test costs.
  */
 public class AllBackpackClientTest implements FabricClientGameTest {
@@ -15,6 +15,7 @@ public class AllBackpackClientTest implements FabricClientGameTest {
         try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
             run(ctx, world, new BackpackClientPart()::part, "Backpack");
             run(ctx, world, new BackpackCraftingClientPart()::part, "BackpackCrafting");
+            run(ctx, world, new BackpackModulesClientPart()::part, "BackpackModules");
             run(ctx, world, new FeedingSettingClientPart()::part, "FeedingSetting");
         }
     }

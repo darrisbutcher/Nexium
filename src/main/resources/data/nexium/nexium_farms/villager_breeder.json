@@ -1,0 +1,42 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.villagers"
+      },
+      "count": 2,
+      "mob_tag": "nexium:iron_farm_villagers",
+      "icon": "minecraft:villager_spawn_egg"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.beds"
+      },
+      "count": 4,
+      "tag": "nexium:iron_farm_beds",
+      "icon": "minecraft:red_bed"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.composters"
+      },
+      "count": 2,
+      "item": "minecraft:composter"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.hay_bales"
+      },
+      "count": 8,
+      "item": "minecraft:hay_block"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.planks"
+    },
+    "count": 256,
+    "tag": "minecraft:planks",
+    "icon": "minecraft:oak_planks"
+  }
+}

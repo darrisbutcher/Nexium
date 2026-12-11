@@ -45,7 +45,11 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
     private static final int FLUID_INTERVAL = 5;
     private static final long DROPLETS_PER_MB = 81;
     /** Nexus Energy an Energy Conduit moves each tick, per extracting side. */
-    public static final long ENERGY_TIER_1 = 2_500, ENERGY_TIER_2 = 50_000;
+    public static final long ENERGY_TIER_1 = 2_500, ENERGY_TIER_2 = 50_000, ENERGY_TIER_3 = 1_000_000;
+    /** Item conduits by speed level: ticks between moves, and items a move. Each tier and each speed upgrade is one level (to the fifth). */
+    private static final int[] ITEM_INTERVAL = {10, 10, 5, 2, 1}, ITEM_BATCH = {4, 16, 32, 64, 64};
+    /** mB a tick a fluid conduit moves a side, by tier. */
+    private static final long[] FLUID_RATE = {100, 2_000, 40_000};
 
     private final int[] tiers = new int[ConduitType.VALUES.length];
     private final SideConfig[][] configs = new SideConfig[ConduitType.VALUES.length][6];
@@ -93,6 +97,27 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
 
     public boolean has(ConduitType t) { return tiers[t.ordinal()] > 0; }
     public int tier(ConduitType t) { return tiers[t.ordinal()]; }
+
+    /** NE a tick an Energy Conduit of this tier moves, per extracting side: 2,500, 50,000 or 1,000,000. */
+    public static long energyRate(int tier) {
+        return tier >= 3 ? ENERGY_TIER_3 : tier == 2 ? ENERGY_TIER_2 : ENERGY_TIER_1;
+    }
+
+    /** The speed level (0 to 4) of an Item Conduit of this tier with this many speed upgrades on a side. */
+    public static int itemSpeed(int tier, int upgrades) {
+        return Math.max(0, Math.min(4, tier - 1 + upgrades));
+    }
+
+    /** Ticks between the moves of an Item Conduit at this speed level. */
+    public static int itemInterval(int speed) { return ITEM_INTERVAL[speed]; }
+
+    /** Items a move of an Item Conduit at this speed level carries. */
+    public static int itemBatch(int speed) { return ITEM_BATCH[speed]; }
+
+    /** mB a tick a Fluid Conduit of this tier moves, per side, before speed upgrades: 100, 2,000 or 40,000. */
+    public static long fluidRate(int tier) {
+        return FLUID_RATE[Math.max(1, Math.min(3, tier)) - 1];
+    }
     public SideConfig config(ConduitType t, Direction d) { return configs[t.ordinal()][d.get3DDataValue()]; }
     public @Nullable BlockState facade() { return facade; }
     public int typeMask() { return (has(ConduitType.ITEM) ? 1 : 0) | (has(ConduitType.FLUID) ? 2 : 0) | (has(ConduitType.ENERGY) ? 4 : 0); }
@@ -212,9 +237,9 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
                 SideConfig cfg = be.config(ConduitType.ITEM, d);
                 boolean takes = cfg.mode.extracts(), gives = cfg.network && cfg.mode.inserts();
                 if (!(takes || gives) || !cfg.redstone.allows(powered) || be.isBundle(pos.relative(d))) continue;
-                int speed = Math.min(4, be.tier(ConduitType.ITEM) - 1 + cfg.speedUpgrades());
-                int interval = new int[]{10, 10, 5, 2, 1}[speed];
-                int batch = new int[]{4, 16, 32, 64, 64}[speed];
+                int speed = itemSpeed(be.tier(ConduitType.ITEM), cfg.speedUpgrades());
+                int interval = itemInterval(speed);
+                int batch = itemBatch(speed);
                 if ((time + phase) % interval != 0) continue;
                 if (takes) be.transferItems(d, cfg, batch);
                 if (gives) be.exportItemsFromNetwork(d, cfg, batch);
@@ -227,8 +252,7 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
                 SideConfig cfg = be.config(ConduitType.FLUID, d);
                 boolean takes = cfg.mode.extracts(), gives = cfg.network && cfg.mode.inserts();
                 if (!(takes || gives) || !cfg.redstone.allows(powered) || be.isBundle(pos.relative(d))) continue;
-                int tier = be.tier(ConduitType.FLUID);
-                long mbPerTick = (tier >= 2 ? 2000 : 100) * (1L << cfg.speedUpgrades());
+                long mbPerTick = fluidRate(be.tier(ConduitType.FLUID)) * (1L << cfg.speedUpgrades());
                 long budget = mbPerTick * FLUID_INTERVAL * DROPLETS_PER_MB;
                 if (takes) be.transferFluids(d, cfg, budget);
                 if (gives) be.exportFluidsFromNetwork(d, cfg, budget);
@@ -384,10 +408,10 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
     /** NE this conduit holds (its share of the network's pool). */
     public long energyStored() { return energy; }
 
-    /** NE this conduit holds when full: 10,000 at Tier 1, 200,000 at Tier 2, nothing without an Energy Conduit. */
+    /** NE this conduit holds when full: 10,000 at Tier 1, 200,000 at Tier 2, 4,000,000 at Tier 3, nothing without an Energy Conduit. */
     public long energyCapacity() {
         int tier = tier(ConduitType.ENERGY);
-        return tier <= 0 ? 0 : tier >= 2 ? EnergyNetwork.CAPACITY_TIER_2 : EnergyNetwork.CAPACITY_TIER_1;
+        return tier <= 0 ? 0 : tier >= 3 ? EnergyNetwork.CAPACITY_TIER_3 : tier == 2 ? EnergyNetwork.CAPACITY_TIER_2 : EnergyNetwork.CAPACITY_TIER_1;
     }
 
     long addEnergy(long max) {
@@ -476,19 +500,24 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
         super.preRemoveSideEffects(pos, state);
         if (level == null) return;
         List<ItemStack> drops = new ArrayList<>();
-        // One Conduit for the block (whatever it carries): an Advanced Conduit if every type it has is Tier 2, else a Conduit
-        // and, if any type was raised, an Advanced Conduit Upgrade
+        // One Conduit for the block (whatever it carries): a Nexium Conduit if every type it has is Tier 3, an Advanced Conduit if
+        // every type is Tier 2 or more, else a Conduit. A type that was raised gives back the upgrade that raised it: an Advanced
+        // Conduit Upgrade for Tier 2 (unless the Advanced Conduit already stands for it) and a Nexium Conduit Upgrade for Tier 3
+        // (unless the Nexium Conduit does).
         if (typeMask() != 0) {
-            boolean any2 = false, all2 = true;
+            boolean any2 = false, any3 = false, all2 = true, all3 = true;
             for (ConduitType t : ConduitType.VALUES) {
                 if (!has(t)) continue;
                 if (tier(t) >= 2) any2 = true;
                 else all2 = false;
+                if (tier(t) >= 3) any3 = true;
+                else all3 = false;
             }
-            if (all2) drops.add(new ItemStack(ModItems.ADVANCED_CONDUIT));
+            if (all3) drops.add(new ItemStack(ModItems.NEXIUM_CONDUIT));
             else {
-                drops.add(new ItemStack(ModItems.CONDUIT));
-                if (any2) drops.add(new ItemStack(ModItems.ADVANCED_CONDUIT_UPGRADE));
+                drops.add(new ItemStack(all2 ? ModItems.ADVANCED_CONDUIT : ModItems.CONDUIT));
+                if (any2 && !all2) drops.add(new ItemStack(ModItems.ADVANCED_CONDUIT_UPGRADE));
+                if (any3) drops.add(new ItemStack(ModItems.NEXIUM_CONDUIT_UPGRADE));
             }
         }
         for (ConduitType t : ConduitType.VALUES) {

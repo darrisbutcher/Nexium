@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.nexium.essentials.config.NexusConfig;
+import net.nexium.lock.Locks;
 import net.nexium.network.StorageNetwork;
 import net.nexium.network.TerminalBlock;
 import org.jspecify.annotations.Nullable;
@@ -157,6 +158,11 @@ public final class NexusLink {
         ServerLevel target = server == null ? null : server.getLevel(link.dimension());
         if (target == null) return null;
         if (!target.isLoaded(link.pos()) || !(target.getBlockState(link.pos()).getBlock() instanceof TerminalBlock)) return null;
+        // A terminal behind a padlock is not the way into its network for anyone the padlock does not let
+        if (!Locks.mayUse(player, target, link.pos())) {
+            message(player, "message.nexium.padlock.link");
+            return null;
+        }
         return StorageNetwork.find(target, link.pos());
     }
 

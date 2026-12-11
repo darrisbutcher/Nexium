@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "nexium:nexium_ingot",
+  "base": "minecraft:crossbow",
+  "result": {
+    "id": "nexium:nexium_crossbow"
+  }
+}

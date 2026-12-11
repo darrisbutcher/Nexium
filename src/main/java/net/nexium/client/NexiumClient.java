@@ -67,6 +67,7 @@ public class NexiumClient implements ClientModInitializer {
         MenuScreens.register(ModMenus.BATTERY, net.nexium.client.screen.BatteryScreen::new);
         MenuScreens.register(ModMenus.COMBUSTION_GENERATOR, net.nexium.client.screen.CombustionGeneratorScreen::new);
         FreezerTint.init();
+        net.nexium.client.render.GearRenderers.register();
 
         // Front displays and labels. If any of these fail to compile on a newer 26.x build,
         // the mod still works without them: delete the line and the matching renderer class.
@@ -141,6 +142,9 @@ public class NexiumClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(net.nexium.energy.MachineEnergy.Payload.TYPE, (payload, context) ->
                 net.nexium.energy.MachineEnergy.setTold(context.client().hasSingleplayerServer() ? 0 : payload.multiplier()));
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> net.nexium.energy.MachineEnergy.setTold(0));
+        // What the Farm Assembler's farms cost is the server's: sent when this client joins and when the server reloads its data
+        ClientPlayNetworking.registerGlobalReceiver(net.nexium.essentials.farm.FarmDataPayload.TYPE, (payload, context) -> net.nexium.essentials.farm.FarmData.received(payload.files()));
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> net.nexium.essentials.farm.FarmData.reset());
         ClientPlayNetworking.registerGlobalReceiver(net.nexium.quest.QuestStatePayload.TYPE, (payload, context) -> {
             var client = context.client();
             if (payload.open()) client.gui.setScreen(new net.nexium.client.screen.QuestScreen(payload));

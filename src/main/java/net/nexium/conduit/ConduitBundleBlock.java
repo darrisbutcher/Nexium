@@ -39,9 +39,9 @@ import java.util.Map;
 public class ConduitBundleBlock extends BaseEntityBlock {
     public static final Map<Direction, BooleanProperty> CONNECTIONS = PipeBlock.PROPERTY_BY_DIRECTION;
     /** Tier of each conduit type (0 = none), so the model can show it. */
-    public static final IntegerProperty ITEM_TIER = IntegerProperty.create("item_tier", 0, 2);
-    public static final IntegerProperty FLUID_TIER = IntegerProperty.create("fluid_tier", 0, 2);
-    public static final IntegerProperty ENERGY_TIER = IntegerProperty.create("energy_tier", 0, 2);
+    public static final IntegerProperty ITEM_TIER = IntegerProperty.create("item_tier", 0, 3);
+    public static final IntegerProperty FLUID_TIER = IntegerProperty.create("fluid_tier", 0, 3);
+    public static final IntegerProperty ENERGY_TIER = IntegerProperty.create("energy_tier", 0, 3);
     public static final PipeShapes SHAPES = new PipeShapes(5, 11, 5.75, 10.25); // a 6 px collar, three strands 4.5 px wide and 1.5 px tall
 
     public ConduitBundleBlock(Properties properties) {

@@ -1,0 +1,39 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.nether_wart"
+      },
+      "count": 32,
+      "item": "minecraft:nether_wart"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.soul_sand"
+      },
+      "count": 16,
+      "item": "minecraft:soul_sand"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.lava_buckets"
+      },
+      "count": 4,
+      "item": "minecraft:lava_bucket"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.magma_blocks"
+      },
+      "count": 8,
+      "item": "minecraft:magma_block"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.netherrack"
+    },
+    "count": 256,
+    "item": "minecraft:netherrack"
+  }
+}

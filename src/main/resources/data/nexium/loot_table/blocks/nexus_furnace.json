@@ -6,7 +6,14 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "nexium:nexus_furnace"
+          "name": "nexium:nexus_furnace",
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "include": [
+              "nexium:machine_off"
+            ],
+            "source": "block_entity"
+          }
         }
       ],
       "condition": {

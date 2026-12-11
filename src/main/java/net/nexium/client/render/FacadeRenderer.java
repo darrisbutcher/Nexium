@@ -34,8 +34,8 @@ public class FacadeRenderer implements BlockEntityRenderer<ConduitBundleBlockEnt
     private static final float PLATE_NEAR = 7.4f / 16, PLATE_FAR = 8.0f / 16, PLATE_HALF = 6.0f / 16;
     /** How far apart the strands are (their height), measured along the lane axis. */
     private static final float LANE_STEP = 1.5f / 16;
-    /** The frame of the plate (muted green at Tier 1, emerald at Tier 2) and its dark face. */
-    private static final int PLATE_T1 = 0xFF3C4E43, PLATE_T2 = 0xFF24C88E, PLATE_EDGE_T1 = 0xFF0D1210, PLATE_EDGE_T2 = 0xFF0D1210;
+    /** The frame of the plate (muted green at Tier 1, emerald at Tier 2, gold at Tier 3) and its dark face. */
+    private static final int PLATE_T1 = 0xFF3C4E43, PLATE_T2 = 0xFF24C88E, PLATE_T3 = 0xFFECBE46, PLATE_EDGE = 0xFF0D1210;
     /** Which conduit type each strand carries, top lane first. */
     private static final int[] LANE_TYPE = {ConduitType.ENERGY.ordinal(), ConduitType.ITEM.ordinal(), ConduitType.FLUID.ordinal()};
     private static final int WORD_OFF = 0xFF55665B;
@@ -51,8 +51,8 @@ public class FacadeRenderer implements BlockEntityRenderer<ConduitBundleBlockEnt
     private static final float PIXEL = 0.38f;
 
     public static class FacadeState extends BlockEntityRenderState {
-        /** Whether the conduit is Tier 2 (silver plates). */
-        public boolean tier2;
+        /** The highest tier of the conduits it carries (1 to 3), which sets the colour of the plates. */
+        public int tier = 1;
         public final BlockModelRenderState facade = new BlockModelRenderState();
         /** [type][side] packed mode, -1 for none. */
         public final int[][] channels = new int[ConduitType.VALUES.length][6];
@@ -77,8 +77,8 @@ public class FacadeRenderer implements BlockEntityRenderer<ConduitBundleBlockEnt
         if (facade != null) blockModels.update(state.facade, facade, DISPLAY_CONTEXT);
         else state.facade.clear();
         long now = be.getLevel() != null ? be.getLevel().getGameTime() : 0;
-        state.tier2 = false;
-        for (ConduitType t : ConduitType.VALUES) state.tier2 |= be.tier(t) >= 2;
+        state.tier = 1;
+        for (ConduitType t : ConduitType.VALUES) state.tier = Math.max(state.tier, be.tier(t));
         int[][] markers = be.channelMarkers(now);
         for (int t = 0; t < markers.length; t++) System.arraycopy(markers[t], 0, state.channels[t], 0, 6);
     }
@@ -118,13 +118,13 @@ public class FacadeRenderer implements BlockEntityRenderer<ConduitBundleBlockEnt
         max[a.axis] = Math.max(na, fa);
         min[a.lane] = 0.5f - PLATE_HALF; max[a.lane] = 0.5f + PLATE_HALF;
         min[a.side] = 0.5f - PLATE_HALF; max[a.side] = 0.5f + PLATE_HALF;
-        box(p, b, min[0], min[1], min[2], max[0], max[1], max[2], st.tier2 ? PLATE_T2 : PLATE_T1, light);
+        box(p, b, min[0], min[1], min[2], max[0], max[1], max[2], st.tier >= 3 ? PLATE_T3 : st.tier == 2 ? PLATE_T2 : PLATE_T1, light);
         // a lighter inner face, with an edge of plate round it
         float inner = 0.5f + a.step * (PLATE_NEAR - 0.15f / 16);
         float[] imin = min.clone(), imax = max.clone();
         imin[a.axis] = Math.min(inner, na); imax[a.axis] = Math.max(inner, na);
         for (int ax : new int[]{a.lane, a.side}) { imin[ax] += 0.5f / 16; imax[ax] -= 0.5f / 16; }
-        box(p, b, imin[0], imin[1], imin[2], imax[0], imax[1], imax[2], st.tier2 ? PLATE_EDGE_T2 : PLATE_EDGE_T1, light);
+        box(p, b, imin[0], imin[1], imin[2], imax[0], imax[1], imax[2], PLATE_EDGE, light);
         float[] up = new float[3];
         up[a.lane] = a.laneSign;
         float[] fwd = new float[3];

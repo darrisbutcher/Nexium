@@ -5,7 +5,15 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "nexium:xp_farm"
+          "name": "nexium:xp_farm",
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "include": [
+              "nexium:overclock",
+              "nexium:machine_off"
+            ],
+            "source": "block_entity"
+          }
         }
       ],
       "rolls": 1

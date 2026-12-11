@@ -41,12 +41,15 @@ import net.nexium.essentials.client.NexiumEssentialsClient;
 public class BackpackScreen extends AbstractRecipeBookScreen<BackpackMenu> {
     /** RecipeBookComponent's own offset left of centre when there is room, and the gap kept between the book and the screen. */
     private static final int BOOK_X_OFFSET = 86, BOOK_GAP = 4;
-    private static final int TOGGLE_X = BackpackMenu.MODULE_X + 20, TOGGLE_WIDTH = 48, SHOW_W = 34;
+    private static final int TOGGLE_X = BackpackMenu.MODULE_X + 20, TOGGLE_WIDTH = 30, SHOW_W = 34;
+    /** The Filter button of a Magnet or Void module: right of its on/off switch, in the same row. */
+    private static final int FILTER_X = TOGGLE_X + TOGGLE_WIDTH + 2, FILTER_WIDTH = 16;
     /** The crafting panel's height: its title, the grid, and a row under it for the recipe book's button. */
     private static final int SIDE_H = BackpackMenu.CRAFT_Y + 3 * 18 + 4 + 18 + 6;
     /** The Feeding panel: its heading, then its level button and its waste button, under the last module row. */
     private static final int FEEDING_Y = BackpackMenu.MODULE_Y + BackpackModules.SLOTS * BackpackMenu.MODULE_ROW + 4, FEEDING_WIDTH = 68;
     private final Button[] toggles = new Button[BackpackModules.SLOTS];
+    private final Button[] filters = new Button[BackpackModules.SLOTS];
     private Button feedingLevel, feedingWaste;
     /** The crafting panel's close button, and the small one that brings the grid back while it is hidden. */
     private Button hideCrafting, showCrafting;
@@ -121,6 +124,7 @@ public class BackpackScreen extends AbstractRecipeBookScreen<BackpackMenu> {
     private void placeWidgets() {
         for (int i = 0; i < BackpackModules.SLOTS; i++) {
             toggles[i].setPosition(leftPos + TOGGLE_X, topPos + BackpackMenu.MODULE_Y + i * BackpackMenu.MODULE_ROW);
+            filters[i].setPosition(leftPos + FILTER_X, topPos + BackpackMenu.MODULE_Y + i * BackpackMenu.MODULE_ROW);
         }
         feedingLevel.setPosition(leftPos + BackpackMenu.MODULE_X, topPos + FEEDING_Y + 13);
         feedingWaste.setPosition(leftPos + BackpackMenu.MODULE_X, topPos + FEEDING_Y + 31);
@@ -146,6 +150,8 @@ public class BackpackScreen extends AbstractRecipeBookScreen<BackpackMenu> {
             final int slot = i;
             toggles[i] = addRenderableWidget(Button.builder(Component.empty(), b -> click(BackpackMenu.BTN_TOGGLE_MODULE + slot))
                     .bounds(0, 0, TOGGLE_WIDTH, 16).build());
+            filters[i] = addRenderableWidget(Button.builder(Component.empty(), b -> click(BackpackMenu.BTN_FILTER_MODULE + slot))
+                    .bounds(0, 0, FILTER_WIDTH, 16).build());
         }
         feedingLevel = addRenderableWidget(Button.builder(Component.empty(),
                         b -> click(minecraft != null && minecraft.hasShiftDown() ? BackpackMenu.BTN_FEEDING_LEVEL_BACK : BackpackMenu.BTN_FEEDING_LEVEL))
@@ -247,6 +253,11 @@ public class BackpackScreen extends AbstractRecipeBookScreen<BackpackMenu> {
         for (int i = 0; i < BackpackModules.SLOTS; i++) {
             Button button = toggles[i];
             ItemStack module = menu.getSlot(i).getItem();
+            // A Magnet or Void module has a Filter button of its own
+            boolean filtered = module.getItem() instanceof BackpackModuleItem fm && fm.type().filtered();
+            filters[i].visible = filtered;
+            filters[i].active = filtered;
+            if (filtered) hints.set(filters[i], filterHint((BackpackModuleItem) module.getItem(), module));
             if (!(module.getItem() instanceof BackpackModuleItem item)) {
                 button.active = false;
                 button.setMessage(Component.translatable("screen.nexium.backpack.module_empty").withStyle(ChatFormatting.DARK_GRAY));
@@ -285,6 +296,45 @@ public class BackpackScreen extends AbstractRecipeBookScreen<BackpackMenu> {
     /** The centre of the button that brings the hidden crafting grid back (for tests), or null while it is not showing. */
     public int[] showCraftingCentre() {
         return showCrafting.visible ? new int[]{showCrafting.getX() + showCrafting.getWidth() / 2, showCrafting.getY() + showCrafting.getHeight() / 2} : null;
+    }
+
+    /** What a Magnet or Void module's filter does now, in a sentence, for its Filter button's hint. */
+    private Component filterTip(BackpackModuleItem item, ItemStack module) {
+        var filter = item.filterData(module);
+        boolean listed = filter.hasConditions();
+        String mode = !listed ? (filter.whitelist() ? "none" : "open") : filter.whitelist() ? "only" : "except";
+        if (item.type() == BackpackModuleType.VOID && !listed) mode = "none";
+        return Component.translatable("tooltip.nexium.module_filter." + item.type().id() + "." + mode).withStyle(ChatFormatting.AQUA);
+    }
+
+    /** The most items and tags a Filter button's hint lists; the rest are counted. */
+    private static final int HINT_LINES = 6;
+
+    /** The Filter button's hint: what the filter does, what is on its list, and that a click edits it. */
+    private Component filterHint(BackpackModuleItem item, ItemStack module) {
+        var filter = item.filterData(module);
+        net.minecraft.network.chat.MutableComponent hint = Component.empty().append(filterTip(item, module));
+        if (filter.special() != net.nexium.filter.FilterData.Special.NONE) {
+            hint.append("\n").append(Component.translatable("tooltip.nexium.filter_special." + filter.special().key()).withStyle(ChatFormatting.AQUA));
+        }
+        int listed = 0;
+        for (var tag : filter.tags()) {
+            if (listed++ < HINT_LINES) hint.append("\n").append(Component.literal(" # " + tag).withStyle(ChatFormatting.DARK_AQUA));
+        }
+        for (ItemStack entry : filter.entries()) {
+            if (entry.isEmpty()) continue;
+            if (listed++ < HINT_LINES) hint.append("\n").append(Component.literal(" - ").append(entry.getHoverName()).withStyle(ChatFormatting.GRAY));
+        }
+        if (listed > HINT_LINES) {
+            hint.append("\n").append(Component.translatable("screen.nexium.backpack.filter.more", listed - HINT_LINES).withStyle(ChatFormatting.GRAY));
+        }
+        return hint.append("\n").append(Component.translatable("screen.nexium.backpack.filter.click").withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    /** The centre of a module row's Filter button, in screen coordinates (for tests, which click it with the real mouse), or null while it is not showing. */
+    public int[] filterCentre(int slot) {
+        Button b = filters[slot];
+        return b.visible ? new int[]{b.getX() + b.getWidth() / 2, b.getY() + b.getHeight() / 2} : null;
     }
 
     /** The Feeding panel shows while a Feeding module is installed, and reads its settings. */
@@ -333,6 +383,7 @@ public class BackpackScreen extends AbstractRecipeBookScreen<BackpackMenu> {
             ImageButton b = recipeBookButton();
             if (b != null) b.extractRenderState(g, mouseX, mouseY, partialTick);
         }
+        for (Button filter : filters) if (filter.visible) filterIcon(g, filter);
         hints.render(g, leftPos, leftPos + imageWidth + (craftingShown ? BackpackMenu.SIDE_W : 0), mouseX, mouseY);
         // The trash slot says what it is, empty or not
         if (hoveredSlot == menu.trashSlot() && menu.getCarried().isEmpty()) {
@@ -368,6 +419,17 @@ public class BackpackScreen extends AbstractRecipeBookScreen<BackpackMenu> {
             g.fill(x - 1, y, x, y + 16, c);
             g.fill(x + 16, y, x + 17, y + 16, c);
         }
+    }
+
+    /** A small funnel on a Filter button. */
+    private void filterIcon(GuiGraphicsExtractor g, Button button) {
+        int x = button.getX(), y = button.getY();
+        int c = button.isHoveredOrFocused() ? 0xFFFFFFA0 : 0xFFE6E6EE;
+        g.fill(x + 3, y + 4, x + 13, y + 6, c); // the wide top of the funnel
+        g.fill(x + 4, y + 6, x + 12, y + 7, c);
+        g.fill(x + 5, y + 7, x + 11, y + 8, c);
+        g.fill(x + 6, y + 8, x + 10, y + 9, c);
+        g.fill(x + 7, y + 9, x + 9, y + 12, c); // and its stem
     }
 
     /** A small bin in the trash slot while it is empty, so you can tell what the slot is. */

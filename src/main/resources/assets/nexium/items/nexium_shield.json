@@ -1,0 +1,57 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "gui",
+        "model": {
+          "type": "minecraft:model",
+          "model": "nexium:item/nexium_shield"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "property": "minecraft:using_item",
+      "transformation": {
+        "left_rotation": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "right_rotation": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          -1.0,
+          -1.0
+        ],
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "on_false": {
+        "type": "minecraft:special",
+        "base": "nexium:item/nexium_shield_in_hand",
+        "model": {
+          "type": "nexium:shield"
+        }
+      },
+      "on_true": {
+        "type": "minecraft:special",
+        "base": "nexium:item/nexium_shield_blocking",
+        "model": {
+          "type": "nexium:shield"
+        }
+      }
+    }
+  }
+}

@@ -38,4 +38,10 @@ public interface NexusEnergy {
 
     /** The same for what has been taken out from outside (a generator's output, whoever took it), or -1. */
     default long totalOut() { return -1; }
+
+    /**
+     * Whether this is another mod's energy (Team Reborn Energy, through the bridge) rather than a Nexus Energy block's own. It trades 1 for 1,
+     * but the other mod's screens and tooltips show it in its own units, so ours leave it out.
+     */
+    default boolean foreign() { return false; }
 }

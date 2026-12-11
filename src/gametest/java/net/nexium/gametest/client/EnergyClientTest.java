@@ -163,6 +163,48 @@ public class EnergyClientTest implements FabricClientGameTest {
             ctx.runOnClient(mc -> mc.player.closeContainer());
             ctx.waitTicks(5);
 
+            // The Nexium tier of the Solar Panel and the Combustion Generator, beside the first ones
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                var level = player.level();
+                BlockPos row = at[0].offset(-1, 0, 12);
+                level.setBlockAndUpdate(row, ModBlocks.SOLAR_PANEL.defaultBlockState());
+                level.setBlockAndUpdate(row.east(2), ModBlocks.NEXIUM_SOLAR_PANEL.defaultBlockState());
+                level.setBlockAndUpdate(row.east(4), ModBlocks.COMBUSTION_GENERATOR.defaultBlockState());
+                level.setBlockAndUpdate(row.east(6), ModBlocks.NEXIUM_COMBUSTION_GENERATOR.defaultBlockState());
+                var nexium = (CombustionGeneratorBlockEntity) level.getBlockEntity(row.east(6));
+                nexium.setItem(0, new ItemStack(Items.COAL, 16));
+                nexium.energy().set(80_000);
+                player.teleportTo(level, row.getX() + 3.0, row.getY(), row.getZ() - 4.0, java.util.Set.of(), 0.0F, 15.0F, false);
+            });
+            ctx.waitTicks(30); // a teleport closes any screen that opens in the same moment
+            ctx.runOnClient(mc -> {
+                mc.player.setYRot(0.0F);
+                mc.player.setXRot(15.0F);
+            });
+            ctx.getInput().pressKey(options -> options.keyToggleGui);
+            ctx.waitTicks(10);
+            System.out.println("[nexus] nexium power row: " + ctx.takeScreenshot("nexus_nexium_power_row"));
+            ctx.getInput().pressKey(options -> options.keyToggleGui);
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                player.openMenu((CombustionGeneratorBlockEntity) player.level().getBlockEntity(at[0].offset(-1, 0, 12).east(6)));
+            });
+            ctx.waitTicks(10);
+            check(ctx.computeOnClient(mc -> mc.gui.screen() instanceof CombustionGeneratorScreen), "the Nexium generator's screen opens");
+            int[] nexiumMenu = ctx.computeOnClient(mc -> {
+                var menu = ((CombustionGeneratorScreen) mc.gui.screen()).getMenu();
+                return new int[]{menu.tier(), menu.energy()};
+            });
+            check(nexiumMenu[0] == 2 && nexiumMenu[1] >= 80_000 && nexiumMenu[1] < 160_000,
+                    "the screen knows it is Tier 2 and holds 80,000 to 160,000 NE, got tier " + nexiumMenu[0] + " and " + nexiumMenu[1]);
+            ctx.runOnClient(mc -> mc.gui.toastManager().clear());
+            ctx.getInput().setCursorPos(0, 0);
+            ctx.waitTicks(3);
+            System.out.println("[nexus] nexium generator screen: " + ctx.takeScreenshot("nexus_nexium_generator_screen"));
+            ctx.runOnClient(mc -> mc.player.closeContainer());
+            ctx.waitTicks(5);
+
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().get(0);
                 var level = player.level();

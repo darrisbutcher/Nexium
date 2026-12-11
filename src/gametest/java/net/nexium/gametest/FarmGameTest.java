@@ -24,7 +24,6 @@ import net.nexium.essentials.config.NexusConfig;
 import net.nexium.essentials.farm.FarmBlock;
 import net.nexium.essentials.farm.FarmBlockEntity;
 import net.nexium.essentials.farm.FarmKind;
-import net.nexium.essentials.farm.FarmRecipe;
 import net.nexium.essentials.registry.ModBlocks;
 import net.nexium.essentials.registry.ModComponents;
 import net.nexium.essentials.registry.ModItems;
@@ -54,6 +53,12 @@ public class FarmGameTest {
             farm.energy().set(Long.MAX_VALUE); // always powered; the power tests tick the farm themselves
             FarmBlockEntity.serverTick(h.getLevel(), farm.getBlockPos(), farm.getBlockState(), farm);
         }
+    }
+
+    /** The place of this output in the kind's Outputs menu. */
+    private static int output(FarmKind kind, String id) {
+        for (int i = 0; i < kind.outputs().size(); i++) if (kind.outputs().get(i).id().equals(id)) return i;
+        throw new IllegalArgumentException(kind + " has no output " + id);
     }
 
     private static int count(FarmBlockEntity farm, Item item) {
@@ -191,7 +196,7 @@ public class FarmGameTest {
         h.assertValueEqual(count(crop, Items.BEETROOT), 12, "3 beetroot");
         h.setBlock(FARM, net.minecraft.world.level.block.Blocks.AIR);
         FarmBlockEntity gourd = farm(h, FarmKind.GOURD);
-        h.assertTrue(FarmKind.GOURD.modes().isEmpty(), "no mode button");
+        h.assertTrue(FarmKind.GOURD.hasOutputs() && !FarmKind.GOURD.byPick(), "an Outputs menu that keeps everything it makes by default");
         cycles(h, gourd, 1);
         h.assertValueEqual(count(gourd, Items.MELON_SLICE), 12, "12 melon slices");
         h.assertValueEqual(count(gourd, Items.PUMPKIN), 3, "3 pumpkins");
@@ -200,11 +205,12 @@ public class FarmGameTest {
         h.setBlock(FARM, net.minecraft.world.level.block.Blocks.AIR);
         FarmBlockEntity gen = farm(h, FarmKind.GENERATOR);
         cycles(h, gen, 1);
-        h.assertValueEqual(count(gen, Items.COBBLESTONE), 8, "cobblestone: 8");
-        gen.setMode(FarmKind.GENERATOR.modes().indexOf("obsidian"));
-        h.assertValueEqual(gen.cycleTicks(), 2 * FarmKind.GENERATOR.cycleTicks(), "obsidian takes twice as long");
+        h.assertValueEqual(count(gen, Items.COBBLESTONE), 8, "cobblestone: 8, what a new Generator is set to");
+        gen.setPicked(1 << output(FarmKind.GENERATOR, "obsidian"));
+        h.assertValueEqual(gen.cycleTicks(), FarmKind.GENERATOR.cycleTicks(), "obsidian takes as long as the rest: it costs two picks of power instead");
         cycles(h, gen, 1);
         h.assertValueEqual(count(gen, Items.OBSIDIAN), 1, "and gives 1");
+        h.assertValueEqual(count(gen, Items.COBBLESTONE), 8, "and no more cobblestone");
         h.setBlock(FARM, net.minecraft.world.level.block.Blocks.AIR);
         FarmBlockEntity moss = farm(h, FarmKind.MOSS);
         cycles(h, moss, 10);
@@ -252,27 +258,27 @@ public class FarmGameTest {
 
     @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 40)
     public void treeFarmMakesTheLogsOfItsTreeOrChorus(GameTestHelper h) {
-        h.assertValueEqual(FarmKind.TREE.modes().size(), 13, "ten woods, two nether stems and chorus");
+        h.assertValueEqual(FarmKind.TREE.outputs().size(), 13, "ten woods, two nether stems and chorus");
         h.assertValueEqual(FarmKind.TREE.cycleTicks(), 400, "every 20 seconds");
         FarmBlockEntity trees = farm(h, FarmKind.TREE);
-        for (String tree : FarmKind.TREE.modes()) {
-            if (tree.equals("chorus")) continue;
-            trees.setMode(FarmKind.TREE.modes().indexOf(tree));
+        h.assertValueEqual(trees.picked(), 1, "a new Tree Farm is on oak");
+        for (int tree = 0; tree < FarmKind.TREE.outputs().size(); tree++) {
+            var entry = FarmKind.TREE.outputs().get(tree);
+            if (entry.id().equals("chorus")) continue;
+            trees.setPicked(1 << tree);
             for (int i = 0; i < trees.getContainerSize(); i++) trees.setItem(i, ItemStack.EMPTY);
             cycles(h, trees, 2);
-            h.assertValueEqual(count(trees, FarmKind.treeLog(tree)), 16, tree + ": 8 logs a cycle");
+            h.assertValueEqual(count(trees, entry.icon()), 16, entry.id() + ": 8 logs a cycle");
             int others = 0;
-            for (int i = 0; i < trees.getContainerSize(); i++) if (!trees.getItem(i).isEmpty() && !trees.getItem(i).is(FarmKind.treeLog(tree))) others++;
-            h.assertValueEqual(others, 0, tree + " makes only its own log");
+            for (int i = 0; i < trees.getContainerSize(); i++) if (!trees.getItem(i).isEmpty() && !trees.getItem(i).is(entry.icon())) others++;
+            h.assertValueEqual(others, 0, entry.id() + " makes only its own log");
         }
-        trees.setMode(FarmKind.TREE.modes().indexOf("chorus"));
+        trees.setPicked(1 << output(FarmKind.TREE, "chorus"));
         for (int i = 0; i < trees.getContainerSize(); i++) trees.setItem(i, ItemStack.EMPTY);
         cycles(h, trees, 200);
         h.assertValueEqual(count(trees, Items.CHORUS_FRUIT), 800, "4 chorus fruit a cycle");
         int flowers = count(trees, Items.CHORUS_FLOWER);
         h.assertTrue(flowers > 0 && flowers < 40, "a chorus flower now and then: " + flowers + " in 200 cycles");
-        trees.previousMode();
-        h.assertTrue(trees.mode() == FarmKind.TREE.modes().indexOf("warped"), "shift-click steps back");
         h.succeed();
     }
 
@@ -284,6 +290,29 @@ public class FarmGameTest {
         h.assertValueEqual(count(lights, Items.VERDANT_FROGLIGHT), 20, "5 verdant froglights a cycle");
         h.assertValueEqual(count(lights, Items.PEARLESCENT_FROGLIGHT), 20, "5 pearlescent froglights a cycle");
         h.assertValueEqual(FarmKind.FROGLIGHT.cycleTicks(), 400, "every 20 seconds");
+        h.succeed();
+    }
+
+    @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 40)
+    public void gemFarmMakesADiamondAndAnEmeraldAndNeedsAReactorsPower(GameTestHelper h) {
+        FarmBlockEntity gems = farm(h, FarmKind.GEM);
+        cycles(h, gems, 4);
+        h.assertValueEqual(count(gems, Items.DIAMOND), 4 * FarmKind.DIAMONDS_PER_CYCLE, "a diamond a cycle");
+        h.assertValueEqual(count(gems, Items.EMERALD), 4 * FarmKind.EMERALDS_PER_CYCLE, "an emerald a cycle");
+        h.assertValueEqual(FarmKind.GEM.cycleTicks(), 6000, "every 5 minutes");
+        int multiplier = net.nexium.energy.MachineEnergy.multiplier();
+        h.assertValueEqual(FarmKind.GEM.energyPerTick(), 300 * multiplier, "300 NE a tick at the base cost, times the machine energy multiplier");
+        h.assertValueEqual(gems.energy().capacity(), 300L * multiplier * FarmBlockEntity.ENERGY_TICKS, "and its buffer holds ten seconds of that");
+        // At the default multiplier (x5) that is 1,500 NE/t: what a Redstone Reactor makes with its nine rods at the default depth is 1,800
+        int reactor = net.nexium.energy.RedstoneReactorBlockEntity.RODS * net.nexium.energy.RedstoneReactorBlockEntity.POWER[net.nexium.energy.RedstoneReactorBlockEntity.DEFAULT_DEPTH];
+        h.assertTrue(FarmKind.GEM.baseEnergyPerTick() * 5 <= reactor && FarmKind.GEM.baseEnergyPerTick() * 5 > reactor / 2,
+                "at the default multiplier it takes most of a full Reactor's " + reactor + " NE/t, not a little and not more");
+        // What it keeps is its Outputs menu's business, as with every farm that makes several things
+        for (int i = 0; i < gems.getContainerSize(); i++) gems.setItem(i, ItemStack.EMPTY);
+        gems.setPicked(1);
+        cycles(h, gems, 3);
+        h.assertValueEqual(count(gems, Items.DIAMOND), 3 * FarmKind.DIAMONDS_PER_CYCLE, "with only diamonds picked it keeps the diamonds");
+        h.assertValueEqual(count(gems, Items.EMERALD), 0, "and throws the emeralds away");
         h.succeed();
     }
 

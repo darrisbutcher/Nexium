@@ -28,6 +28,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Prediction;
 import net.nexium.essentials.registry.ModMenus;
 import net.nexium.essentials.slots.ExtraSlots;
+import net.nexium.sort.InventorySorter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,6 +55,8 @@ public class BackpackMenu extends AbstractCraftingMenu {
     public static final int BTN_FEEDING_LEVEL = 10, BTN_FEEDING_LEVEL_BACK = 11, BTN_FEEDING_WASTE = 12;
     /** Hides or shows the crafting grid (the panel's close button, and the small button that brings it back). */
     public static final int BTN_CRAFTING_HIDE = 13;
+    /** Opens the filter editor of the Magnet or Void module in slot {@code n}: the button is {@code BTN_FILTER_MODULE + n}. */
+    public static final int BTN_FILTER_MODULE = 20;
 
     public static final int MODULE_X = 182, MODULE_Y = 18, MODULE_ROW = 20;
     public static final int GRID_X = 8, GRID_Y = 18;
@@ -191,6 +194,19 @@ public class BackpackMenu extends AbstractCraftingMenu {
         for (int i = 0; i < BackpackModules.SLOTS; i++) {
             ItemStack module = modules.getItem(i);
             if (module.getItem() instanceof BackpackModuleItem item && item.type() == BackpackModuleType.CRAFTING
+                    && !module.has(net.nexium.registry.ModComponents.MODULE_OFF)) return true;
+        }
+        return false;
+    }
+
+    /** True while this screen gives way to a module's filter editor (which brings it back): it is not being closed for good. */
+    private boolean openingFilter;
+
+    /** Whether a Sort module is installed and switched on: the Backpack's slots are sorted A to Z each time this screen closes. */
+    public boolean sortModuleOn() {
+        for (int i = 0; i < BackpackModules.SLOTS; i++) {
+            ItemStack module = modules.getItem(i);
+            if (module.getItem() instanceof BackpackModuleItem item && item.type() == BackpackModuleType.SORT
                     && !module.has(net.nexium.registry.ModComponents.MODULE_OFF)) return true;
         }
         return false;
@@ -569,6 +585,18 @@ public class BackpackMenu extends AbstractCraftingMenu {
             toggleCraftingHidden();
             return true;
         }
+        if (id >= BTN_FILTER_MODULE && id < BTN_FILTER_MODULE + BackpackModules.SLOTS) {
+            if (valid()) {
+                // The editor takes this screen's place and gives it back: that is not closing it, so the Sort module waits for the real close
+                openingFilter = true;
+                try {
+                    Backpacks.editFilter(serverPlayer, source, id - BTN_FILTER_MODULE);
+                } finally {
+                    openingFilter = false;
+                }
+            }
+            return true;
+        }
         int slot = id - BTN_TOGGLE_MODULE;
         if (slot < 0 || slot >= BackpackModules.SLOTS || !valid()) return true;
         ItemStack module = modules.getItem(slot);
@@ -618,6 +646,7 @@ public class BackpackMenu extends AbstractCraftingMenu {
         if (!player.level().isClientSide()) {
             clearGrid(); // what is left in the crafting grid goes back in the Backpack
             trash.clearContent(); // and the trash is emptied
+            if (valid() && sortModuleOn() && !openingFilter) InventorySorter.sort(InventorySorter.slotsOf(this, InventorySorter.Region.CONTAINER), Slot::getMaxStackSize);
         }
         if (valid()) {
             saveContents();

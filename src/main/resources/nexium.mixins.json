@@ -12,6 +12,7 @@
     "EnchantmentHelperMixin",
     "EndermanTakeBlockGoalMixin",
     "IngredientMixin",
+    "ItemEntityMixin",
     "InventoryTankBucketMixin",
     "InventoryMenuMixin",
     "InventoryMixin",
@@ -25,6 +26,8 @@
     "ServerGamePacketListenerImplMixin",
     "ServerLevelMixin",
     "StackedItemContentsMixin",
+    "ThrownTridentMixin",
+    "TypedInstanceShearsMixin",
     "VillagerInvoker",
     "WolfAccess"
   ],

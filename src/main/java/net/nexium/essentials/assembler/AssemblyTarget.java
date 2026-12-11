@@ -7,8 +7,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.tags.ItemTags;
 import net.nexium.aiot.AiotTier;
 import net.nexium.essentials.config.NexusConfig;
+import net.nexium.essentials.farm.FarmData;
 import net.nexium.essentials.farm.FarmKind;
-import net.nexium.essentials.farm.FarmRecipe;
 import net.nexium.essentials.hostile.HostileMobSwitch;
 import net.nexium.essentials.ironfarm.IronFarmRecipe;
 import net.nexium.essentials.librarian.Librarian;
@@ -20,10 +20,11 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * What the Farm Assembler can make: the one-block farms (the Experience Farm too), the Master Librarian, the Hostile Mob Switch and
- * the Stone to Diamond AIOTs from raw materials, in the order its screen lists them.
+ * What the Farm Assembler can make that Nexium itself defines: the one-block farms (the Experience Farm too), the Master Librarian, the
+ * Hostile Mob Switch and the Stone to Diamond AIOTs from raw materials, in the order its screen lists them; the farms data packs add come
+ * after them (see {@link Buildable}). What a one-block farm costs is data too ({@link FarmData}), so a data pack can change it.
  */
-public enum AssemblyTarget {
+public enum AssemblyTarget implements Buildable {
     IRON_FARM((FarmKind) null),
     VILLAGER_BREEDER(FarmKind.VILLAGER_BREEDER),
     PIGLIN_BARTER(FarmKind.PIGLIN_BARTER),
@@ -46,6 +47,7 @@ public enum AssemblyTarget {
     MOSS(FarmKind.MOSS),
     FROGLIGHT(FarmKind.FROGLIGHT),
     TREE(FarmKind.TREE),
+    GEM(FarmKind.GEM),
     XP_FARM((FarmKind) null),
     LIBRARIAN((FarmKind) null),
     HOSTILE_SWITCH((FarmKind) null),
@@ -80,21 +82,13 @@ public enum AssemblyTarget {
         this.tier = tier;
     }
 
+    @Override
     public String id() {
         return name().toLowerCase(Locale.ROOT);
     }
 
-    public static AssemblyTarget byId(String id) {
-        for (AssemblyTarget t : values()) if (t.id().equals(id)) return t;
-        return IRON_FARM;
-    }
-
-    public static AssemblyTarget byIndex(int index) {
-        AssemblyTarget[] all = values();
-        return all[Math.floorMod(index, all.length)];
-    }
-
     /** What it needs, in the order the screen lists them; the filler block, if any, comes last. */
+    @Override
     public List<Requirement> requirements() {
         List<Requirement> list = new ArrayList<>();
         if (this == IRON_FARM) {
@@ -117,9 +111,7 @@ public enum AssemblyTarget {
             list.add(new Requirement(IronFarmRecipe.Part.VILLAGERS.displayName(), NexusConfig.get().librarianVillagers,
                     s -> IronFarmRecipe.partOf(s) == IronFarmRecipe.Part.VILLAGERS, Items.VILLAGER_SPAWN_EGG, true));
         } else {
-            FarmRecipe recipe = FarmRecipe.of(kind);
-            for (FarmRecipe.Part part : recipe.parts()) list.add(of(part));
-            list.add(of(recipe.filler()));
+            list.addAll(FarmData.requirements(kind));
         }
         return list;
     }
@@ -146,11 +138,8 @@ public enum AssemblyTarget {
         return tier == AiotTier.STONE ? Component.translatable("message.nexium.aiot_part.stone_material") : aiotMaterialIcon().getDefaultInstance().getHoverName();
     }
 
-    private static Requirement of(FarmRecipe.Part part) {
-        return new Requirement(part.displayName(), part.needed(), part.matches(), part.icon(), part.mob());
-    }
-
     /** What it makes, as shown in the list and the header. */
+    @Override
     public ItemStack icon() {
         if (this == IRON_FARM) return new ItemStack(ModItems.IRON_FARM);
         if (this == XP_FARM) return new ItemStack(ModItems.XP_FARM);
@@ -160,23 +149,27 @@ public enum AssemblyTarget {
         return new ItemStack(ModItems.FARMS.get(kind));
     }
 
+    @Override
     public Component displayName() {
         if (this == LIBRARIAN) return Component.translatable("screen.nexium.assembler.librarian");
         return icon().getHoverName();
     }
 
     /** The shorter name the screen's list shows. */
+    @Override
     public Component shortName() {
         return Component.translatable("screen.nexium.assembler.short." + id());
     }
 
     /** One line on what it does. */
+    @Override
     public Component makes() {
         if (kind != null) return Component.translatable("tooltip.nexium." + kind.lang("makes"));
         return Component.translatable("screen.nexium.assembler.makes." + id());
     }
 
     /** Makes the finished thing; empty if it can't be made right now (a Master Librarian needs a villager to spawn). */
+    @Override
     public ItemStack build(ServerLevel level) {
         if (this == LIBRARIAN) return Librarian.create(level);
         return icon();

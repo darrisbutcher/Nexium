@@ -21,24 +21,47 @@ import net.nexium.registry.ModBlockEntities;
 
 /**
  * Burns furnace fuel into Nexus Energy: {@value #OUTPUT} NE a tick for as long as the fuel would burn in a furnace (a
- * piece of coal: 80 seconds, 32,000 NE). It only lights the next piece when its buffer has room, so nothing is burnt
- * for nothing. What it makes goes to the machines touching it, and Energy Conduits take it further.
+ * piece of coal: 80 seconds, 64,000 NE). It only lights the next piece when its buffer has room, so nothing is burnt
+ * for nothing. What it makes goes to the machines touching it, and Energy Conduits take it further. The Nexium
+ * Combustion Generator (Tier 2) does the work of eight: {@value #NEXIUM_OUTPUT} NE a tick, burning each piece eight times
+ * as fast, so a piece of fuel still gives the same energy.
  */
 public class CombustionGeneratorBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, ExtendedMenuProvider<BlockPos> {
     public static final int OUTPUT = 40;
     public static final long CAPACITY = 20_000;
+    /** The Nexium Combustion Generator: eight times the output and the buffer, and fuel burns eight times as fast. */
+    public static final int NEXIUM_OUTPUT = 320, NEXIUM_BURN_SPEED = 8;
+    public static final long NEXIUM_CAPACITY = 160_000;
+    private static final int[] TIER_OUTPUT = {OUTPUT, NEXIUM_OUTPUT}, TIER_BURN_SPEED = {1, NEXIUM_BURN_SPEED};
+    private static final long[] TIER_CAPACITY = {CAPACITY, NEXIUM_CAPACITY};
     private static final int[] FUEL_SLOT = {0};
 
+    private final int tier;
     private NonNullList<ItemStack> items = NonNullList.withSize(1, ItemStack.EMPTY);
-    private final EnergyBuffer energy = EnergyBuffer.generator(CAPACITY, this::setChanged);
+    private final EnergyBuffer energy;
     /** Ticks the piece that is burning has left, and how long it burns in all (for the flame on the screen). */
     private int burnLeft, burnTotal;
 
     public CombustionGeneratorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.COMBUSTION_GENERATOR, pos, state);
+        this.tier = state.getBlock() instanceof CombustionGeneratorBlock block ? block.tier() : 1;
+        this.energy = EnergyBuffer.generator(capacity(tier), this::setChanged);
     }
 
     public EnergyBuffer energy() { return energy; }
+
+    public int tier() { return tier; }
+
+    /** NE a tick while a piece burns. */
+    public static int output(int tier) { return TIER_OUTPUT[tier - 1]; }
+
+    public static long capacity(int tier) { return TIER_CAPACITY[tier - 1]; }
+
+    /** How many ticks a piece that a furnace burns for {@code furnaceTicks} lasts here (at least one). */
+    public static int burnTicksFor(int tier, int furnaceTicks) {
+        int speed = TIER_BURN_SPEED[tier - 1];
+        return furnaceTicks <= 0 ? 0 : Math.max(1, (furnaceTicks + speed / 2) / speed);
+    }
 
     public int burnLeft() { return burnLeft; }
 
@@ -53,9 +76,10 @@ public class CombustionGeneratorBlockEntity extends BaseContainerBlockEntity imp
     private void work(Level level) {
         boolean wasBurning = burnLeft > 0;
         // Light the next piece only when a tick's output fits
-        if (burnLeft <= 0 && energy.capacity() - energy.stored() >= OUTPUT) {
+        int output = output(tier);
+        if (burnLeft <= 0 && energy.capacity() - energy.stored() >= output) {
             ItemStack fuel = items.get(0);
-            int ticks = fuel.isEmpty() ? 0 : burnTicks(level, fuel);
+            int ticks = fuel.isEmpty() ? 0 : burnTicksFor(tier, burnTicks(level, fuel));
             if (ticks > 0) {
                 net.minecraft.world.item.ItemStackTemplate remainder = fuel.getItem().getCraftingRemainder();
                 ItemStack left = remainder == null ? ItemStack.EMPTY : remainder.create();
@@ -66,7 +90,7 @@ public class CombustionGeneratorBlockEntity extends BaseContainerBlockEntity imp
         }
         if (burnLeft > 0) {
             burnLeft--;
-            energy.add(OUTPUT, false);
+            energy.add(output, false);
             setChanged();
         }
         EnergyPush.push(level, worldPosition, energy, true);

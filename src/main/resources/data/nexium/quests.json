@@ -242,13 +242,19 @@
         {
           "id": "jetpack",
           "goal": "get",
-          "item": "nexium:jetpack",
+          "item": "nexium:iron_jetpack",
           "count": 1
         },
         {
           "id": "diamond_cell",
           "goal": "get",
           "item": "nexium:diamond_cell",
+          "count": 1
+        },
+        {
+          "id": "diamond_jetpack",
+          "goal": "get",
+          "item": "nexium:jetpack",
           "count": 1
         },
         {
@@ -261,6 +267,12 @@
           "id": "nexium_cell",
           "goal": "get",
           "item": "nexium:nexium_cell",
+          "count": 1
+        },
+        {
+          "id": "nexium_jetpack",
+          "goal": "get",
+          "item": "nexium:nexium_jetpack",
           "count": 1
         }
       ]
@@ -411,6 +423,12 @@
           "id": "shulker",
           "goal": "get",
           "item": "nexium:shulker_farm",
+          "count": 1
+        },
+        {
+          "id": "gem",
+          "goal": "get",
+          "item": "nexium:gem_farm",
           "count": 1
         }
       ]
@@ -678,6 +696,54 @@
           "count": 1
         },
         {
+          "id": "shield",
+          "goal": "get",
+          "item": "nexium:nexium_shield",
+          "count": 1
+        },
+        {
+          "id": "bow",
+          "goal": "get",
+          "item": "nexium:nexium_bow",
+          "count": 1
+        },
+        {
+          "id": "crossbow",
+          "goal": "get",
+          "item": "nexium:nexium_crossbow",
+          "count": 1
+        },
+        {
+          "id": "trident",
+          "goal": "get",
+          "item": "nexium:nexium_trident",
+          "count": 1
+        },
+        {
+          "id": "mace",
+          "goal": "get",
+          "item": "nexium:nexium_mace",
+          "count": 1
+        },
+        {
+          "id": "shears",
+          "goal": "get",
+          "item": "nexium:nexium_shears",
+          "count": 1
+        },
+        {
+          "id": "horse_armor",
+          "goal": "get",
+          "item": "nexium:nexium_horse_armor",
+          "count": 1
+        },
+        {
+          "id": "nautilus_armor",
+          "goal": "get",
+          "item": "nexium:nexium_nautilus_armor",
+          "count": 1
+        },
+        {
           "id": "aiot",
           "goal": "get",
           "item": "nexium:nexium_aiot",
@@ -693,6 +759,42 @@
           "id": "disk",
           "goal": "get",
           "item": "nexium:nexium_storage_disk",
+          "count": 1
+        },
+        {
+          "id": "barrel",
+          "goal": "get",
+          "item": "nexium:nexium_barrel",
+          "count": 1
+        },
+        {
+          "id": "capacity",
+          "goal": "get",
+          "item": "nexium:nexium_capacity_upgrade",
+          "count": 1
+        },
+        {
+          "id": "tank",
+          "goal": "get",
+          "item": "nexium:nexium_fluid_tank",
+          "count": 1
+        },
+        {
+          "id": "solar",
+          "goal": "get",
+          "item": "nexium:nexium_solar_panel",
+          "count": 1
+        },
+        {
+          "id": "generator",
+          "goal": "get",
+          "item": "nexium:nexium_combustion_generator",
+          "count": 1
+        },
+        {
+          "id": "conduit",
+          "goal": "get",
+          "item": "nexium:nexium_conduit",
           "count": 1
         }
       ]

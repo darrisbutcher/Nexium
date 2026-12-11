@@ -18,11 +18,11 @@ import net.nexium.util.ComparatorReadable;
 import net.nexium.util.SyncedBlockEntity;
 
 /**
- * A Fluid Tank: one fluid, up to 16, 64 or 256 buckets by tier, open to conduits and machines on every side. It keeps its fluid when
+ * A Fluid Tank: one fluid, up to 16, 64, 256 or 1,024 buckets by tier, open to conduits and machines on every side. It keeps its fluid when
  * it is broken (in the item), and the item can scoop and pour like a bucket ({@link FluidTankItem}).
  */
 public class FluidTankBlockEntity extends SyncedBlockEntity implements ComparatorReadable {
-    private static final int[] TIER_BUCKETS = {16, 64, 256};
+    private static final int[] TIER_BUCKETS = {16, 64, 256, 1024};
 
     /** What a tank item carries: the fluid and how much of it (in droplets). */
     public record Contents(FluidVariant variant, long amount) {

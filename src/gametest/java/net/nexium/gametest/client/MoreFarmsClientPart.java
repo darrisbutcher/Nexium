@@ -12,7 +12,7 @@ import net.nexium.essentials.farm.FarmKind;
 import net.nexium.essentials.registry.ModBlocks;
 
 /**
- * The ten newer farms in a real game: their faces in a row, the Gourd and Cactus Farm's screen (no mode button), and the Bee Farm's screen.
+ * The ten newer farms in a real game: their faces in a row, the Gourd and Cactus Farm's screen (with its Outputs button), and the Bee Farm's screen.
  */
 public class MoreFarmsClientPart {
     /** Runs in the world the group's test made (see the All* test); the window is resized and the world is made there. */
@@ -46,7 +46,7 @@ public class MoreFarmsClientPart {
             System.out.println("[nexus] ten farms: " + ctx.takeScreenshot("nexus_ten_farms"));
             ctx.getInput().pressKey(options -> options.keyToggleGui);
 
-            // The Gourd and Cactus Farm: its screen, with no mode button
+            // The Gourd and Cactus Farm: its screen, with an Outputs button
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().get(0);
                 player.snapTo(at[0].getX() - 1.5, at[0].getY(), at[0].getZ() + 5.5, 0.0F, 22.0F); // close enough to use it
@@ -55,8 +55,8 @@ public class MoreFarmsClientPart {
             ctx.waitTicks(10);
             check(ctx.computeOnClient(mc -> mc.gui.screen() instanceof FarmScreen), "a farm's screen opens");
             ctx.runOnClient(mc -> mc.gui.toastManager().clear());
-            // The only button is the Overclock one at the top right
-            check(ctx.computeOnClient(mc -> mc.gui.screen().children().stream().filter(c -> c instanceof AbstractWidget).count() == 2), "no mode button, only Overclock and the On/Off switch");
+            // Overclock at the top right, the On/Off switch, and the Outputs button: it makes four things
+            check(ctx.computeOnClient(mc -> mc.gui.screen().children().stream().filter(c -> c instanceof AbstractWidget).count() == 3), "Overclock, the On/Off switch and an Outputs button");
             ctx.getInput().setCursorPos(0, 0);
             ctx.waitTicks(2);
             System.out.println("[nexus] gourd farm screen: " + ctx.takeScreenshot("nexus_gourd_farm_screen"));

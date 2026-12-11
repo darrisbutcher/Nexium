@@ -48,6 +48,8 @@ public class Nexium implements ModInitializer {
         ModMenus.init();
         ModTab.init();
         ModStorageLookups.init();
+        // Nexus Energy trades with Team Reborn Energy mods, one for one, when that mod is installed (its own class, loaded only then)
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("team_reborn_energy")) net.nexium.compat.tre.TeamRebornEnergyBridge.init();
         ModPayloads.init();
         net.nexium.quest.Quests.init();
         net.nexium.energy.MachineEnergy.init();
@@ -55,10 +57,15 @@ public class Nexium implements ModInitializer {
         net.nexium.temppad.TemppadGates.init();
         net.nexium.quest.RecipeUnlock.init();
         net.nexium.filter.FilterSpecials.init();
+        // What the Farm Assembler's farms cost, and the farms data packs add
+        net.nexium.essentials.farm.FarmData.init();
+        // Padlocks, and the order Nexium's click handlers run in among other mods' (before the ones below register theirs)
+        net.nexium.lock.LockEvents.init();
         DrawerInteraction.init();
         AnchorRegistry.init();
         NexiumHaste.init();
         NexiumArmor.init();
+        net.nexium.gear.NexiumGear.init();
         NexusLink.init();
         AiotMining.init();
         net.nexium.builder.BuilderService.init();

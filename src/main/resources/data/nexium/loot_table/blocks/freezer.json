@@ -12,7 +12,9 @@
             "include": [
               "minecraft:dyed_color",
               "nexium:freezer_water",
-              "nexium:freezer_mode"
+              "nexium:freezer_mode",
+              "nexium:overclock",
+              "nexium:machine_off"
             ],
             "type": "minecraft:copy_components"
           }

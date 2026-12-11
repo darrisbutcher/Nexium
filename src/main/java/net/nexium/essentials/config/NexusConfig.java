@@ -83,6 +83,10 @@ public final class NexusConfig {
     public int machineEnergyMultiplier = 5;
     public int librarianVillagers = 12;
 
+    // --- Other mods' energy
+    /** Nexus Energy blocks, Batteries and the Energy Conduit trade energy with mods that use Team Reborn Energy, 1 NE for 1 E. Only matters when that mod is installed. */
+    public boolean teamRebornEnergy = true;
+
     // --- Iron farm
     /** Ticks between golems at normal speed. 150 (7.5 seconds) is about 1,900 iron an hour, like four 3-villager farms. */
     public int ironFarmGolemTicks = 150;
@@ -120,7 +124,7 @@ public final class NexusConfig {
     public int cropFarmTicks = 400;
     /** Ticks per cycle: melons, pumpkins, cactus or kelp. */
     public int gourdFarmTicks = 400;
-    /** Ticks per cycle of the Generator (obsidian takes twice as long). */
+    /** Ticks per cycle of the Generator (everything picked in its Outputs menu, at 50 NE/t for each pick). */
     public int generatorFarmTicks = 200;
     /** Ticks per cycle: honeycomb and 2 bottles of honey. */
     public int beeFarmTicks = 400;
@@ -131,6 +135,8 @@ public final class NexusConfig {
 
     /** Ticks per cycle: 8 logs of the chosen tree, or chorus fruit. */
     public int treeFarmTicks = 400;
+    /** Ticks per cycle of the Gem Farm: a diamond and an emerald (5 minutes), at 1,500 NE/t. */
+    public int gemFarmTicks = 6000;
 
     // --- Freezer
     /** Ticks the Freezer takes for 1 ice (1 bucket of water), 1 packed ice (9 buckets) and 1 blue ice (81 buckets). The water is used up steadily over that time. */
@@ -176,6 +182,10 @@ public final class NexusConfig {
     public int temppadGateSeconds = 5;
     /** NE a Temppad's cell pays every tick the doorways are open. */
     public int temppadEnergyPerTick = 2000;
+    /** Ticks of thrust an Iron Jetpack has between one landing and the next (30 is a second and a half: a short hop). */
+    public int ironJetpackHopTicks = 30;
+    /** How fast a Nexium Jetpack flies, as a percentage of the other Jetpacks' speed. */
+    public int nexiumJetpackSpeed = 200;
     /** Client side: outline the blocks the AIOT in your hand would mine along with the one you look at. */
     public boolean aiotMiningPreview = true;
     /** Client side: outline where the Construction Builder in your hand would put blocks. */
@@ -200,6 +210,12 @@ public final class NexusConfig {
     // --- Backpack (server-side only)
     /** A hotbar stack that is being used up is topped up from the Backpack's Restocking module when it gets down to this many. */
     public int restockTopUpAt = 8;
+    /** How far (in blocks) the Backpack's Magnet module reaches for dropped items. */
+    public int backpackMagnetRange = 6;
+
+    // --- Padlocks (server-side only)
+    /** Server operators (permission level 2 and up) may open, break and take off any padlock. Off, a padlock holds against them too. */
+    public boolean padlockOpsBypass = true;
 
     public static NexusConfig get() {
         return instance;

@@ -18,3 +18,7 @@ accessible field net/minecraft/client/gui/screens/recipebook/RecipeBookComponent
 # The sort key finds the area under the mouse from the screen's corner.
 accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen leftPos I
 accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen topPos I
+
+# The Nexium Shield and Trident draw their own textures in the hand, so they register their own special-model renderer types
+# (vanilla's two have no texture to set).
+accessible field net/minecraft/client/renderer/special/SpecialModelRenderers ID_MAPPER Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;

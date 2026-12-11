@@ -1,0 +1,39 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.guardians"
+      },
+      "count": 1,
+      "mob": "minecraft:guardian"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.drowned"
+      },
+      "count": 1,
+      "mob": "minecraft:drowned"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.cods"
+      },
+      "count": 1,
+      "mob": "minecraft:cod"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.water_buckets"
+      },
+      "count": 4,
+      "item": "minecraft:water_bucket"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.sand"
+    },
+    "count": 256,
+    "item": "minecraft:sand"
+  }
+}

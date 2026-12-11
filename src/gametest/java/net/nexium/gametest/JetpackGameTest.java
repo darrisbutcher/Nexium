@@ -6,21 +6,31 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.nexium.energy.CellMenu;
 import net.nexium.energy.CellSource;
 import net.nexium.energy.ItemEnergy;
+import net.nexium.essentials.config.NexusConfig;
 import net.nexium.essentials.slots.ExtraSlots;
 import net.nexium.jetpack.JetpackFlight;
+import net.nexium.jetpack.JetpackItem;
+import net.nexium.jetpack.JetpackTier;
 import net.nexium.registry.ModComponents;
 import net.nexium.registry.ModItems;
 
 /**
  * The Jetpack: it is worn in the wings slot without gliding, flies on the charge of the cell inside it (8 NE a tick thrusting, 4 hovering) and
- * stops when that runs out, keeps a cell in step with its own screen, and takes armor enchantments.
+ * stops when that runs out, keeps a cell in step with its own screen, and takes armor enchantments. There are three: the Iron one makes short
+ * hops (no hover, a limited thrust between landings), the Diamond one is the original and the Nexium one flies faster; each is made from the one
+ * below at a smithing table, which keeps its cell and settings.
  */
 public class JetpackGameTest {
     private static final Input JUMP = new Input(false, false, false, false, true, false, false);
@@ -38,7 +48,11 @@ public class JetpackGameTest {
     }
 
     private static ItemStack jetpackWith(long charge) {
-        ItemStack jetpack = new ItemStack(ModItems.JETPACK);
+        return jetpackWith(ModItems.JETPACK, charge);
+    }
+
+    private static ItemStack jetpackWith(Item item, long charge) {
+        ItemStack jetpack = new ItemStack(item);
         ItemStack cell = new ItemStack(ModItems.IRON_CELL);
         if (charge > 0) cell.set(ModComponents.BATTERY_CHARGE, charge);
         ItemEnergy.setCell(jetpack, cell);
@@ -166,6 +180,191 @@ public class JetpackGameTest {
         h.assertValueEqual(ItemEnergy.stored(menu.getSlot(0).getItem()), 4_000L, "and the screen follows what the Jetpack uses");
         menu.getSlot(0).set(ItemStack.EMPTY);
         h.assertTrue(!ItemEnergy.chargeable(jetpack), "taking the cell out leaves the Jetpack with none");
+        h.succeed();
+    }
+
+    @GameTest
+    public void everyTierIsAJetpackThatTheWingsSlotTakes(GameTestHelper h) {
+        h.assertValueEqual(JetpackItem.tierOf(new ItemStack(ModItems.IRON_JETPACK)), JetpackTier.IRON, "the Iron Jetpack");
+        h.assertValueEqual(JetpackItem.tierOf(new ItemStack(ModItems.JETPACK)), JetpackTier.DIAMOND, "nexium:jetpack is the Diamond one: Jetpacks made before there were tiers keep their flight");
+        h.assertValueEqual(JetpackItem.tierOf(new ItemStack(ModItems.NEXIUM_JETPACK)), JetpackTier.NEXIUM, "the Nexium Jetpack");
+        h.assertTrue(JetpackItem.tierOf(new ItemStack(Items.ELYTRA)) == null, "an elytra is no Jetpack");
+        for (Item item : new Item[] {ModItems.IRON_JETPACK, ModItems.JETPACK, ModItems.NEXIUM_JETPACK}) {
+            ItemStack jetpack = new ItemStack(item);
+            h.assertTrue(ExtraSlots.isWings(jetpack) && !ExtraSlots.canGlideWith(jetpack), item + " is worn as wings and never glides");
+            h.assertTrue(new ExtraSlots().canPlaceItem(ExtraSlots.WINGS, jetpack), "the slot accepts " + item);
+            h.assertValueEqual(jetpack.getMaxStackSize(), 1, item + " does not stack");
+        }
+        h.assertTrue(new ItemStack(ModItems.NEXIUM_JETPACK).has(net.minecraft.core.component.DataComponents.DAMAGE_RESISTANT), "everything Nexium survives fire and lava");
+        h.succeed();
+    }
+
+    @GameTest
+    public void theIronJetpackHopsAndNeverHovers(GameTestHelper h) {
+        NexusConfig config = NexusConfig.get();
+        int before = config.ironJetpackHopTicks;
+        config.ironJetpackHopTicks = 4;
+        try {
+            ServerPlayer player = player(h);
+            ExtraSlots.of(player).setItem(ExtraSlots.WINGS, jetpackWith(ModItems.IRON_JETPACK, 1_000));
+            ItemStack jetpack = ExtraSlots.of(player).wings();
+            player.setLastClientInput(JUMP);
+            JetpackFlight.tick(player);
+            h.assertTrue(player.getAbilities().flying, "a jump in the air takes off");
+            h.assertValueEqual(JetpackFlight.hopTicksUsed(player), 1, "one tick of the hop is used");
+            h.assertValueEqual(ItemEnergy.stored(jetpack), 992L, "thrusting costs 8 NE a tick, as for the others");
+            player.setLastClientInput(NONE);
+            JetpackFlight.tick(player);
+            h.assertTrue(!player.getAbilities().flying, "with jump let go it drops: there is no hover, and nothing was switched off");
+            h.assertTrue(!jetpack.has(ModComponents.JETPACK_HOVER_OFF), "(hover is not even a setting of an Iron Jetpack)");
+            h.assertValueEqual(ItemEnergy.stored(jetpack), 992L, "nothing is used while dropping");
+            h.assertTrue(player.getAbilities().mayfly, "but the Jetpack is still ready, so the fall is soft");
+            player.setLastClientInput(JUMP);
+            for (int i = 0; i < 3; i++) JetpackFlight.tick(player);
+            h.assertValueEqual(JetpackFlight.hopTicksUsed(player), 4, "the hop's four ticks of thrust are used up, in pieces");
+            h.assertTrue(!player.getAbilities().flying, "and the flight ends with the last of them, though jump is still held");
+            h.assertTrue(player.getAbilities().mayfly, "the Jetpack stays ready (no fall damage)");
+            h.assertValueEqual(ItemEnergy.stored(jetpack), 968L, "four ticks cost 32 NE");
+            JetpackFlight.tick(player);
+            h.assertTrue(!player.getAbilities().flying, "holding jump in the air does not start it again");
+            h.assertValueEqual(ItemEnergy.stored(jetpack), 968L, "and costs nothing");
+            // Taking it off and on again, or switching the engine, does not give the thrust back; touching down does
+            JetpackFlight.toggle(player, JetpackFlight.ENGINE);
+            JetpackFlight.toggle(player, JetpackFlight.ENGINE);
+            JetpackFlight.tick(player);
+            h.assertTrue(!player.getAbilities().flying && JetpackFlight.hopTicksUsed(player) == 4, "the engine key does not refill the hop");
+            JetpackFlight.toggle(player, JetpackFlight.HOVER_SWITCH);
+            h.assertTrue(!jetpack.has(ModComponents.JETPACK_HOVER_OFF), "the hover key does nothing on an Iron Jetpack");
+            player.setOnGround(true);
+            JetpackFlight.tick(player);
+            h.assertValueEqual(JetpackFlight.hopTicksUsed(player), 0, "standing on the ground gives the thrust back");
+            player.setOnGround(false);
+            JetpackFlight.tick(player);
+            h.assertTrue(player.getAbilities().flying, "and a jump in the air takes off again");
+        } finally {
+            config.ironJetpackHopTicks = before;
+        }
+        h.succeed();
+    }
+
+    @GameTest
+    public void theDiamondAndNexiumJetpacksHaveNoHopLimit(GameTestHelper h) {
+        NexusConfig config = NexusConfig.get();
+        int before = config.ironJetpackHopTicks;
+        config.ironJetpackHopTicks = 3;
+        try {
+            for (Item item : new Item[] {ModItems.JETPACK, ModItems.NEXIUM_JETPACK}) {
+                ServerPlayer player = player(h);
+                ExtraSlots.of(player).setItem(ExtraSlots.WINGS, jetpackWith(item, 10_000));
+                player.setLastClientInput(JUMP);
+                for (int i = 0; i < 20; i++) JetpackFlight.tick(player);
+                h.assertTrue(player.getAbilities().flying, item + " is still flying after 20 ticks of thrust");
+                h.assertValueEqual(JetpackFlight.hopTicksUsed(player), 0, item + " counts no hop");
+                player.setLastClientInput(NONE);
+                JetpackFlight.tick(player);
+                h.assertTrue(player.getAbilities().flying, item + " hovers when jump is let go");
+            }
+        } finally {
+            config.ironJetpackHopTicks = before;
+        }
+        h.succeed();
+    }
+
+    @GameTest
+    public void theNexiumJetpackFliesFasterAndTheSpeedGoesBackWhenItIsOff(GameTestHelper h) {
+        NexusConfig config = NexusConfig.get();
+        int before = config.nexiumJetpackSpeed;
+        try {
+            config.nexiumJetpackSpeed = 200;
+            ServerPlayer player = player(h);
+            float normal = JetpackTier.BASE_SPEED;
+            h.assertTrue(Math.abs(player.getAbilities().getFlyingSpeed() - normal) < 1e-6F, "a player starts at the game's flying speed");
+            ExtraSlots.of(player).setItem(ExtraSlots.WINGS, jetpackWith(ModItems.JETPACK, 10_000));
+            JetpackFlight.tick(player);
+            h.assertTrue(Math.abs(player.getAbilities().getFlyingSpeed() - normal) < 1e-6F, "a Diamond Jetpack flies at the normal speed");
+            ExtraSlots.of(player).setItem(ExtraSlots.WINGS, jetpackWith(ModItems.NEXIUM_JETPACK, 10_000));
+            JetpackFlight.tick(player);
+            h.assertTrue(Math.abs(player.getAbilities().getFlyingSpeed() - 2 * normal) < 1e-6F, "a Nexium Jetpack doubles it: " + player.getAbilities().getFlyingSpeed());
+            config.nexiumJetpackSpeed = 300;
+            JetpackFlight.tick(player);
+            h.assertTrue(Math.abs(player.getAbilities().getFlyingSpeed() - 3 * normal) < 1e-6F, "the setting says how much: " + player.getAbilities().getFlyingSpeed());
+            config.nexiumJetpackSpeed = 200;
+            ExtraSlots.of(player).setItem(ExtraSlots.WINGS, jetpackWith(ModItems.IRON_JETPACK, 10_000));
+            JetpackFlight.tick(player);
+            h.assertTrue(Math.abs(player.getAbilities().getFlyingSpeed() - normal) < 1e-6F, "changing to another Jetpack puts the speed back");
+            ExtraSlots.of(player).setItem(ExtraSlots.WINGS, jetpackWith(ModItems.NEXIUM_JETPACK, 10_000));
+            JetpackFlight.tick(player);
+            ExtraSlots.of(player).setItem(ExtraSlots.WINGS, ItemStack.EMPTY);
+            JetpackFlight.tick(player);
+            h.assertTrue(Math.abs(player.getAbilities().getFlyingSpeed() - normal) < 1e-6F && !player.getAbilities().mayfly, "taking it off puts the speed back and the flight away");
+            ExtraSlots.of(player).setItem(ExtraSlots.WINGS, jetpackWith(ModItems.NEXIUM_JETPACK, 10_000));
+            JetpackFlight.tick(player);
+            h.assertTrue(Math.abs(player.getAbilities().getFlyingSpeed() - 2 * normal) < 1e-6F, "put on again, it is fast again");
+            JetpackFlight.toggle(player, JetpackFlight.ENGINE);
+            JetpackFlight.tick(player);
+            h.assertTrue(Math.abs(player.getAbilities().getFlyingSpeed() - normal) < 1e-6F, "switching its engine off puts the speed back too");
+            JetpackFlight.toggle(player, JetpackFlight.ENGINE);
+            JetpackFlight.tick(player);
+            h.assertTrue(Math.abs(player.getAbilities().getFlyingSpeed() - 2 * normal) < 1e-6F, "and on again");
+            // Someone who goes to creative keeps no Jetpack speed
+            player.setGameMode(GameType.CREATIVE);
+            JetpackFlight.tick(player);
+            h.assertTrue(Math.abs(player.getAbilities().getFlyingSpeed() - normal) < 1e-6F, "a player in creative flies at the usual speed");
+            // A player with no Jetpack of ours keeps whatever speed something else gave them
+            ServerPlayer other = player(h);
+            other.getAbilities().setFlyingSpeed(0.08F);
+            JetpackFlight.tick(other);
+            h.assertTrue(Math.abs(other.getAbilities().getFlyingSpeed() - 0.08F) < 1e-6F, "a speed this module did not set is left alone");
+            ExtraSlots.of(other).setItem(ExtraSlots.WINGS, jetpackWith(ModItems.JETPACK, 10_000));
+            JetpackFlight.tick(other);
+            h.assertTrue(Math.abs(other.getAbilities().getFlyingSpeed() - 0.08F) < 1e-6F, "also with a Jetpack that does not change the speed");
+        } finally {
+            config.nexiumJetpackSpeed = before;
+        }
+        h.succeed();
+    }
+
+    private static ItemStack craft(GameTestHelper h, java.util.List<ItemStack> items) {
+        java.util.List<ItemStack> grid = new java.util.ArrayList<>(items);
+        while (grid.size() < 9) grid.add(ItemStack.EMPTY);
+        CraftingInput input = CraftingInput.of(3, 3, grid);
+        return h.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, h.getLevel())
+                .map(holder -> holder.value().assemble(input)).orElse(ItemStack.EMPTY);
+    }
+
+    private static ItemStack smith(GameTestHelper h, ItemStack base, ItemStack addition) {
+        SmithingRecipeInput input = new SmithingRecipeInput(ItemStack.EMPTY, base, addition); // no template: that slot stays empty
+        return h.getLevel().recipeAccess().getRecipeFor(RecipeType.SMITHING, input, h.getLevel())
+                .map(holder -> holder.value().assemble(input)).orElse(ItemStack.EMPTY);
+    }
+
+    @GameTest
+    public void theIronJetpackIsCraftedAndTheOthersAreUpgradesThatKeepTheCell(GameTestHelper h) {
+        ItemStack crafted = craft(h, java.util.List.of(new ItemStack(Items.IRON_NUGGET), new ItemStack(Items.REDSTONE_BLOCK), new ItemStack(Items.IRON_NUGGET),
+                new ItemStack(Items.IRON_NUGGET), new ItemStack(Items.BLAST_FURNACE), new ItemStack(Items.IRON_NUGGET),
+                new ItemStack(Items.FIREWORK_ROCKET), new ItemStack(Items.HOPPER), new ItemStack(Items.FIREWORK_ROCKET)));
+        h.assertTrue(crafted.is(ModItems.IRON_JETPACK), "the old recipe makes the Iron Jetpack, got " + crafted);
+
+        ItemStack iron = jetpackWith(ModItems.IRON_JETPACK, 7_000);
+        iron.set(ModComponents.JETPACK_ENGINE_OFF, net.minecraft.util.Unit.INSTANCE);
+        var protection = h.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PROTECTION);
+        iron.enchant(protection, 3);
+        ItemStack diamond = smith(h, iron, new ItemStack(Items.DIAMOND_BLOCK));
+        h.assertTrue(diamond.is(ModItems.JETPACK), "an Iron Jetpack and a diamond block make the Diamond one, got " + diamond);
+        h.assertValueEqual(ItemEnergy.stored(diamond), 7_000L, "the cell inside comes along, with its charge");
+        h.assertTrue(ItemEnergy.chargeable(diamond) && diamond.has(ModComponents.JETPACK_ENGINE_OFF), "and so do the Jetpack's settings");
+        h.assertValueEqual(diamond.getEnchantments().getLevel(protection), 3, "and the enchantments");
+
+        diamond.set(ModComponents.JETPACK_HOVER_OFF, net.minecraft.util.Unit.INSTANCE);
+        ItemStack nexium = smith(h, diamond, new ItemStack(ModItems.NEXIUM_BLOCK));
+        h.assertTrue(nexium.is(ModItems.NEXIUM_JETPACK), "a Diamond Jetpack and a Nexium Block make the Nexium one, got " + nexium);
+        h.assertValueEqual(ItemEnergy.stored(nexium), 7_000L, "the cell again");
+        h.assertTrue(nexium.has(ModComponents.JETPACK_HOVER_OFF) && nexium.has(ModComponents.JETPACK_ENGINE_OFF), "and the settings");
+        h.assertValueEqual(nexium.getEnchantments().getLevel(protection), 3, "and the enchantments");
+
+        h.assertTrue(smith(h, new ItemStack(ModItems.IRON_JETPACK), new ItemStack(ModItems.NEXIUM_BLOCK)).isEmpty(), "the tiers go in order: no Nexium block on an Iron Jetpack");
+        h.assertTrue(smith(h, new ItemStack(ModItems.JETPACK), new ItemStack(Items.DIAMOND_BLOCK)).isEmpty(), "and nothing more for a Diamond block on a Diamond Jetpack");
+        h.assertTrue(smith(h, new ItemStack(ModItems.NEXIUM_JETPACK), new ItemStack(ModItems.NEXIUM_BLOCK)).isEmpty(), "or on a Nexium one");
         h.succeed();
     }
 

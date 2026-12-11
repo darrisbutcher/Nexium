@@ -1,0 +1,25 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.sugar_cane"
+      },
+      "count": 32,
+      "item": "minecraft:sugar_cane"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.water_buckets"
+      },
+      "count": 4,
+      "item": "minecraft:water_bucket"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.sand"
+    },
+    "count": 256,
+    "item": "minecraft:sand"
+  }
+}

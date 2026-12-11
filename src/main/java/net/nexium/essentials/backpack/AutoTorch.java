@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.material.FluidState;
 import net.nexium.essentials.slots.ExtraSlots;
+import net.nexium.lock.Protection;
 
 import java.util.HashMap;
 import java.util.List;
@@ -46,6 +47,8 @@ public final class AutoTorch {
     private static final long PLAN_BUDGET_NANOS = 10_000_000L;
     /** A sweep starts over if the player has moved this far from where it started. */
     private static final int MOVED_TOO_FAR = 8;
+    /** How long a chunk where a claim or padlock refused a torch is left alone before it is asked again (five minutes). */
+    private static final long REFUSED_TICKS = 6000L;
 
     private static final Map<UUID, Sweep> SWEEPS = new HashMap<>();
 
@@ -96,8 +99,11 @@ public final class AutoTorch {
         private int nextPlane;
         private boolean scanning;
         private int cooldown;
+        /** Chunks where a claim or padlock did not let a torch go, and the game time they are asked again: it is asked once per chunk, not for every torch planned there. */
+        private final Map<Long, Long> refused = new HashMap<>();
 
         void start(ServerPlayer player) {
+            if (level != player.level()) refused.clear();
             level = player.level();
             center = player.blockPosition();
             grid.reset(level.dimensionType().monsterSpawnBlockLightLimit());
@@ -163,14 +169,19 @@ public final class AutoTorch {
             int budget = Math.min(MAX_PER_SWEEP, BackpackContents.count(backpack, Items.TORCH));
             BlockPos at = player.blockPosition();
             int near = TorchGrid.index(clamp(at.getX() - center.getX()), clamp(at.getY() - center.getY()), clamp(at.getZ() - center.getZ()));
-            List<Integer> cells = grid.plan(near, budget, cell -> canHold(level, cellPos(cell), player), deadline,
+            List<Integer> cells = grid.plan(near, budget, cell -> canHold(level, cellPos(cell), player) && !leftAlone(cellPos(cell)), deadline,
                     center.getX(), center.getZ());
             int placed = 0;
             for (int cell : cells) {
                 BlockPos pos = cellPos(cell);
                 // Only within the radius of where the player is now, and only where a torch still fits
                 if (Math.abs(pos.getX() - at.getX()) > TorchGrid.RADIUS || Math.abs(pos.getY() - at.getY()) > TorchGrid.RADIUS
-                        || Math.abs(pos.getZ() - at.getZ()) > TorchGrid.RADIUS || !canHold(level, pos, player)) continue;
+                        || Math.abs(pos.getZ() - at.getZ()) > TorchGrid.RADIUS || !canHold(level, pos, player) || leftAlone(pos)) continue;
+                // Claims and padlocks are asked as for a torch put there by hand; a no leaves that chunk alone for a while
+                if (!Protection.canPlace(player, level, pos, Blocks.TORCH)) {
+                    refused.put(chunkKey(pos), level.getGameTime() + REFUSED_TICKS);
+                    continue;
+                }
                 BlockState torch = Blocks.TORCH.defaultBlockState();
                 level.setBlock(pos, torch, Block.UPDATE_ALL);
                 level.playSound(null, pos, torch.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 0.7F, 1.0F);
@@ -182,6 +193,19 @@ public final class AutoTorch {
 
         private BlockPos cellPos(int cell) {
             return center.offset(TorchGrid.dx(cell), TorchGrid.dy(cell), TorchGrid.dz(cell));
+        }
+
+        private static long chunkKey(BlockPos pos) {
+            return ((long) (pos.getX() >> 4) << 32) ^ ((pos.getZ() >> 4) & 0xFFFFFFFFL);
+        }
+
+        /** Whether a claim or padlock said no to a torch in this chunk not long ago. */
+        private boolean leftAlone(BlockPos pos) {
+            Long until = refused.get(chunkKey(pos));
+            if (until == null) return false;
+            if (level.getGameTime() < until) return true;
+            refused.remove(chunkKey(pos));
+            return false;
         }
 
         private static int clamp(int d) {

@@ -1,12 +1,20 @@
 package net.nexium.registry;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.ShearsItem;
+import net.minecraft.world.item.TridentItem;
+import net.minecraft.world.item.component.ChargedProjectiles;
+import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.block.Block;
 import net.nexium.Nexium;
@@ -24,7 +32,12 @@ import net.nexium.conduit.ConduitWrenchItem;
 import net.nexium.dimension.DimensionalLinkCardItem;
 import net.nexium.filter.FilterItem;
 import net.nexium.guide.GuideBookItem;
+import net.nexium.gear.NexiumBowItem;
+import net.nexium.gear.NexiumCrossbowItem;
+import net.nexium.gear.NexiumGear;
+import net.nexium.gear.NexiumMaceItem;
 import net.nexium.gear.NexiumMaterials;
+import net.nexium.gear.NexiumShieldItem;
 import net.nexium.tablet.StorageTabletItem;
 import net.nexium.upgrade.CapacityUpgradeItem;
 import net.nexium.upgrade.UpgradeItem;
@@ -45,19 +58,22 @@ public final class ModItems {
     public static final CapacityUpgradeItem DIAMOND_UPGRADE = register("diamond_capacity_upgrade", p -> new CapacityUpgradeItem(p, 8), new Item.Properties());
     public static final CapacityUpgradeItem EMERALD_UPGRADE = register("emerald_capacity_upgrade", p -> new CapacityUpgradeItem(p, 16), new Item.Properties());
     public static final CapacityUpgradeItem NETHERITE_UPGRADE = register("netherite_capacity_upgrade", p -> new CapacityUpgradeItem(p, 32), new Item.Properties().fireResistant());
+    public static final CapacityUpgradeItem NEXIUM_UPGRADE = register("nexium_capacity_upgrade", p -> new CapacityUpgradeItem(p, 64), new Item.Properties().fireResistant());
     /** Barrel upgrades, one per tier. */
     public static final java.util.Map<BarrelTier, BarrelUpgradeItem> BARREL_UPGRADES = new java.util.EnumMap<>(BarrelTier.class);
 
     static {
         for (BarrelTier tier : BarrelTier.values()) {
             BARREL_UPGRADES.put(tier, register(tier.id() + "_barrel_upgrade", p -> new BarrelUpgradeItem(p, tier),
-                    tier == BarrelTier.NETHERITE ? new Item.Properties().fireResistant() : new Item.Properties()));
+                    tier.ordinal() >= BarrelTier.NETHERITE.ordinal() ? new Item.Properties().fireResistant() : new Item.Properties()));
         }
     }
 
     public static final UpgradeItem VOID_UPGRADE = register("void_upgrade", p -> new UpgradeItem(p, UpgradeItem.Kind.VOID), new Item.Properties());
     /** The Drawer Key. Its id is still lock_upgrade: the Lock Upgrade of older worlds is this item now. */
     public static final net.nexium.upgrade.DrawerKeyItem DRAWER_KEY = register("lock_upgrade", net.nexium.upgrade.DrawerKeyItem::new, new Item.Properties());
+    /** The Padlock: puts an owner and team lock on a block, one Padlock for each (see {@link net.nexium.lock.Locks}). */
+    public static final net.nexium.lock.PadlockItem PADLOCK = register("padlock", net.nexium.lock.PadlockItem::new, new Item.Properties().stacksTo(16));
     public static final UpgradeItem TRANSFER_SPEED_UPGRADE = register("transfer_speed_upgrade", p -> new UpgradeItem(p, UpgradeItem.Kind.TRANSFER_SPEED), new Item.Properties());
     public static final UpgradeItem CONDUIT_SPEED_UPGRADE = register("conduit_speed_upgrade", p -> new UpgradeItem(p, UpgradeItem.Kind.CONDUIT_SPEED), new Item.Properties());
 
@@ -73,6 +89,11 @@ public final class ModItems {
     /** Makes a placed conduit Tier 2. */
     public static final net.nexium.conduit.ConduitUpgradeItem ADVANCED_CONDUIT_UPGRADE = register("advanced_conduit_upgrade",
             net.nexium.conduit.ConduitUpgradeItem::new, new Item.Properties());
+    /** The Tier 3 conduit: eight Advanced Conduits around a Nexium Conduit Upgrade make eight. */
+    public static final ConduitItem NEXIUM_CONDUIT = register("nexium_conduit", p -> new ConduitItem(p, 3), new Item.Properties().fireResistant());
+    /** Makes a placed Tier 2 conduit Tier 3. */
+    public static final net.nexium.conduit.ConduitUpgradeItem NEXIUM_CONDUIT_UPGRADE = register("nexium_conduit_upgrade",
+            p -> new net.nexium.conduit.ConduitUpgradeItem(p, 3), new Item.Properties().fireResistant());
     // The six conduits from before the Conduit became one item: not in the creative tab, converted when carried
     public static final LegacyConduitItem ITEM_CONDUIT = legacy("item_conduit", ConduitType.ITEM, 1);
     public static final LegacyConduitItem ENDER_ITEM_CONDUIT = legacy("ender_item_conduit", ConduitType.ITEM, 2);
@@ -174,21 +195,32 @@ public final class ModItems {
     public static final Item DIAMOND_CELL = register("diamond_cell", p -> new net.nexium.energy.BatteryCellItem(p, 10_000_000), new Item.Properties().stacksTo(1));
     public static final Item NEXIUM_CELL = register("nexium_cell", p -> new net.nexium.energy.BatteryCellItem(p, 100_000_000), new Item.Properties().stacksTo(1));
     /**
-     * Flies on a battery cell kept in its own screen. Worn in the wings slot (or the chest slot): its equipment asset draws it on the back,
-     * and it takes the armor enchantments an elytra does.
+     * Flies on a battery cell kept in its own screen. Worn in the wings slot (or the chest slot): the Jetpack layer draws it on the back,
+     * and it takes the armor enchantments an elytra does. Three tiers: the Iron one makes short hops, the Diamond one is the original
+     * (it keeps the id {@code nexium:jetpack}, so Jetpacks made before there were tiers still fly as they did) and the Nexium one is faster.
      */
-    public static final Item JETPACK = register("jetpack", net.nexium.jetpack.JetpackItem::new, new Item.Properties().stacksTo(1).enchantable(15)
-            .component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
-                    net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.CHEST)
-                            .setEquipSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON)
-                            .setDamageOnHurt(false).build()));
-    /** The Fluid Tanks (16, 64 and 256 buckets): blocks, and big buckets in the hand. */
+    public static final Item IRON_JETPACK = jetpack("iron_jetpack", net.nexium.jetpack.JetpackTier.IRON);
+    public static final Item JETPACK = jetpack("jetpack", net.nexium.jetpack.JetpackTier.DIAMOND);
+    public static final Item NEXIUM_JETPACK = jetpack("nexium_jetpack", net.nexium.jetpack.JetpackTier.NEXIUM);
+
+    private static Item jetpack(String name, net.nexium.jetpack.JetpackTier tier) {
+        Item.Properties props = new Item.Properties().stacksTo(1).enchantable(15)
+                .component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
+                        net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.CHEST)
+                                .setEquipSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON)
+                                .setDamageOnHurt(false).build());
+        if (tier == net.nexium.jetpack.JetpackTier.NEXIUM) props.fireResistant();
+        return register(name, p -> new net.nexium.jetpack.JetpackItem(p, tier), props);
+    }
+    /** The Fluid Tanks (16, 64, 256 and 1,024 buckets): blocks, and big buckets in the hand. */
     public static final net.nexium.fluid.FluidTankItem IRON_FLUID_TANK = register("iron_fluid_tank",
             p -> new net.nexium.fluid.FluidTankItem(ModBlocks.IRON_FLUID_TANK, p, 1), new Item.Properties().useBlockDescriptionPrefix());
     public static final net.nexium.fluid.FluidTankItem GOLD_FLUID_TANK = register("gold_fluid_tank",
             p -> new net.nexium.fluid.FluidTankItem(ModBlocks.GOLD_FLUID_TANK, p, 2), new Item.Properties().useBlockDescriptionPrefix());
     public static final net.nexium.fluid.FluidTankItem DIAMOND_FLUID_TANK = register("diamond_fluid_tank",
             p -> new net.nexium.fluid.FluidTankItem(ModBlocks.DIAMOND_FLUID_TANK, p, 3), new Item.Properties().useBlockDescriptionPrefix());
+    public static final net.nexium.fluid.FluidTankItem NEXIUM_FLUID_TANK = register("nexium_fluid_tank",
+            p -> new net.nexium.fluid.FluidTankItem(ModBlocks.NEXIUM_FLUID_TANK, p, 4), new Item.Properties().useBlockDescriptionPrefix().fireResistant());
     /** A ninth of a diamond: what worn diamond tools and armor smelt down to. */
     public static final Item DIAMOND_NUGGET = register("diamond_nugget", Item::new, new Item.Properties());
     /** A ninth of a Nexium Ingot: the centre of a Redstone Fuel Rod. */
@@ -225,6 +257,28 @@ public final class ModItems {
             new Item.Properties().humanoidArmor(NexiumMaterials.ARMOR, ArmorType.LEGGINGS).fireResistant());
     public static final Item NEXIUM_BOOTS = register("nexium_boots", Item::new,
             new Item.Properties().humanoidArmor(NexiumMaterials.ARMOR, ArmorType.BOOTS).fireResistant());
+    // The rest of the Nexium gear (see NexiumGear): the vanilla item one tier up, made at a smithing table
+    public static final Item NEXIUM_SHIELD = register("nexium_shield", NexiumShieldItem::new,
+            NexiumGear.properties(new Item.Properties()).equippableUnswappable(EquipmentSlot.OFFHAND)
+                    .delayedComponent(DataComponents.BLOCKS_ATTACKS, NexiumGear::shieldBlocking)
+                    .component(DataComponents.BREAK_SOUND, SoundEvents.SHIELD_BREAK));
+    public static final Item NEXIUM_BOW = register("nexium_bow", NexiumBowItem::new, NexiumGear.properties(new Item.Properties()));
+    public static final Item NEXIUM_CROSSBOW = register("nexium_crossbow", NexiumCrossbowItem::new,
+            NexiumGear.properties(new Item.Properties()).component(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY));
+    public static final Item NEXIUM_TRIDENT = register("nexium_trident", TridentItem::new,
+            NexiumGear.properties(new Item.Properties()).rarity(Rarity.RARE).attributes(NexiumGear.tridentAttributes())
+                    .component(DataComponents.TOOL, TridentItem.createToolProperties()).component(DataComponents.WEAPON, new Weapon(1)));
+    public static final Item NEXIUM_MACE = register("nexium_mace", NexiumMaceItem::new,
+            NexiumGear.properties(new Item.Properties()).rarity(Rarity.EPIC).attributes(NexiumGear.maceAttributes())
+                    .component(DataComponents.TOOL, MaceItem.createToolProperties()).component(DataComponents.WEAPON, new Weapon(1)));
+    public static final Item NEXIUM_SHEARS = register("nexium_shears", ShearsItem::new,
+            NexiumGear.properties(new Item.Properties()).component(DataComponents.TOOL, ShearsItem.createToolProperties()));
+    /** Worn by a horse, donkey or mule on the body slot: Nexium's own protection, like the dog's. */
+    public static final Item NEXIUM_HORSE_ARMOR = register("nexium_horse_armor", Item::new,
+            new Item.Properties().horseArmor(NexiumMaterials.ARMOR).fireResistant());
+    /** Worn by a nautilus on the body slot. */
+    public static final Item NEXIUM_NAUTILUS_ARMOR = register("nexium_nautilus_armor", Item::new,
+            new Item.Properties().nautilusArmor(NexiumMaterials.ARMOR).fireResistant());
 
     static {
         // Block items go after the loose items so the tab starts with drawers.

@@ -1,0 +1,32 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.zombified_piglins"
+      },
+      "count": 4,
+      "mob": "minecraft:zombified_piglin"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.magma_blocks"
+      },
+      "count": 8,
+      "item": "minecraft:magma_block"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.gold_ingots"
+      },
+      "count": 9,
+      "item": "minecraft:gold_ingot"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.netherrack"
+    },
+    "count": 256,
+    "item": "minecraft:netherrack"
+  }
+}

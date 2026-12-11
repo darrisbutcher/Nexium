@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "T": "minecraft:tripwire_hook"
+  },
+  "pattern": [
+    " I ",
+    "ITI",
+    "III"
+  ],
+  "result": {
+    "id": "nexium:padlock"
+  }
+}

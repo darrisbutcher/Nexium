@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.nexium.essentials.slots.ExtraSlots;
+import net.nexium.filter.FilterMenu;
 import net.nexium.util.Menus;
 import org.jspecify.annotations.Nullable;
 
@@ -56,6 +57,26 @@ public final class Backpacks {
         int took = BackpackContents.takeFrom(slots, item, amount);
         if (took > 0) write(player, backpack, slots);
         return took;
+    }
+
+    /**
+     * Opens the filter editor for the Magnet or Void module in this module slot of the Backpack at this source (the worn one, or the one in
+     * that inventory slot). Every change is written back into the Backpack's module list, and closing the editor goes back to the
+     * Backpack's screen.
+     */
+    public static void editFilter(ServerPlayer player, int source, int slot) {
+        ItemStack backpack = BackpackMenu.stackAt(player, source);
+        if (!(backpack.getItem() instanceof BackpackItem) || slot < 0 || slot >= BackpackModules.SLOTS) return;
+        ItemStack module = BackpackModules.slots(backpack).get(slot);
+        if (!(module.getItem() instanceof BackpackModuleItem item) || !item.type().filtered()) return;
+        // The editor changes this one copy of the module, and every change is stored in the Backpack
+        ItemStack working = module.copy();
+        FilterMenu.openFor(player, () -> working, p -> BackpackMenu.stackAt(p, source) == backpack, () -> {
+            NonNullList<ItemStack> slots = BackpackModules.slots(backpack);
+            if (slots.get(slot).getItem() != working.getItem()) return;
+            slots.set(slot, working.copy());
+            BackpackModules.setSlots(backpack, slots);
+        }, () -> open(player, source));
     }
 
     /** The Open Backpack key: opens the Backpack worn in the backpack slot, or says there is none. */
