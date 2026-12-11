@@ -23,7 +23,8 @@ public final class ModTab {
 
     private static final Set<String> TOOLS = Set.of("magnet", "bedrock_breaker_elixir", "enchanted_grindstone", "elevator", "dimensional_anchor",
             "nexus_link_module", "nexium_nugget", "nexium_ingot", "nexium_block", "reinforced_glass", "nexium_sword", "nexium_pickaxe", "nexium_axe",
-            "nexium_shovel", "nexium_hoe", "nexium_spear", "nexium_helmet", "nexium_chestplate", "nexium_leggings", "nexium_boots", "nexium_dog_armor");
+            "nexium_shovel", "nexium_hoe", "nexium_spear", "nexium_helmet", "nexium_chestplate", "nexium_leggings", "nexium_boots", "nexium_dog_armor",
+            "nexium_shield", "nexium_bow", "nexium_crossbow", "nexium_trident", "nexium_mace", "nexium_shears", "nexium_horse_armor", "nexium_nautilus_armor");
 
     private static final Set<String> POWER = Set.of("freezer", "solar_panel", "nexium_solar_panel", "thermal_generator", "advanced_thermal_generator", "nexium_thermal_generator", "combustion_generator", "nexium_combustion_generator",
             "iron_battery", "gold_battery", "diamond_battery", "nexium_battery", "iron_cell", "gold_cell", "diamond_cell", "nexium_cell", "charging_station", "blank_pattern", "pattern", "pattern_encoder", "autocrafter", "autocraft_monitor", "iron_jetpack", "jetpack", "nexium_jetpack", "redstone_reactor", "redstone_fuel_rod", "spent_fuel_rod",

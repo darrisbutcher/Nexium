@@ -696,6 +696,54 @@
           "count": 1
         },
         {
+          "id": "shield",
+          "goal": "get",
+          "item": "nexium:nexium_shield",
+          "count": 1
+        },
+        {
+          "id": "bow",
+          "goal": "get",
+          "item": "nexium:nexium_bow",
+          "count": 1
+        },
+        {
+          "id": "crossbow",
+          "goal": "get",
+          "item": "nexium:nexium_crossbow",
+          "count": 1
+        },
+        {
+          "id": "trident",
+          "goal": "get",
+          "item": "nexium:nexium_trident",
+          "count": 1
+        },
+        {
+          "id": "mace",
+          "goal": "get",
+          "item": "nexium:nexium_mace",
+          "count": 1
+        },
+        {
+          "id": "shears",
+          "goal": "get",
+          "item": "nexium:nexium_shears",
+          "count": 1
+        },
+        {
+          "id": "horse_armor",
+          "goal": "get",
+          "item": "nexium:nexium_horse_armor",
+          "count": 1
+        },
+        {
+          "id": "nautilus_armor",
+          "goal": "get",
+          "item": "nexium:nexium_nautilus_armor",
+          "count": 1
+        },
+        {
           "id": "aiot",
           "goal": "get",
           "item": "nexium:nexium_aiot",

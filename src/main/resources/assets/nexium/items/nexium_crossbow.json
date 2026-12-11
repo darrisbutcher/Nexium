@@ -1,0 +1,26 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:charge_type",
+    "cases": [
+      {
+        "when": "arrow",
+        "model": {
+          "type": "minecraft:model",
+          "model": "nexium:item/nexium_crossbow_loaded"
+        }
+      },
+      {
+        "when": "rocket",
+        "model": {
+          "type": "minecraft:model",
+          "model": "nexium:item/nexium_crossbow_loaded"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "nexium:item/nexium_crossbow"
+    }
+  }
+}

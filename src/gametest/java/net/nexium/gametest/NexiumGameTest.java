@@ -191,7 +191,7 @@ public class NexiumGameTest {
             found++;
             h.assertTrue(smithing.templateIngredient().isEmpty(), holder.id().identifier() + " has no template");
         }
-        h.assertTrue(found == 16, "all 16 Nexium smithing recipes were checked, found " + found);
+        h.assertTrue(found == 24, "all 24 Nexium smithing recipes were checked, found " + found);
         h.succeed();
     }
 

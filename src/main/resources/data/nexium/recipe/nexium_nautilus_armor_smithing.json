@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "nexium:nexium_ingot",
+  "base": "minecraft:netherite_nautilus_armor",
+  "result": {
+    "id": "nexium:nexium_nautilus_armor"
+  }
+}

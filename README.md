@@ -395,7 +395,8 @@ is placed as one and uses two slabs.
 * **Nexium Nugget**: nine make a Nexium Ingot and an ingot makes nine. A nugget is the centre of a Redstone Fuel Rod.
 * **Gear**: at a smithing table, the netherite piece and a Nexium ingot (leave the template slot empty). There is a
   Nexium **sword, pickaxe, axe, shovel, hoe, spear, helmet, chestplate, leggings and boots**, and the Nexium AIOT.
-  Everything Nexium survives fire and lava.
+  Everything Nexium survives fire and lava. The bow, crossbow, trident, mace, shield, shears and the horse and nautilus
+  armor are in [Nexium weapons and extras](#nexium-weapons-and-extras) below.
 * **Tools**: netherite's mining speed and level, 2,500 uses, one more attack damage than netherite.
 * **Haste II**: Nexium mining tools give the real **Haste II** effect while held, so with Efficiency V they mine as
   fast as netherite with Efficiency V under a Haste II beacon. It goes as soon as the tool is put away.
@@ -413,6 +414,33 @@ is placed as one and uses two slabs.
 
 * **Armor menu**: press **G** with no AIOT or Nexium tool in hand, or click **Armor** in the tool menu. Each bonus has
   an on/off switch, saved on the piece that carries it.
+
+### Nexium weapons and extras
+A bow, a crossbow, a trident, a mace, a shield, shears, and armor for a horse and a nautilus. Like the tools, each is the
+vanilla item one step up: **2,500 uses**, enchantability 18, repaired with Nexium ingots, and proof against fire and lava.
+At a smithing table, the vanilla item and a Nexium ingot (leave the template slot empty); its enchantments and wear stay.
+The horse and nautilus armor are made from the netherite ones. Each also has one edge over its vanilla self:
+
+| Item | Made from | What it has over the vanilla one |
+|---|---|---|
+| **Nexium Bow** | Bow | Arrows fly 25% faster, so they hit 25% harder and reach further; full draw in 15 ticks instead of 20 |
+| **Nexium Crossbow** | Crossbow | Arrows fly 25% faster; rockets and loading are as in vanilla |
+| **Nexium Trident** | Trident | 10 attack damage in the hand (vanilla 9) and 9 thrown (vanilla 8); Loyalty, Riptide and Channeling as usual |
+| **Nexium Mace** | Mace | 1 more attack damage, and the smash bonus is 25% bigger |
+| **Nexium Shield** | Shield | An axe disables it for half as long; it takes no banner |
+| **Nexium Shears** | Shears | 2,500 uses (vanilla 238); counts as shears everywhere in the game |
+| **Nexium Horse Armor** | Netherite Horse Armor | Armor 20 (netherite 19), toughness 5 (3), knockback resistance 0.15 (0.1) |
+| **Nexium Nautilus Armor** | Netherite Nautilus Armor | The same numbers as the horse armor |
+
+* **Enchantments** are the vanilla item's: Power, Punch, Flame and Infinity on the bow; Quick Charge, Multishot and
+  Piercing on the crossbow; Loyalty, Riptide, Channeling and Impaling on the trident; Density, Breach, Wind Burst and
+  Fire Aspect on the mace; Efficiency on the shears; Unbreaking and Mending on all of them (not on the armor).
+* **Shield**: it is a flat icon in the inventory and a shield with a design of its own in the hand and on the arm
+  (vanilla's shield picture can't be given another texture, so Nexium draws this one itself).
+* **Trident**: in the hand it has its own texture; a thrown one is drawn like a vanilla trident while it flies.
+* **Shears**: they pass for the vanilla shears wherever the game asks "is this the shears?": sheep, mooshrooms, snow
+  golems, bees' nests, pumpkins, leaves, cobwebs, vines, tripwire and leashes, loot tables, and a dispenser. Another mod
+  that asks the same question gets the same answer (the Nexium Shears are in no `#shears` tag: vanilla has none).
 
 ## Essentials
 
@@ -1011,7 +1039,7 @@ a blast furnace and a smoker, then a redstone block, an iron nugget and a copper
 
 ## Quests
 
-A quest book with thirteen chapters and 103 quests, in order (Storage, Backpack, Disks, Power, Batteries, Fluids, Farms, More Farms, Mobs & Brews, Autocrafting, Tools, World Tweaks, Nexium), opened with the **Quests** button at the top of the
+A quest book with thirteen chapters and 120 quests, in order (Storage, Backpack, Disks, Power, Batteries, Fluids, Farms, More Farms, Mobs & Brews, Autocrafting, Tools, World Tweaks, Nexium), opened with the **Quests** button at the top of the
 Codex or the *Open Quests* key (no key until you pick one). Each quest asks you to make or have an item and counts what you have
 already done (crafting statistics, or what you hold). Every chapter is open from the start, but inside a chapter the quests go in order: a quest opens when every quest before it in its chapter is done (the first of a chapter is always open), and each chapter goes from the simplest things to the biggest. A quest finished before the quests were put in order stays finished. A quest finishes by itself when its goal is met, but its reward is collected by hand: the quest shows a **Claim** button in the book. Every quest gives
 1 random item from the mod, picked by weight (basic things come up often, the top ones rarely, and only the quests of the last two chapters, World Tweaks and Nexium, can give the top ones; the weights are in `data/nexium/quest_reward_weights.json`), never a Compressed block or a drawer, a disk or disk part, a barrel, an upgrade, a builder, a filter, a connector, the Level Emitter, the Import/Export Bus, the Conduit Scanner, a Fuel Rod or a Diamond Nugget. A player never gets the same reward item twice until the pool runs out (then the ordinary items start over); the farms are given only once ever. A tool or piece of armor is given with every enchantment it can take, at its top level (of enchantments that exclude each other, a random one; no curses). A quest can take a whole item tag instead of one item (the Drawer

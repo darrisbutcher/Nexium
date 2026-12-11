@@ -67,6 +67,7 @@ public class NexiumClient implements ClientModInitializer {
         MenuScreens.register(ModMenus.BATTERY, net.nexium.client.screen.BatteryScreen::new);
         MenuScreens.register(ModMenus.COMBUSTION_GENERATOR, net.nexium.client.screen.CombustionGeneratorScreen::new);
         FreezerTint.init();
+        net.nexium.client.render.GearRenderers.register();
 
         // Front displays and labels. If any of these fail to compile on a newer 26.x build,
         // the mod still works without them: delete the line and the matching renderer class.

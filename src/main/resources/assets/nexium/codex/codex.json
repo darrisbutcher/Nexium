@@ -92,6 +92,8 @@
         "nexium",
         "nexium_tools",
         "spear",
+        "nexium_weapons",
+        "nexium_extras",
         "armor",
         "bonuses",
         "armor_menu"
@@ -1169,6 +1171,76 @@
       ],
       "see": [
         "nexium_tools"
+      ]
+    },
+    "nexium_weapons": {
+      "pages": [
+        "gear.weapons",
+        "gear.bows",
+        "gear.melee",
+        "gear.shield"
+      ],
+      "icon": "nexium:nexium_bow",
+      "recipes": [
+        "n_bow",
+        "n_crossbow",
+        "n_trident",
+        "n_mace",
+        "n_shield"
+      ],
+      "items": [
+        "nexium:nexium_bow",
+        "nexium:nexium_crossbow",
+        "nexium:nexium_trident",
+        "nexium:nexium_mace",
+        "nexium:nexium_shield"
+      ],
+      "aliases": [
+        "Nexium weapons",
+        "Nexium Bow",
+        "Nexium Crossbow",
+        "Nexium Trident",
+        "Nexium Mace",
+        "Nexium Shield",
+        "Bow",
+        "Crossbow",
+        "Trident",
+        "Mace",
+        "Shield"
+      ],
+      "see": [
+        "nexium_tools",
+        "nexium_extras"
+      ]
+    },
+    "nexium_extras": {
+      "pages": [
+        "gear.shears",
+        "gear.mounts"
+      ],
+      "icon": "nexium:nexium_shears",
+      "recipes": [
+        "n_shears",
+        "n_horse_armor",
+        "n_nautilus_armor"
+      ],
+      "items": [
+        "nexium:nexium_shears",
+        "nexium:nexium_horse_armor",
+        "nexium:nexium_nautilus_armor"
+      ],
+      "aliases": [
+        "Nexium extras",
+        "Nexium Shears",
+        "Nexium Horse Armor",
+        "Nexium Nautilus Armor",
+        "Shears",
+        "Horse armor",
+        "Nautilus armor"
+      ],
+      "see": [
+        "nexium_tools",
+        "nexium_weapons"
       ]
     },
     "armor": {

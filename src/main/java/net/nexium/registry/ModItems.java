@@ -1,12 +1,20 @@
 package net.nexium.registry;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.ShearsItem;
+import net.minecraft.world.item.TridentItem;
+import net.minecraft.world.item.component.ChargedProjectiles;
+import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.block.Block;
 import net.nexium.Nexium;
@@ -24,7 +32,12 @@ import net.nexium.conduit.ConduitWrenchItem;
 import net.nexium.dimension.DimensionalLinkCardItem;
 import net.nexium.filter.FilterItem;
 import net.nexium.guide.GuideBookItem;
+import net.nexium.gear.NexiumBowItem;
+import net.nexium.gear.NexiumCrossbowItem;
+import net.nexium.gear.NexiumGear;
+import net.nexium.gear.NexiumMaceItem;
 import net.nexium.gear.NexiumMaterials;
+import net.nexium.gear.NexiumShieldItem;
 import net.nexium.tablet.StorageTabletItem;
 import net.nexium.upgrade.CapacityUpgradeItem;
 import net.nexium.upgrade.UpgradeItem;
@@ -244,6 +257,28 @@ public final class ModItems {
             new Item.Properties().humanoidArmor(NexiumMaterials.ARMOR, ArmorType.LEGGINGS).fireResistant());
     public static final Item NEXIUM_BOOTS = register("nexium_boots", Item::new,
             new Item.Properties().humanoidArmor(NexiumMaterials.ARMOR, ArmorType.BOOTS).fireResistant());
+    // The rest of the Nexium gear (see NexiumGear): the vanilla item one tier up, made at a smithing table
+    public static final Item NEXIUM_SHIELD = register("nexium_shield", NexiumShieldItem::new,
+            NexiumGear.properties(new Item.Properties()).equippableUnswappable(EquipmentSlot.OFFHAND)
+                    .delayedComponent(DataComponents.BLOCKS_ATTACKS, NexiumGear::shieldBlocking)
+                    .component(DataComponents.BREAK_SOUND, SoundEvents.SHIELD_BREAK));
+    public static final Item NEXIUM_BOW = register("nexium_bow", NexiumBowItem::new, NexiumGear.properties(new Item.Properties()));
+    public static final Item NEXIUM_CROSSBOW = register("nexium_crossbow", NexiumCrossbowItem::new,
+            NexiumGear.properties(new Item.Properties()).component(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY));
+    public static final Item NEXIUM_TRIDENT = register("nexium_trident", TridentItem::new,
+            NexiumGear.properties(new Item.Properties()).rarity(Rarity.RARE).attributes(NexiumGear.tridentAttributes())
+                    .component(DataComponents.TOOL, TridentItem.createToolProperties()).component(DataComponents.WEAPON, new Weapon(1)));
+    public static final Item NEXIUM_MACE = register("nexium_mace", NexiumMaceItem::new,
+            NexiumGear.properties(new Item.Properties()).rarity(Rarity.EPIC).attributes(NexiumGear.maceAttributes())
+                    .component(DataComponents.TOOL, MaceItem.createToolProperties()).component(DataComponents.WEAPON, new Weapon(1)));
+    public static final Item NEXIUM_SHEARS = register("nexium_shears", ShearsItem::new,
+            NexiumGear.properties(new Item.Properties()).component(DataComponents.TOOL, ShearsItem.createToolProperties()));
+    /** Worn by a horse, donkey or mule on the body slot: Nexium's own protection, like the dog's. */
+    public static final Item NEXIUM_HORSE_ARMOR = register("nexium_horse_armor", Item::new,
+            new Item.Properties().horseArmor(NexiumMaterials.ARMOR).fireResistant());
+    /** Worn by a nautilus on the body slot. */
+    public static final Item NEXIUM_NAUTILUS_ARMOR = register("nexium_nautilus_armor", Item::new,
+            new Item.Properties().nautilusArmor(NexiumMaterials.ARMOR).fireResistant());
 
     static {
         // Block items go after the loose items so the tab starts with drawers.

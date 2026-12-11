@@ -63,6 +63,7 @@ public class Nexium implements ModInitializer {
         AnchorRegistry.init();
         NexiumHaste.init();
         NexiumArmor.init();
+        net.nexium.gear.NexiumGear.init();
         NexusLink.init();
         AiotMining.init();
         net.nexium.builder.BuilderService.init();

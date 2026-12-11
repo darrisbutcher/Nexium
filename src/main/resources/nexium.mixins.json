@@ -26,6 +26,8 @@
     "ServerGamePacketListenerImplMixin",
     "ServerLevelMixin",
     "StackedItemContentsMixin",
+    "ThrownTridentMixin",
+    "TypedInstanceShearsMixin",
     "VillagerInvoker",
     "WolfAccess"
   ],
