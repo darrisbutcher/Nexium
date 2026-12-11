@@ -409,4 +409,59 @@ public class OverclockGameTest {
             }
         });
     }
+
+    // ---------------------------------------------------------------- the item a broken machine drops
+
+    /**
+     * Breaking a machine in survival goes through its loot table, which has to list the components it keeps: the item the dropped machine
+     * is placed from has to carry its overclock and its Off switch, or a farm set to 32x comes back at normal speed.
+     */
+    private static void dropKeeps(GameTestHelper h, StringBuilder lost, net.minecraft.world.level.block.entity.BlockEntity machine, net.minecraft.world.item.Item item,
+                                  String name, boolean overclocked) {
+        ItemStack dropped = ItemStack.EMPTY;
+        for (ItemStack drop : net.minecraft.world.level.block.Block.getDrops(machine.getBlockState(), h.getLevel(), machine.getBlockPos(), machine)) {
+            if (drop.is(item)) dropped = drop;
+        }
+        if (dropped.isEmpty()) {
+            lost.append(name).append(" drops nothing; ");
+            return;
+        }
+        if (overclocked && !Integer.valueOf(3).equals(dropped.get(ModComponents.OVERCLOCK))) lost.append(name).append(" loses its overclock; ");
+        if (dropped.get(ModComponents.MACHINE_OFF) == null) lost.append(name).append(" loses its Off switch; ");
+    }
+
+    @GameTest
+    public void everyMachineKeepsItsOverclockAndItsSwitchWhenItIsBroken(GameTestHelper h) {
+        StringBuilder lost = new StringBuilder();
+        for (FarmKind kind : FarmKind.values()) {
+            FarmBlockEntity f = farm(h, kind);
+            f.setOverclock(3);
+            f.setOff(true);
+            dropKeeps(h, lost, f, ModItems.FARMS.get(kind), kind.id(), true);
+        }
+        h.setBlock(POS, ModBlocks.IRON_FARM);
+        IronFarmBlockEntity iron = h.getBlockEntity(POS, IronFarmBlockEntity.class);
+        iron.setOverclock(3);
+        iron.setOff(true);
+        dropKeeps(h, lost, iron, ModItems.IRON_FARM, "iron_farm", true);
+        h.setBlock(POS, ModBlocks.XP_FARM);
+        XpFarmBlockEntity xp = h.getBlockEntity(POS, XpFarmBlockEntity.class);
+        xp.setOverclock(3);
+        xp.setOff(true);
+        dropKeeps(h, lost, xp, ModItems.XP_FARM, "xp_farm", true);
+        var freezer = freezer(h);
+        freezer.setOverclock(3);
+        freezer.setOff(true);
+        dropKeeps(h, lost, freezer, net.nexium.registry.ModBlocks.FREEZER.asItem(), "freezer", true);
+        h.setBlock(POS, net.nexium.registry.ModBlocks.NEXUS_FURNACE);
+        var furnace = h.getBlockEntity(POS, net.nexium.energy.NexusFurnaceBlockEntity.class);
+        furnace.setOff(true);
+        dropKeeps(h, lost, furnace, net.nexium.registry.ModBlocks.NEXUS_FURNACE.asItem(), "nexus_furnace", false);
+        h.setBlock(POS, net.nexium.registry.ModBlocks.CHARGING_STATION);
+        var charger = h.getBlockEntity(POS, net.nexium.energy.ChargingStationBlockEntity.class);
+        charger.setOff(true);
+        dropKeeps(h, lost, charger, net.nexium.registry.ModBlocks.CHARGING_STATION.asItem(), "charging_station", false);
+        h.assertTrue(lost.isEmpty(), "a broken machine keeps what it was set to: " + lost);
+        h.succeed();
+    }
 }

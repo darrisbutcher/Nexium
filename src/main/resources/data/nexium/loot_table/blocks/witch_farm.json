@@ -9,7 +9,9 @@
             "type": "minecraft:copy_components",
             "include": [
               "nexium:farm_progress",
-              "nexium:farm_outputs"
+              "nexium:farm_outputs",
+              "nexium:overclock",
+              "nexium:machine_off"
             ],
             "source": "block_entity"
           },
