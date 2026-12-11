@@ -1439,7 +1439,8 @@
     "temppad": {
       "pages": [
         "essentials.temppad",
-        "essentials.temppad2"
+        "essentials.temppad2",
+        "essentials.temppad3"
       ],
       "icon": "nexium:temppad",
       "recipes": [

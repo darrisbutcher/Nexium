@@ -1,10 +1,13 @@
 package net.nexium.gametest;
 
 import com.mojang.serialization.DataResult;
+import io.netty.buffer.Unpooled;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,9 +27,11 @@ import net.nexium.temppad.Spot;
 import net.nexium.temppad.TemppadActionPayload;
 import net.nexium.temppad.TemppadDoorway;
 import net.nexium.temppad.TemppadGates;
+import net.nexium.temppad.TemppadOpenPayload;
 import net.nexium.temppad.Temppads;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The Temppad: it saves places (up to a limit set in the settings), opens a pair of doorways, one in front of the player and one at a
@@ -261,25 +266,215 @@ public class TemppadGameTest {
         });
     }
 
+    /** Fills a block of stone around a point: three wide, seven high, as the place a player could never stand in. */
+    private static void rock(GameTestHelper h, BlockPos centre) {
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int dy = 0; dy <= 6; dy++) {
+            h.setBlock(centre.offset(dx, dy, dz), Blocks.STONE);
+        }
+    }
+
+    private static TemppadDoorway doorway(ServerPlayer player, int kind) {
+        return TemppadGates.doorways(player).stream().filter(d -> d.kind() == kind).findFirst().orElseThrow();
+    }
+
     @GameTest
-    public void aBlockedExitLeavesThePlayerWhereTheyAre(GameTestHelper h) {
+    public void aWallAheadBringsTheDoorwayInFrontCloser(GameTestHelper h) {
         ServerPlayer player = player(h);
         settings();
-        // The saved place is inside solid stone, three blocks of it above as well
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int dy = 0; dy <= 6; dy++) {
-            h.setBlock(THERE.offset(dx, dy, dz), Blocks.STONE);
-        }
+        // A wall two blocks ahead (east), three high and three wide: the doorway that would stand in it comes to one block ahead
+        for (int dy = 0; dy <= 2; dy++) for (int dz = -1; dz <= 1; dz++) h.setBlock(HERE.offset(2, dy, dz), Blocks.STONE);
+        ItemStack pad = temppad(100_000);
+        pad.set(ModComponents.TEMPPAD_SPOTS, List.of(spotAt(h, THERE, "There")));
+        player.setItemInHand(InteractionHand.MAIN_HAND, pad);
+        Vec3 start = player.position();
+        act(player, TemppadActionPayload.OPEN, 0, "");
+        h.assertTrue(TemppadGates.hasOpen(player), "it still opens");
+        Vec3 near = doorway(player, TemppadDoorway.OUTGOING).position();
+        h.assertTrue(Math.abs(near.x - (start.x + 1.0)) < 1e-6 && Math.abs(near.z - start.z) < 1e-6, "the doorway is one block ahead, not in the wall: " + near);
+        h.succeed();
+    }
+
+    @GameTest
+    public void withNoRoomInFrontNothingOpensAndTheOldPairStays(GameTestHelper h) {
+        ServerPlayer player = player(h);
+        settings();
+        ItemStack pad = temppad(100_000);
+        pad.set(ModComponents.TEMPPAD_SPOTS, List.of(spotAt(h, THERE, "There"), spotAt(h, new BlockPos(5, 1, 9), "Other")));
+        player.setItemInHand(InteractionHand.MAIN_HAND, pad);
+        act(player, TemppadActionPayload.OPEN, 0, "");
+        h.assertTrue(TemppadGates.hasOpen(player), "the first pair opens in the open");
+        List<TemppadDoorway> first = TemppadGates.doorways(player);
+        long paid = ItemEnergy.stored(player.getMainHandItem());
+        // A wall right in front of the player: no doorway fits between them and it
+        for (int dy = 0; dy <= 2; dy++) for (int dz = -1; dz <= 1; dz++) h.setBlock(HERE.offset(1, dy, dz), Blocks.STONE);
+        act(player, TemppadActionPayload.OPEN, 1, "");
+        h.assertTrue(TemppadGates.hasOpen(player) && TemppadGates.doorways(player).equals(first) && first.stream().noneMatch(TemppadDoorway::isRemoved),
+                "the pair they had open is still there");
+        h.assertValueEqual(ItemEnergy.stored(player.getMainHandItem()), paid, "and nothing was charged");
+        h.succeed();
+    }
+
+    @GameTest
+    public void aWallBehindTheSavedPlaceMovesItsDoorwayRoundTheSpot(GameTestHelper h) {
+        ServerPlayer player = player(h);
+        settings();
+        // The place faces south, so its doorway would be to the north: a wall is there
+        for (int dx = -1; dx <= 1; dx++) for (int dy = 0; dy <= 3; dy++) h.setBlock(THERE.offset(dx, dy, -1), Blocks.STONE);
         ItemStack pad = temppad(100_000);
         Spot there = spotAt(h, THERE, "There");
         pad.set(ModComponents.TEMPPAD_SPOTS, List.of(there));
         player.setItemInHand(InteractionHand.MAIN_HAND, pad);
         Vec3 start = player.position();
         act(player, TemppadActionPayload.OPEN, 0, "");
+        h.assertTrue(TemppadGates.hasOpen(player), "it opens");
+        TemppadDoorway far = doorway(player, TemppadDoorway.RETURN);
+        double fromThePlace = far.position().distanceTo(new Vec3(there.x(), there.y(), there.z()));
+        h.assertTrue(fromThePlace > 0.7 && fromThePlace < 1.3, "the doorway is beside the place: " + fromThePlace);
+        h.assertTrue(Math.abs(far.getZ() - there.z()) < 1e-6, "to the side, not in the wall to the north: " + far.position());
+        // Walk into it from the place and come out of the doorway in front, on its near side
+        double side = far.getX() > there.x() ? -0.5 : 0.5;
+        player.setPos(far.getX() + side, far.getY(), far.getZ());
+        h.runAfterDelay(4, () -> {
+            h.assertTrue(Math.abs(player.getX() - (start.x + 0.8)) < 0.6 && Math.abs(player.getZ() - start.z) < 0.6,
+                    "walking in came out beside where they began (" + start + ") but is at " + player.position());
+            h.succeed();
+        });
+    }
+
+    @GameTest
+    public void aPlaceWithoutRoomToStandOpensNothingAndCostsNothing(GameTestHelper h) {
+        ServerPlayer player = player(h);
+        settings();
+        rock(h, THERE);
+        ItemStack pad = temppad(100_000);
+        pad.set(ModComponents.TEMPPAD_SPOTS, List.of(spotAt(h, THERE, "There")));
+        player.setItemInHand(InteractionHand.MAIN_HAND, pad);
+        act(player, TemppadActionPayload.OPEN, 0, "");
+        h.assertTrue(!TemppadGates.hasOpen(player), "a place inside solid stone does not open");
+        h.assertValueEqual(ItemEnergy.stored(player.getMainHandItem()), 100_000L, "and costs nothing");
+        h.succeed();
+    }
+
+    @GameTest
+    public void aBlockedExitLeavesThePlayerWhereTheyAre(GameTestHelper h) {
+        ServerPlayer player = player(h);
+        settings();
+        ItemStack pad = temppad(100_000);
+        Spot there = spotAt(h, THERE, "There");
+        pad.set(ModComponents.TEMPPAD_SPOTS, List.of(there));
+        player.setItemInHand(InteractionHand.MAIN_HAND, pad);
+        Vec3 start = player.position();
+        act(player, TemppadActionPayload.OPEN, 0, "");
+        h.assertTrue(TemppadGates.hasOpen(player), "it opens while the place is free");
+        // Then the place is built over, three blocks of stone above it as well
+        rock(h, THERE);
         Vec3 nearCentre = new Vec3(start.x + 2.0, start.y, start.z);
         player.setPos(nearCentre.x - 0.5, nearCentre.y, nearCentre.z);
         h.runAfterDelay(4, () -> {
             h.assertTrue(player.position().distanceTo(new Vec3(there.x(), there.y(), there.z())) > 3.0, "they were not put inside the rock: " + player.position());
             h.succeed();
         });
+    }
+
+    @GameTest(maxTicks = 200)
+    public void backLeadsToWhereTheyStoodBeforeTheLastDoorway(GameTestHelper h) {
+        ServerPlayer player = player(h);
+        settings();
+        ItemStack pad = temppad(100_000);
+        Spot there = spotAt(h, THERE, "There");
+        pad.set(ModComponents.TEMPPAD_SPOTS, List.of(there));
+        player.setItemInHand(InteractionHand.MAIN_HAND, pad);
+        h.assertTrue(Temppads.back(player.getMainHandItem()) == null, "nothing is remembered before the first doorway");
+        act(player, TemppadActionPayload.BACK, 0, "");
+        h.assertTrue(!TemppadGates.hasOpen(player), "Back with nothing remembered opens nothing");
+        Vec3 start = player.position();
+        act(player, TemppadActionPayload.OPEN, 0, "");
+        player.setPos(start.x + 1.5, start.y, start.z);
+        Vec3 leftFrom = player.position();
+        h.runAfterDelay(4, () -> {
+            Spot back = Temppads.back(player.getMainHandItem());
+            h.assertTrue(back != null, "going through remembered where they stood");
+            h.assertTrue(back.dimension().equals(h.getLevel().dimension()), "in this dimension");
+            h.assertTrue(Math.abs(back.x() - leftFrom.x) < 1e-6 && Math.abs(back.y() - leftFrom.y) < 0.5 && Math.abs(back.z() - leftFrom.z) < 1e-6,
+                    "where they stood: " + back + " but they stood at " + leftFrom);
+            h.assertTrue(Math.abs(back.yaw() - (-90.0F)) < 1e-3, "facing the way they were facing");
+        });
+        // The pair closes after three seconds; Back then opens a new one to where they came from
+        h.runAfterDelay(70, () -> {
+            h.assertTrue(!TemppadGates.hasOpen(player), "the first pair has closed");
+            long before = ItemEnergy.stored(player.getMainHandItem());
+            act(player, TemppadActionPayload.BACK, 0, "");
+            h.assertTrue(TemppadGates.hasOpen(player), "Back opens a pair");
+            h.assertValueEqual(before - ItemEnergy.stored(player.getMainHandItem()), (long) COST, "for the same price");
+            TemppadDoorway far = doorway(player, TemppadDoorway.RETURN);
+            h.assertTrue(far.position().distanceTo(leftFrom) > 0.7 && far.position().distanceTo(leftFrom) < 1.3, "its far doorway is beside where they stood before: " + far.position());
+            // Walk into the doorway in front of them (they are at the saved place, facing south: it is two blocks south)
+            Vec3 near = doorway(player, TemppadDoorway.OUTGOING).position();
+            player.setPos(near.x, near.y, near.z - 0.5);
+        });
+        h.runAfterDelay(76, () -> {
+            h.assertTrue(Math.abs(player.getX() - leftFrom.x) < 0.05 && Math.abs(player.getZ() - leftFrom.z) < 0.05,
+                    "they came out exactly where they had stood: " + player.position() + " but it was " + leftFrom);
+            Spot back = Temppads.back(player.getMainHandItem());
+            h.assertTrue(back != null && Math.abs(back.x() - there.x()) < 0.01 && Math.abs(back.z() - (there.z() + 1.5)) < 0.01,
+                    "and Back now leads to where they stood at the saved place: " + back);
+            h.succeed();
+        });
+    }
+
+    @GameTest
+    public void onlyTheOwnersTripsAreRemembered(GameTestHelper h) {
+        ServerPlayer owner = player(h);
+        settings();
+        ItemStack pad = temppad(100_000);
+        pad.set(ModComponents.TEMPPAD_SPOTS, List.of(spotAt(h, THERE, "There")));
+        owner.setItemInHand(InteractionHand.MAIN_HAND, pad);
+        ServerPlayer stranger = player(h);
+        Vec3 start = owner.position();
+        act(owner, TemppadActionPayload.OPEN, 0, "");
+        stranger.setPos(start.x + 1.5, start.y, start.z);
+        h.runAfterDelay(4, () -> {
+            h.assertTrue(stranger.position().distanceTo(start) > 3.0, "the other player went through: " + stranger.position());
+            h.assertTrue(Temppads.back(owner.getMainHandItem()) == null, "but the owner's Temppad does not remember their trip");
+            h.succeed();
+        });
+    }
+
+    @GameTest
+    public void aPlaceTellsWhetherItIsClearBlockedUnloadedOrGone(GameTestHelper h) {
+        ServerPlayer player = player(h);
+        h.assertValueEqual(Temppads.reach(player, spotAt(h, THERE, "Clear")), Temppads.CLEAR, "open ground is clear");
+        BlockPos rock = new BlockPos(5, 1, 9);
+        rock(h, rock);
+        h.assertValueEqual(Temppads.reach(player, spotAt(h, rock, "Rock")), Temppads.BLOCKED, "a place inside stone is blocked");
+        h.assertValueEqual(Temppads.reach(player, new Spot("Far", h.getLevel().dimension(), 1_000_000.5, 64.0, 1_000_000.5, 0.0F)), Temppads.UNLOADED,
+                "a chunk nobody has loaded is not checked (nothing is loaded just to look)");
+        ResourceKey<Level> nowhere = ResourceKey.create(Registries.DIMENSION, Nexium.id("nowhere"));
+        h.assertValueEqual(Temppads.reach(player, new Spot("Gone", nowhere, 0, 64, 0, 0)), Temppads.GONE, "a dimension that is not there is gone");
+        h.succeed();
+    }
+
+    @GameTest
+    public void theScreenPayloadAndTheRememberedPlaceSurviveTheNetworkAndTheDisk(GameTestHelper h) {
+        Spot a = new Spot("Home", Level.OVERWORLD, 1.5, 64.0, -2.5, 90.0F), b = new Spot("Base", Level.NETHER, 12.5, 70.0, -3.25, 135.0F);
+        Spot back = new Spot(Temppads.BACK_NAME, Level.END, 0.5, 49.0, 0.5, -45.0F);
+        TemppadOpenPayload payload = new TemppadOpenPayload(true, 1, List.of(new TemppadOpenPayload.Place(a, Temppads.CLEAR), new TemppadOpenPayload.Place(b, Temppads.BLOCKED)),
+                Optional.of(new TemppadOpenPayload.Place(back, Temppads.UNLOADED)), 32, 123_456L, 1_000_000L, true, 2000L, 100);
+        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
+        TemppadOpenPayload.STREAM_CODEC.encode(buf, payload);
+        h.assertTrue(payload.equals(TemppadOpenPayload.STREAM_CODEC.decode(buf)), "the screen's payload comes out of the network as it went in");
+        TemppadOpenPayload bare = new TemppadOpenPayload(false, 0, List.of(), Optional.empty(), 32, 0L, 0L, false, 2000L, 100);
+        RegistryFriendlyByteBuf buf2 = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
+        TemppadOpenPayload.STREAM_CODEC.encode(buf2, bare);
+        h.assertTrue(bare.equals(TemppadOpenPayload.STREAM_CODEC.decode(buf2)), "also with no places and no Back");
+
+        ItemStack pad = temppad(5_000);
+        pad.set(ModComponents.TEMPPAD_SPOTS, List.of(a, b));
+        pad.set(ModComponents.TEMPPAD_BACK, back);
+        RegistryOps<net.minecraft.nbt.Tag> ops = RegistryOps.create(NbtOps.INSTANCE, h.getLevel().registryAccess());
+        net.minecraft.nbt.Tag saved = ItemStack.CODEC.encodeStart(ops, pad).getOrThrow();
+        ItemStack loaded = ItemStack.CODEC.parse(ops, saved).getOrThrow();
+        h.assertTrue(back.equals(Temppads.back(loaded)) && List.of(a, b).equals(Temppads.spots(loaded)), "the places and the remembered one are saved with the item");
+        h.succeed();
     }
 }

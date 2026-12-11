@@ -170,6 +170,10 @@ public final class ModComponents {
     public static final DataComponentType<List<net.nexium.temppad.Spot>> TEMPPAD_SPOTS = register("temppad_spots",
             b -> b.persistent(net.nexium.temppad.Spot.CODEC.listOf()).networkSynchronized(net.nexium.temppad.Spot.STREAM_CODEC.apply(ByteBufCodecs.list())));
 
+    /** Where the owner of a Temppad stood just before the last doorway they went through: its Back entry leads there. */
+    public static final DataComponentType<net.nexium.temppad.Spot> TEMPPAD_BACK = register("temppad_back",
+            b -> b.persistent(net.nexium.temppad.Spot.CODEC).networkSynchronized(net.nexium.temppad.Spot.STREAM_CODEC));
+
     private static <T> DataComponentType<T> register(String name, UnaryOperator<DataComponentType.Builder<T>> op) {
         return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Nexium.id(name),
                 op.apply(DataComponentType.builder()).build());

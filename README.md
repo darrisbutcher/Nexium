@@ -651,6 +651,13 @@ A time door like the TVA's in *Loki*. **Craft:** Nexium ingots in the corners, e
 * Press a place to open a **pair of doorways**: a **green** one two blocks in front of you and a **blue** return doorway at the saved
   place. Walk into either to come out of the other, on its far side (so you can walk back through the same way). Only **players**
   go through. If the way out is blocked, you stay where you are. A new pair replaces the one you had open.
+* **Doorways keep out of walls.** The one in front of you moves closer when a wall is two blocks ahead, and nothing opens (and nothing is
+  charged) if there is no room at all. The one at the saved place moves round the spot when a wall is behind it; if a player could not
+  stand at the place any more, nothing opens and nothing is charged.
+* **Back**, at the top of the list, opens a pair to where you stood just before the last doorway you went through, so you can get back
+  after the doorways have closed. Going through again sets it to where you left from, so Back takes you to and fro.
+* **Hover a place** to see its dimension, coordinates, how far away it is and whether there is room there now (a place whose chunk is not
+  loaded is checked when it opens).
 * The doorways are see-through glowing panels, drawn with no particles; they open from a line of light with a flash and fade out when they
   close. They **close by themselves after 5 seconds** (`temppadGateSeconds`), or at once when the cell can no longer pay, or when you
   leave. The far doorway keeps its chunks loaded while it is open, in any dimension. A restart closes every doorway.

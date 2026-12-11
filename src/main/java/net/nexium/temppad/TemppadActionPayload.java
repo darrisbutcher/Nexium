@@ -6,9 +6,12 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.nexium.Nexium;
 
-/** Client -> server: a button in the Temppad's screen. {@code index} is the spot (for delete and open); {@code name} is for save. */
+/**
+ * Client -> server: a button in the Temppad's screen. {@code index} is the spot (for delete and open); {@code name} is for save.
+ * {@code BACK} opens the pair to where the owner stood before the last doorway they went through.
+ */
 public record TemppadActionPayload(int action, int source, int index, String name) implements CustomPacketPayload {
-    public static final int SAVE = 0, DELETE = 1, OPEN = 2, CLOSE = 3;
+    public static final int SAVE = 0, DELETE = 1, OPEN = 2, CLOSE = 3, BACK = 4;
 
     public static final Type<TemppadActionPayload> TYPE = new Type<>(Nexium.id("temppad_action"));
 
