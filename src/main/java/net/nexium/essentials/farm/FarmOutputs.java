@@ -125,6 +125,7 @@ public final class FarmOutputs {
                     item(Items.PALE_HANGING_MOSS), item(Items.RESIN_CLUMP),
                     new Entry("azalea", Items.AZALEA, 0, 1, false, s -> s.is(Items.AZALEA) || s.is(Items.FLOWERING_AZALEA), false));
             case FROGLIGHT -> List.of(item(Items.OCHRE_FROGLIGHT), item(Items.VERDANT_FROGLIGHT), item(Items.PEARLESCENT_FROGLIGHT));
+            case GEM -> List.of(made(Items.DIAMOND, FarmKind.DIAMONDS_PER_CYCLE), made(Items.EMERALD, FarmKind.EMERALDS_PER_CYCLE));
             default -> List.of();
         };
         if (list.size() > MAX_ENTRIES) throw new IllegalStateException(kind + " lists " + list.size() + " outputs, at most " + MAX_ENTRIES);

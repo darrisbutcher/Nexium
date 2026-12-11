@@ -33,6 +33,11 @@ public final class MachineEnergy {
         return v > 0 ? v : multiplier();
     }
 
+    /** An amount of NE as a screen writes it, in groups of three: 1,500 (the Gem Farm needs that much a tick, an overclocked one many times more). */
+    public static String grouped(long amount) {
+        return String.format(java.util.Locale.ROOT, "%,d", amount);
+    }
+
     public static int shown(int base) {
         return base * shownMultiplier();
     }

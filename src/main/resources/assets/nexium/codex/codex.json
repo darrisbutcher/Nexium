@@ -144,6 +144,7 @@
         "mossfarm",
         "froglightfarm",
         "treefarm",
+        "gemfarm",
         "xpfarm",
         "power",
         "freezer",
@@ -1705,6 +1706,7 @@
         "mossfarm",
         "froglightfarm",
         "treefarm",
+        "gemfarm",
         "xpfarm",
         "iron_farm"
       ]
@@ -2393,6 +2395,24 @@
       "see": [
         "farms",
         "iron_farm"
+      ]
+    },
+    "gemfarm": {
+      "pages": [
+        "mobs.gemfarm"
+      ],
+      "icon": "nexium:gem_farm",
+      "items": [
+        "nexium:gem_farm"
+      ],
+      "aliases": [
+        "Gem Farm",
+        "Diamond Farm",
+        "Emerald Farm"
+      ],
+      "see": [
+        "farms",
+        "power"
       ]
     },
     "power": {

@@ -54,7 +54,9 @@ public enum FarmKind {
     /** Five each of ochre, verdant and pearlescent froglights. */
     FROGLIGHT("froglight_farm", Input.NONE, 3),
     /** The logs of the trees its Outputs menu picks, and chorus fruit with the odd chorus flower. */
-    TREE("tree_farm", Input.NONE, 2);
+    TREE("tree_farm", Input.NONE, 2),
+    /** A diamond and an emerald, slowly, for as much power as a Redstone Reactor makes. */
+    GEM("gem_farm", Input.NONE, 2);
 
     /** What the input slot takes: nothing, villagers' food, gold, livestock feed, or bone meal (needed, or only a speed-up). */
     public enum Input { NONE, FOOD, GOLD, FEED, BONE_MEAL, BONE_MEAL_BOOST }
@@ -82,10 +84,14 @@ public enum FarmKind {
 
     public boolean hasInput() { return input != Input.NONE; }
 
-    /** The base Nexus Energy a tick the farm uses while it works: 20 for the farms that keep mobs, 10 for those that grow or make blocks. */
+    /**
+     * The base Nexus Energy a tick the farm uses while it works: 20 for the farms that keep mobs, 10 for those that grow or make blocks,
+     * and {@value #GEM_ENERGY} for the Gem Farm (1,500 a tick as shown with the default multiplier: what a Redstone Reactor with all nine rods makes).
+     */
     public int baseEnergyPerTick() {
         return switch (this) {
             case SUGAR_CANE, BAMBOO, NETHER_WART, CROP, GOURD, GENERATOR, MOSS, TREE -> 10;
+            case GEM -> GEM_ENERGY;
             default -> 20;
         };
     }
@@ -150,6 +156,7 @@ public enum FarmKind {
             case MOSS -> c.mossFarmTicks;
             case FROGLIGHT -> c.froglightFarmTicks;
             case TREE -> c.treeFarmTicks;
+            case GEM -> c.gemFarmTicks;
         };
     }
 
@@ -232,6 +239,9 @@ public enum FarmKind {
     public int allPicked() {
         return FarmOutputs.all(this);
     }
+
+    /** The Gem Farm's base energy a tick (see {@link #baseEnergyPerTick()}), and the diamonds and emeralds it makes each cycle. */
+    public static final int GEM_ENERGY = 300, DIAMONDS_PER_CYCLE = 1, EMERALDS_PER_CYCLE = 1;
 
     /** Froglights of each colour (ochre, verdant, pearlescent) the Froglight Farm makes each cycle. */
     public static final int FROGLIGHTS_PER_COLOUR = 5;

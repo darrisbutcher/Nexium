@@ -294,6 +294,29 @@ public class FarmGameTest {
         h.succeed();
     }
 
+    @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 40)
+    public void gemFarmMakesADiamondAndAnEmeraldAndNeedsAReactorsPower(GameTestHelper h) {
+        FarmBlockEntity gems = farm(h, FarmKind.GEM);
+        cycles(h, gems, 4);
+        h.assertValueEqual(count(gems, Items.DIAMOND), 4 * FarmKind.DIAMONDS_PER_CYCLE, "a diamond a cycle");
+        h.assertValueEqual(count(gems, Items.EMERALD), 4 * FarmKind.EMERALDS_PER_CYCLE, "an emerald a cycle");
+        h.assertValueEqual(FarmKind.GEM.cycleTicks(), 6000, "every 5 minutes");
+        int multiplier = net.nexium.energy.MachineEnergy.multiplier();
+        h.assertValueEqual(FarmKind.GEM.energyPerTick(), 300 * multiplier, "300 NE a tick at the base cost, times the machine energy multiplier");
+        h.assertValueEqual(gems.energy().capacity(), 300L * multiplier * FarmBlockEntity.ENERGY_TICKS, "and its buffer holds ten seconds of that");
+        // At the default multiplier (x5) that is 1,500 NE/t: what a Redstone Reactor makes with its nine rods at the default depth is 1,800
+        int reactor = net.nexium.energy.RedstoneReactorBlockEntity.RODS * net.nexium.energy.RedstoneReactorBlockEntity.POWER[net.nexium.energy.RedstoneReactorBlockEntity.DEFAULT_DEPTH];
+        h.assertTrue(FarmKind.GEM.baseEnergyPerTick() * 5 <= reactor && FarmKind.GEM.baseEnergyPerTick() * 5 > reactor / 2,
+                "at the default multiplier it takes most of a full Reactor's " + reactor + " NE/t, not a little and not more");
+        // What it keeps is its Outputs menu's business, as with every farm that makes several things
+        for (int i = 0; i < gems.getContainerSize(); i++) gems.setItem(i, ItemStack.EMPTY);
+        gems.setPicked(1);
+        cycles(h, gems, 3);
+        h.assertValueEqual(count(gems, Items.DIAMOND), 3 * FarmKind.DIAMONDS_PER_CYCLE, "with only diamonds picked it keeps the diamonds");
+        h.assertValueEqual(count(gems, Items.EMERALD), 0, "and throws the emeralds away");
+        h.succeed();
+    }
+
     /** The farms keep working until every slot is a full stack, and what does not fit is lost. */
     @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 40)
     public void aFarmRunsUntilEveryStackIsFullAndLosesTheRest(GameTestHelper h) {

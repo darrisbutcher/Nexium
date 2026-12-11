@@ -121,7 +121,7 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
         } else if (menu.full()) {
             status = Component.translatable("screen.nexium.farm_full");
         } else if (menu.unpowered()) {
-            status = Component.translatable("screen.nexium.no_power", menu.shownEnergyPerTick());
+            status = Component.translatable("screen.nexium.no_power", net.nexium.energy.MachineEnergy.grouped(menu.shownEnergyPerTick()));
         } else if (menu.starved()) {
             status = Component.translatable("screen.nexium." + menu.kind().lang("needs"));
         } else {

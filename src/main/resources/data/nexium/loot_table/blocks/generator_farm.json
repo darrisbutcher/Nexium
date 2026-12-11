@@ -9,7 +9,7 @@
             "type": "minecraft:copy_components",
             "include": [
               "nexium:farm_progress",
-              "nexium:farm_mode"
+              "nexium:farm_outputs"
             ],
             "source": "block_entity"
           },

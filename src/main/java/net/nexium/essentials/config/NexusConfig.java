@@ -124,7 +124,7 @@ public final class NexusConfig {
     public int cropFarmTicks = 400;
     /** Ticks per cycle: melons, pumpkins, cactus or kelp. */
     public int gourdFarmTicks = 400;
-    /** Ticks per cycle of the Generator (obsidian takes twice as long). */
+    /** Ticks per cycle of the Generator (everything picked in its Outputs menu, at 50 NE/t for each pick). */
     public int generatorFarmTicks = 200;
     /** Ticks per cycle: honeycomb and 2 bottles of honey. */
     public int beeFarmTicks = 400;
@@ -135,6 +135,8 @@ public final class NexusConfig {
 
     /** Ticks per cycle: 8 logs of the chosen tree, or chorus fruit. */
     public int treeFarmTicks = 400;
+    /** Ticks per cycle of the Gem Farm: a diamond and an emerald (5 minutes), at 1,500 NE/t. */
+    public int gemFarmTicks = 6000;
 
     // --- Freezer
     /** Ticks the Freezer takes for 1 ice (1 bucket of water), 1 packed ice (9 buckets) and 1 blue ice (81 buckets). The water is used up steadily over that time. */

@@ -46,6 +46,7 @@ public enum AssemblyTarget {
     MOSS(FarmKind.MOSS),
     FROGLIGHT(FarmKind.FROGLIGHT),
     TREE(FarmKind.TREE),
+    GEM(FarmKind.GEM),
     XP_FARM((FarmKind) null),
     LIBRARIAN((FarmKind) null),
     HOSTILE_SWITCH((FarmKind) null),

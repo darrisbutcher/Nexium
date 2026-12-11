@@ -828,7 +828,7 @@ Picks are saved with the farm and kept in its item; a Generator or Tree Farm fro
 | **Bamboo Farm** | 32 bamboo, 4 water buckets, 256 dirt | 4 bamboo every 20 seconds |
 | **Nether Wart Farm** | 32 nether wart, 16 soul sand, 4 lava buckets, 8 magma blocks, 256 netherrack | 4 nether wart every 30 seconds |
 
-The Farm Assembler's list scrolls (mouse wheel) now that it has more than seven targets. Each farm asks for one filler block in its own amount (256 for most of them, 288 for the Crop, Gourd, Bee and Moss Farms, 576 for the Generator, Froglight, Tree and Iron Farms); the Experience Farm asks only a stack of Bottles o' Enchanting.
+The Farm Assembler's list scrolls (mouse wheel) now that it has more than seven targets. Each farm asks for one filler block in its own amount (256 for most of them, 288 for the Crop, Gourd, Bee and Moss Farms, 576 for the Generator, Froglight, Tree, Gem and Iron Farms); the Experience Farm asks only a stack of Bottles o' Enchanting.
 
 **More farms** (mobs are spawn eggs or Captured Mobs):
 
@@ -846,12 +846,13 @@ The Farm Assembler's list scrolls (mouse wheel) now that it has more than seven 
 | **Froglight Farm** | 9 frogs of any variant and 9 slimes (Captured Mobs), 576 glass of any colour | Every 20 s: 5 ochre, 5 verdant and 5 pearlescent froglights |
 | **Tree Farm** | 9 stacks of logs (576, any kinds); no other parts | Every 20 s, 8 logs of **each tree picked in its Outputs menu** (oak, spruce, birch, jungle, acacia, dark oak, mangrove, cherry, pale oak, poplar, crimson or warped stems); chorus: 4 chorus fruit and a 5% chorus flower. Each pick uses 50 NE/t; a new one makes oak |
 | **Experience Farm** | 64 Bottles o' Enchanting; no other parts | Makes **40 XP a second** (2 a tick) on **50 NE/t** and banks it up to **200 levels' worth** (149,720 points). Right-click it: **Collect all** gives you everything banked, **+1 level** and **+10 levels** give just enough to rise that many levels (or all that is banked if less). Every point taken **mends first**, as an experience orb does: a random damaged Mending item you carry or wear (the wings slot included) is repaired before the rest becomes levels, so a press can leave you short of a level when something needed mending. It stops when full and starts again once you collect; a redstone signal pauses it, a comparator reads how full the bank is, and broken it gives the bank back as experience orbs. XP is only collected by hand: it cannot be moved by conduits |
+| **Gem Farm** | 9 diamond blocks, 9 emerald blocks, 8 Nexium Ingots, 576 deepslate | Every 5 minutes: **1 diamond and 1 emerald** (pick which it keeps in its Outputs menu). Slow and hungry: **1,500 NE/t** the whole time, as much as a Redstone Reactor with all nine rods makes (1,800); overclocked it draws that many times more (x32 is 48,000 NE/t) for the same energy per gem |
 | **Moss Farm** | 16 moss blocks, 4 azaleas, 2 water buckets, 4 bone blocks, 288 clay | Every 20 s: 3 moss blocks, 2 moss carpet, 3 pale moss blocks, 2 pale moss carpet, 2 pale hanging moss, 6 resin clumps, a 10% azalea. |
 
 ### Power (Nexus Energy)
 Every one-block farm and the Freezer runs on **Nexus Energy (NE)**; the Disk Drive and the rest of the network need none.
 A farm uses 50 NE a tick (Sugar Cane, Bamboo, Nether Wart, Crop, Gourd and Cactus, Generator, Moss, Tree), 100 (every other
-farm and the Freezer) or 200 (Iron Farm); the Experience Farm uses 50 and the Nexus Furnace 150 for each working slot. The Generator and the Tree Farm use 50 for **each output picked** (obsidian counts as two). A machine keeps
+farm and the Freezer), 200 (Iron Farm) or **1,500 (Gem Farm)**; the Experience Farm uses 50 and the Nexus Furnace 150 for each working slot. The Generator and the Tree Farm use 50 for **each output picked** (obsidian counts as two). A machine keeps
 10 seconds' worth in a buffer. Without power it waits and its screen says so. These are five times the base costs: the
 **Machine energy multiplier** setting (5 by default, 1 to 100) scales every machine, and generators, the Jetpack and the Temppad are
 not affected.

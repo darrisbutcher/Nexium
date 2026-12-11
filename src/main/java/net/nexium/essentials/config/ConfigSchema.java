@@ -163,6 +163,7 @@ public final class ConfigSchema {
         number("farms", "mossFarmTicks", 1, 1000000),
         number("farms", "froglightFarmTicks", 1, 1000000),
         number("farms", "treeFarmTicks", 1, 1000000),
+        number("farms", "gemFarmTicks", 1, 1000000),
         number("freezer", "freezerIceTicks", 1, 1000000),
         number("freezer", "freezerPackedIceTicks", 1, 1000000),
         number("freezer", "freezerBlueIceTicks", 1, 1000000)

@@ -28,7 +28,7 @@ public final class OverclockUi {
     public static void refresh(Button button, int level, int energyPerTick) {
         button.setMessage(label(level));
         button.setTooltip(Tooltip.create(Component.translatable("screen.nexium.overclock.tip",
-                Overclock.multiplier(level), (long) energyPerTick * Overclock.multiplier(level))));
+                Overclock.multiplier(level), net.nexium.energy.MachineEnergy.grouped((long) energyPerTick * Overclock.multiplier(level)))));
     }
 
     private OverclockUi() {}

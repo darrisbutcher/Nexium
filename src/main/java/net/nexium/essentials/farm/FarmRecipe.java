@@ -169,6 +169,11 @@ public final class FarmRecipe {
                 item("bone_blocks", 4, Items.BONE_BLOCK)));
         RECIPES.put(FarmKind.TREE, new FarmRecipe(FarmKind.TREE,
                 filler("logs", 9, s -> s.is(ItemTags.LOGS), Items.OAK_LOG)));
+        RECIPES.put(FarmKind.GEM, new FarmRecipe(FarmKind.GEM,
+                filler("deepslate", 9, s -> s.is(Items.DEEPSLATE), Items.DEEPSLATE),
+                item("diamond_blocks", 9, Items.DIAMOND_BLOCK),
+                item("emerald_blocks", 9, Items.EMERALD_BLOCK),
+                item("nexium_ingots", 8, net.nexium.registry.ModItems.NEXIUM_INGOT)));
         RECIPES.put(FarmKind.FROGLIGHT, new FarmRecipe(FarmKind.FROGLIGHT,
                 filler("glass", 9, s -> s.is(GLASS_BLOCKS), Items.GLASS),
                 mob("frogs", 9, EntityTypes.FROG, Items.FROG_SPAWN_EGG),

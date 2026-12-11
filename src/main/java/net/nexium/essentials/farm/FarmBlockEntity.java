@@ -268,6 +268,10 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
                 insert(new ItemStack(Items.VERDANT_FROGLIGHT, FarmKind.FROGLIGHTS_PER_COLOUR));
                 insert(new ItemStack(Items.PEARLESCENT_FROGLIGHT, FarmKind.FROGLIGHTS_PER_COLOUR));
             }
+            case GEM -> {
+                insert(new ItemStack(Items.DIAMOND, FarmKind.DIAMONDS_PER_CYCLE));
+                insert(new ItemStack(Items.EMERALD, FarmKind.EMERALDS_PER_CYCLE));
+            }
             case MOSS -> {
                 insert(new ItemStack(Items.MOSS_BLOCK, 3));
                 insert(new ItemStack(Items.MOSS_CARPET, 2));

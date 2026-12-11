@@ -68,7 +68,7 @@ public class FarmOutputsGameTest {
     public void everyFarmThatMakesSeveralThingsListsThemExceptTheBarterFarm(GameTestHelper h) {
         Set<FarmKind> several = EnumSet.of(FarmKind.ZOMBIFIED_PIGLIN, FarmKind.WITHER_SKELETON, FarmKind.WITCH, FarmKind.MONSTER, FarmKind.NETHER_MOB,
                 FarmKind.OCEAN, FarmKind.LIVESTOCK, FarmKind.CROP, FarmKind.GOURD, FarmKind.GENERATOR, FarmKind.BEE, FarmKind.MOSS,
-                FarmKind.FROGLIGHT, FarmKind.TREE);
+                FarmKind.FROGLIGHT, FarmKind.TREE, FarmKind.GEM);
         for (FarmKind kind : FarmKind.values()) {
             h.assertTrue(kind.hasOutputs() == several.contains(kind), kind + (several.contains(kind) ? " has an Outputs menu" : " has none"));
             if (!kind.hasOutputs()) continue;
@@ -336,6 +336,30 @@ public class FarmOutputsGameTest {
         moss.setPicked(0);
         Integer nothing = moss.collectComponents().get(ModComponents.FARM_OUTPUTS);
         h.assertTrue(nothing != null && nothing == 0, "and one with nothing picked remembers that");
+        h.succeed();
+    }
+
+    /** Breaking a farm in survival goes through its loot table, which has to list the picks among the components it copies. */
+    @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 20)
+    public void everyFarmKeepsItsPicksWhenItIsBroken(GameTestHelper h) {
+        for (FarmKind kind : FarmKind.values()) {
+            if (!kind.hasOutputs()) continue;
+            FarmBlockEntity farm = farm(h, kind);
+            // Picks that are not the ones a new farm starts with
+            int picks = kind.byPick() ? 1 << (kind.outputs().size() - 1) : kind.allPicked() & ~1;
+            farm.setPicked(picks);
+            ItemStack dropped = ItemStack.EMPTY;
+            for (ItemStack drop : net.minecraft.world.level.block.Block.getDrops(farm.getBlockState(), h.getLevel(), farm.getBlockPos(), farm)) {
+                if (drop.is(ModItems.FARMS.get(kind))) dropped = drop;
+            }
+            h.assertTrue(!dropped.isEmpty(), kind + " drops itself when broken");
+            Integer kept = dropped.get(ModComponents.FARM_OUTPUTS);
+            h.assertTrue(kept != null && kept == picks, kind + " keeps its picks in the item it drops, not " + kept);
+            h.setBlock(FARM.east(), ModBlocks.FARMS.get(kind));
+            FarmBlockEntity placed = h.getBlockEntity(FARM.east(), FarmBlockEntity.class);
+            placed.applyComponentsFromItemStack(dropped);
+            h.assertValueEqual(placed.picked(), picks, kind + " has them again when it is placed");
+        }
         h.succeed();
     }
 
