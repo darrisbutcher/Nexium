@@ -213,6 +213,10 @@ public final class NexusConfig {
     /** How far (in blocks) the Backpack's Magnet module reaches for dropped items. */
     public int backpackMagnetRange = 6;
 
+    // --- Padlocks (server-side only)
+    /** Server operators (permission level 2 and up) may open, break and take off any padlock. Off, a padlock holds against them too. */
+    public boolean padlockOpsBypass = true;
+
     public static NexusConfig get() {
         return instance;
     }

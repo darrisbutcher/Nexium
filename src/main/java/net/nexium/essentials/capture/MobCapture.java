@@ -32,6 +32,7 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.nexium.essentials.config.NexusConfig;
+import net.nexium.lock.LockEvents;
 import net.nexium.essentials.registry.ModComponents;
 import net.nexium.essentials.registry.ModItems;
 import net.nexium.essentials.registry.ModTags;
@@ -50,7 +51,8 @@ public final class MobCapture {
             MemoryModuleType.HOME, MemoryModuleType.JOB_SITE, MemoryModuleType.POTENTIAL_JOB_SITE, MemoryModuleType.MEETING_POINT);
 
     public static void init() {
-        UseEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> interact(player, hand, entity));
+        // Late, after other mods' listeners: a claim that keeps a mob safe is heard before it is picked up
+        UseEntityCallback.EVENT.register(LockEvents.LATE, (player, level, hand, entity, hitResult) -> interact(player, hand, entity));
         // A captured pet must not vanish if it is dropped and left on the ground
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             if (entity instanceof ItemEntity item && item.getItem().is(ModItems.CAPTURED_MOB)) item.setUnlimitedLifetime();

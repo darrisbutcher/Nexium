@@ -141,6 +141,7 @@ public final class ConfigSchema {
         bool("tools", "freeCameraNoCaveCulling", true),
         number("items", "restockTopUpAt", 1, 63),
         number("items", "backpackMagnetRange", 1, 32),
+        bool("items", "padlockOpsBypass"),
         number("farms", "machineEnergyMultiplier", 1, 100),
         bool("farms", "teamRebornEnergy"),
         number("farms", "librarianVillagers", 1, 54),

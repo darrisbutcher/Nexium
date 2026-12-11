@@ -29,6 +29,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.nexium.lock.Protection;
 import net.nexium.registry.ModComponents;
 import net.nexium.util.Fmt;
 
@@ -93,6 +94,8 @@ public class FluidTankItem extends BlockItem {
         if (!have.isEmpty() && !have.variant().equals(variant)) return false;
         if (item.capacity() - have.amount() < FluidConstants.BUCKET) return false;
         if (!level.isClientSide()) {
+            // A claim or padlock that keeps the block from being broken keeps its fluid from being scooped up, as with a bucket
+            if (!Protection.canBreak(player, level, pos)) return false;
             ItemStack bucket = pickup.pickupBlock(player, level, pos, state);
             if (bucket.isEmpty()) return false;
             setContents(stack, new FluidTankBlockEntity.Contents(variant, have.amount() + FluidConstants.BUCKET));
@@ -113,6 +116,8 @@ public class FluidTankItem extends BlockItem {
         BlockState state = level.getBlockState(pos);
         BlockPos place = state.getBlock() instanceof net.minecraft.world.level.block.LiquidBlockContainer || state.canBeReplaced(fluid) ? pos : pos.relative(hit.getDirection());
         if (level.isClientSide()) return true;
+        // The spot it runs into may be in a claim the block that was clicked is not in
+        if (!Protection.canClick(player, level, place)) return false;
         if (!bucket.emptyContents(player, level, place, hit)) return false;
         if (!player.getAbilities().instabuild) setContents(stack, new FluidTankBlockEntity.Contents(have.variant(), have.amount() - FluidConstants.BUCKET));
         return true;

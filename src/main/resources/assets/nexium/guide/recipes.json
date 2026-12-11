@@ -13,6 +13,7 @@
     "slave": {"type": "shaped", "pattern": ["SSS", "CDC", "SGS"], "key": {"S": "minecraft:stone", "C": "minecraft:comparator", "D": "#nexium:drawers", "G": "minecraft:gold_nugget"}, "result": {"id": "nexium:controller_slave"}, "note": "drawer"},
     "lock": {"type": "shaped", "pattern": ["SGS", "GTG", "SGS"], "key": {"S": "minecraft:stick", "G": "minecraft:gold_nugget", "T": "minecraft:tripwire_hook"}, "result": {"id": "nexium:lock_upgrade"}},
     "void": {"type": "shaped", "pattern": ["SOS", "OEO", "SOS"], "key": {"S": "minecraft:stick", "O": "minecraft:obsidian", "E": "minecraft:ender_pearl"}, "result": {"id": "nexium:void_upgrade"}},
+    "padlock": {"type": "shaped", "pattern": [" I ", "ITI", "III"], "key": {"I": "minecraft:iron_ingot", "T": "minecraft:tripwire_hook"}, "result": {"id": "nexium:padlock"}},
     "cap_iron": {"type": "shaped", "pattern": ["SIS", "ICI", "SIS"], "key": {"S": "minecraft:stick", "I": "minecraft:iron_nugget", "C": "minecraft:chest"}, "result": {"id": "nexium:iron_capacity_upgrade"}},
     "cap_gold": {"type": "shaped", "pattern": ["SGS", "GUG", "SGS"], "key": {"S": "minecraft:stick", "G": "minecraft:gold_nugget", "U": "nexium:iron_capacity_upgrade"}, "result": {"id": "nexium:gold_capacity_upgrade"}},
     "cap_diamond": {"type": "shaped", "pattern": ["SDS", "DUD", "SDS"], "key": {"S": "minecraft:stick", "D": "minecraft:diamond", "U": "nexium:gold_capacity_upgrade"}, "result": {"id": "nexium:diamond_capacity_upgrade"}},

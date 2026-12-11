@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.nexium.aiot.module.NexusLink;
+import net.nexium.lock.Protection;
 import net.nexium.network.StorageNetwork;
 import org.jspecify.annotations.Nullable;
 
@@ -69,6 +70,10 @@ public final class BuilderService {
             if (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos, Direction.UP, builder)) continue;
             BlockState previous = level.getBlockState(pos);
             if (!plan.exchange() && !BuilderPlan.canPlace(level, player, pos, plan.state())) continue;
+            // Claims and padlocks are asked as for a block put there by hand (and, with Exchange, one broken first). The first
+            // no ends the build, so what a claim says about it is said once, and nothing has been taken for it
+            if (!Protection.canPlace(player, level, pos, plan.state().getBlock())
+                    || plan.exchange() && !Protection.canBreak(player, level, pos)) break;
             if (!creative) {
                 // All the items this block uses (two slabs for a double slab), or none
                 int taken = 0;
@@ -145,6 +150,13 @@ public final class BuilderService {
         // fences and panes beside it join up
         // (and, as when it was built, only where this player is allowed to change blocks: spawn protection, the world border)
         entries.removeIf(e -> !level.isLoaded(e.pos()) || !level.mayInteract(player, e.pos()) || level.getBlockState(e.pos()) != e.placed());
+        // ... and where a claim or padlock has not since put it out of reach; the first one it does ends the undo, so that is said once
+        for (int i = 0; i < entries.size(); i++) {
+            if (!Protection.canBreak(player, level, entries.get(i).pos())) {
+                entries = new ArrayList<>(entries.subList(0, i));
+                break;
+            }
+        }
         for (Entry e : entries) {
             if (!creative && !takeAll(player.getInventory(), e.returned())) continue;
             level.setBlock(e.pos(), e.previous(), Block.UPDATE_ALL);

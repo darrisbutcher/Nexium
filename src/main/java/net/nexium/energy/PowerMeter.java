@@ -8,6 +8,7 @@ import net.minecraft.world.level.Level;
 import net.nexium.conduit.ConduitBundleBlockEntity;
 import net.nexium.conduit.ConduitType;
 import net.nexium.conduit.EnergyNetwork;
+import net.nexium.lock.Locks;
 import net.nexium.registry.ModBlocks;
 
 /** The server's side of the Power Meter dashboard: finds the network a meter sits against and answers the screen. */
@@ -49,15 +50,20 @@ public final class PowerMeter {
     /** Sets the priority and off switch of one machine on the meter's network, then sends the new report. */
     public static void control(ServerPlayer player, BlockPos meter, BlockPos machine, int priority, boolean paused) {
         if (!reachable(player, meter)) return;
+        // A machine behind a padlock is not switched or put in line by anyone it does not let
+        if (!Locks.mayUse(player, player.level(), machine)) return;
         EnergyNetwork network = networkOf(player.level(), meter);
         if (network == null || !network.control(player.level(), machine, priority, paused)) return;
         send(player, meter, false);
     }
 
-    /** Whether the meter at pos (a position the client sent) is near enough; checked first, because looking a block up far away would load its chunk. */
+    /**
+     * Whether the meter at pos (a position the client sent) is near enough; checked first, because looking a block up far away would load its
+     * chunk. And not behind a padlock that is not theirs.
+     */
     private static boolean reachable(ServerPlayer player, BlockPos pos) {
         return player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= REACH_SQR
-                && player.level().hasChunkAt(pos) && isMeter(player.level(), pos);
+                && player.level().hasChunkAt(pos) && isMeter(player.level(), pos) && Locks.mayUse(player, player.level(), pos);
     }
 
     private static void send(ServerPlayer player, BlockPos pos, boolean open) {

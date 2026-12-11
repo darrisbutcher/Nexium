@@ -16,6 +16,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.nexium.lock.LockRegistry.Lock;
+import net.nexium.lock.Locks;
 import net.nexium.network.TerminalBlock;
 import net.nexium.registry.ModComponents;
 
@@ -95,6 +97,12 @@ public class StorageTabletItem extends Item implements net.nexium.energy.CellHol
         }
         if (!(target.getBlockState(pos).getBlock() instanceof TerminalBlock)) {
             player.sendOverlayMessage(Component.translatable("message.nexium.tablet_terminal_missing").withStyle(ChatFormatting.RED));
+            return InteractionResult.FAIL;
+        }
+        // A terminal behind a padlock is not opened from afar by anyone the padlock does not let either
+        Lock padlock = Locks.covering(target, pos);
+        if (padlock != null && !Locks.allows(player, padlock)) {
+            Locks.refuseFromAfar((ServerPlayer) player, padlock);
             return InteractionResult.FAIL;
         }
         // It runs on a battery cell: opening costs NE (more from another dimension), and so does keeping the screen open

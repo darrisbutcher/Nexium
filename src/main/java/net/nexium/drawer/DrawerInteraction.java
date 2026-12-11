@@ -13,6 +13,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.nexium.lock.LockEvents;
+import net.nexium.lock.Protection;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -38,7 +40,9 @@ public final class DrawerInteraction {
             LAST_CLICK.remove(handler.getPlayer().getUUID());
             LAST_ATTACK.remove(handler.getPlayer().getUUID());
         });
-        AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
+        // Late, after other mods' listeners, so a claim that says no is heard before a drawer gives anything up
+        AttackBlockCallback.EVENT.register(LockEvents.LATE, (player, level, hand, pos, direction) -> {
+            if (Protection.probing()) return InteractionResult.PASS;
             BlockState state = level.getBlockState(pos);
             if (!(state.getBlock() instanceof FacingDrawerBlock)) return InteractionResult.PASS;
             if (direction != state.getValue(BlockStateProperties.HORIZONTAL_FACING)) return InteractionResult.PASS;
@@ -60,6 +64,8 @@ public final class DrawerInteraction {
         if (!(state.getBlock() instanceof FacingDrawerBlock)) return;
         if (!(player.level().getBlockEntity(pos) instanceof ItemDrawer drawer)) return;
         if (click.slot() < 0 || click.slot() >= drawer.slotCount()) return;
+        // This stands for the left click on the drawer: a padlock, or a claim, that does not let the player hit it does not let them take from it
+        if (!Protection.canAttack(player, player.level(), pos, state.getValue(BlockStateProperties.HORIZONTAL_FACING))) return;
         drawer.extractToPlayer(click.slot(), player, player.isShiftKeyDown());
     }
 

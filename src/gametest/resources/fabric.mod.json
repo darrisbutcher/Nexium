@@ -91,6 +91,7 @@
       "net.nexium.gametest.AutocraftGameTest",
       "net.nexium.gametest.BackpackSortGameTest",
       "net.nexium.gametest.BackpackPickupGameTest",
+      "net.nexium.gametest.LockGameTest",
       "net.nexium.gametest.BigSpongesGameTest",
       "net.nexium.gametest.VillagersAndMendingGameTest",
       "net.nexium.gametest.DiagonalPlacementGameTest",

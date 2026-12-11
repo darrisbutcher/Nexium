@@ -57,6 +57,8 @@ public class Nexium implements ModInitializer {
         net.nexium.temppad.TemppadGates.init();
         net.nexium.quest.RecipeUnlock.init();
         net.nexium.filter.FilterSpecials.init();
+        // Padlocks, and the order Nexium's click handlers run in among other mods' (before the ones below register theirs)
+        net.nexium.lock.LockEvents.init();
         DrawerInteraction.init();
         AnchorRegistry.init();
         NexiumHaste.init();

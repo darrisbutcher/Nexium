@@ -98,6 +98,27 @@ on). What is inside stays inside.
   **Right-click the search box** (here, on the recipe book's, and in the Codex) to clear it. The terminal's search, the recipe book's and JEI's (or REI's) stay the same: typing in either changes both (`terminalSearchSync`, client,
   turns it off). Neither mod is required.
 
+### Padlocks
+* The **Padlock** (`.I. / ITI / III`: iron ingots and a tripwire hook) keeps other players out of a block. **Sneak + right-click** a chest, barrel,
+  drawer, Drawer Controller, Terminal or machine (any block with an inventory or settings, and any network block) with it to padlock it, and again
+  to take the padlock off. Conduits cannot be padlocked. The player who puts it on owns it.
+* Only the owner, the players on the owner's **team** and server operators can open, fill, empty and break a padlocked block (a red message
+  and the sound of a locked chest tell anyone else). Teams are vanilla scoreboard teams: `/team add <name>` makes one and
+  `/team join <name> <player>` puts a player on it. The padlock follows the owner's team as it is now.
+* One Padlock is used up for each block it goes on, and it comes back when the block is unlocked, or broken by a player the padlock lets
+  (creative mode neither uses nor gives them). A padlocked block destroyed any other way takes its padlock with it.
+* A padlock on a **double chest** covers both halves; on a **Drawer Controller** it covers every drawer the controller gathers, drawers added
+  later too.
+* Nobody a padlock does not let can build a Terminal, Connector, Conduit, drawer, Drawer Controller or any other network block against a padlocked
+  block, or against a storage network that has a padlocked block in it, so no one can plug in beside the storage and take what is inside. A Storage
+  Tablet or a Nexus Link pointed at a padlocked Terminal does nothing for them, and they cannot switch a padlocked machine from a Power Meter or use
+  a padlocked Elevator.
+* A padlock does not stop hoppers, pipes and other mods' machines, pistons or explosions, and anyone who can reach an unlocked block can padlock it
+  first: for that, use a claim mod. Nexium asks the mods that guard blocks (claims, protected regions) before it harvests a crop, builds with
+  the Construction Builder, places a torch with the Auto Torch module, scoops or pours fluid with a Fluid Tank, picks up a mob or takes an item
+  from a drawer for you, and does nothing a claim says no to.
+* The `padlockOpsBypass` setting (on) lets server operators (permission level 2 and up) use, break and unlock any padlock.
+
 ### Inventory sorting
 
 Press **O** (`Sort Inventory` under Nexium in Controls) with the mouse over a container's slots to sort that container,
@@ -1050,3 +1071,4 @@ nothing you typed is lost; fix it there and copy it back.
 | `aiotNexusLink` | `true` | The Nexus Link module works |
 | `restockTopUpAt` | `8` | A hotbar stack being used up is topped up from the Backpack's Restocking module when it gets down to this many |
 | `backpackMagnetRange` | `6` | How many blocks around you the Backpack's Magnet module pulls dropped items in from (1 to 32) |
+| `padlockOpsBypass` | `true` | Server operators (permission level 2 and up) can use, break and take off any padlock |

@@ -22,6 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.nexium.aiot.module.VeinKey;
 import net.nexium.essentials.config.NexusConfig;
+import net.nexium.lock.LockEvents;
+import net.nexium.lock.Protection;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -38,17 +40,20 @@ import java.util.Set;
  */
 public final class CropHarvest {
     public static void init() {
-        UseBlockCallback.EVENT.register(CropHarvest::onUse);
+        // Late, after other mods' listeners: a claim that says no is heard before a crop is harvested
+        UseBlockCallback.EVENT.register(LockEvents.LATE, CropHarvest::onUse);
     }
 
     private static InteractionResult onUse(Player player, Level level, InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        if (Protection.probing()) return InteractionResult.PASS;
         if (hand != InteractionHand.MAIN_HAND || player.isSpectator() || player.isSecondaryUseActive()) return InteractionResult.PASS;
         if (!NexusConfig.get().rightClickHarvest) return InteractionResult.PASS;
         BlockPos pos = hit.getBlockPos();
         if (!isRipe(level.getBlockState(pos))) return InteractionResult.PASS;
         if (!player.mayBuild() || !level.mayInteract(player, pos)) return InteractionResult.PASS;
         if (level instanceof ServerLevel server && player instanceof ServerPlayer serverPlayer) {
-            harvest(server, serverPlayer, pos, VeinKey.held(serverPlayer));
+            // Nothing harvested (a claim or padlock does not let them break it): the click goes on as it would have
+            return harvest(server, serverPlayer, pos, VeinKey.held(serverPlayer)) > 0 ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
         return InteractionResult.SUCCESS;
     }
@@ -81,8 +86,14 @@ public final class CropHarvest {
         if (!isRipe(first)) return 0;
         List<BlockPos> crops = vein ? connected(level, pos, first.getBlock(), NexusConfig.get().harvestVeinMax) : List.of(pos);
         ItemStack tool = player.getMainHandItem();
-        for (BlockPos p : crops) harvestOne(level, player, p, level.getBlockState(p), tool);
-        return crops.size();
+        int harvested = 0;
+        for (BlockPos p : crops) {
+            // Any one of them may be in someone else's claim or behind their padlock: it is asked as for a break
+            if (!Protection.canBreak(player, level, p)) continue;
+            harvestOne(level, player, p, level.getBlockState(p), tool);
+            harvested++;
+        }
+        return harvested;
     }
 
     private static void harvestOne(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state, ItemStack tool) {

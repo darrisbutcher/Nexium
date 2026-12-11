@@ -19,6 +19,7 @@
         "drawers",
         "drawer_upgrades",
         "lock_void",
+        "padlock",
         "fluid_drawer",
         "fluid_tank",
         "compacting",
@@ -355,6 +356,34 @@
       "see": [
         "drawer_upgrades",
         "drawers"
+      ]
+    },
+    "padlock": {
+      "pages": [
+        "essentials.padlock",
+        "essentials.padlock2"
+      ],
+      "icon": "nexium:padlock",
+      "recipes": [
+        "padlock"
+      ],
+      "items": [
+        "nexium:padlock"
+      ],
+      "aliases": [
+        "Padlock",
+        "lock a chest",
+        "protect",
+        "protection",
+        "owner lock",
+        "team lock",
+        "claims",
+        "private"
+      ],
+      "see": [
+        "lock_void",
+        "network",
+        "controller"
       ]
     },
     "fluid_drawer": {
