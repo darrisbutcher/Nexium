@@ -56,6 +56,12 @@ public class FarmGameTest {
         }
     }
 
+    /** The place of this output in the kind's Outputs menu. */
+    private static int output(FarmKind kind, String id) {
+        for (int i = 0; i < kind.outputs().size(); i++) if (kind.outputs().get(i).id().equals(id)) return i;
+        throw new IllegalArgumentException(kind + " has no output " + id);
+    }
+
     private static int count(FarmBlockEntity farm, Item item) {
         int n = 0;
         for (int i = 0; i < FarmBlockEntity.OUTPUT_SLOTS; i++) if (farm.getItem(i).is(item)) n += farm.getItem(i).getCount();
@@ -191,7 +197,7 @@ public class FarmGameTest {
         h.assertValueEqual(count(crop, Items.BEETROOT), 12, "3 beetroot");
         h.setBlock(FARM, net.minecraft.world.level.block.Blocks.AIR);
         FarmBlockEntity gourd = farm(h, FarmKind.GOURD);
-        h.assertTrue(FarmKind.GOURD.modes().isEmpty(), "no mode button");
+        h.assertTrue(FarmKind.GOURD.hasOutputs() && !FarmKind.GOURD.byPick(), "an Outputs menu that keeps everything it makes by default");
         cycles(h, gourd, 1);
         h.assertValueEqual(count(gourd, Items.MELON_SLICE), 12, "12 melon slices");
         h.assertValueEqual(count(gourd, Items.PUMPKIN), 3, "3 pumpkins");
@@ -200,11 +206,12 @@ public class FarmGameTest {
         h.setBlock(FARM, net.minecraft.world.level.block.Blocks.AIR);
         FarmBlockEntity gen = farm(h, FarmKind.GENERATOR);
         cycles(h, gen, 1);
-        h.assertValueEqual(count(gen, Items.COBBLESTONE), 8, "cobblestone: 8");
-        gen.setMode(FarmKind.GENERATOR.modes().indexOf("obsidian"));
-        h.assertValueEqual(gen.cycleTicks(), 2 * FarmKind.GENERATOR.cycleTicks(), "obsidian takes twice as long");
+        h.assertValueEqual(count(gen, Items.COBBLESTONE), 8, "cobblestone: 8, what a new Generator is set to");
+        gen.setPicked(1 << output(FarmKind.GENERATOR, "obsidian"));
+        h.assertValueEqual(gen.cycleTicks(), FarmKind.GENERATOR.cycleTicks(), "obsidian takes as long as the rest: it costs two picks of power instead");
         cycles(h, gen, 1);
         h.assertValueEqual(count(gen, Items.OBSIDIAN), 1, "and gives 1");
+        h.assertValueEqual(count(gen, Items.COBBLESTONE), 8, "and no more cobblestone");
         h.setBlock(FARM, net.minecraft.world.level.block.Blocks.AIR);
         FarmBlockEntity moss = farm(h, FarmKind.MOSS);
         cycles(h, moss, 10);
@@ -252,27 +259,27 @@ public class FarmGameTest {
 
     @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 40)
     public void treeFarmMakesTheLogsOfItsTreeOrChorus(GameTestHelper h) {
-        h.assertValueEqual(FarmKind.TREE.modes().size(), 13, "ten woods, two nether stems and chorus");
+        h.assertValueEqual(FarmKind.TREE.outputs().size(), 13, "ten woods, two nether stems and chorus");
         h.assertValueEqual(FarmKind.TREE.cycleTicks(), 400, "every 20 seconds");
         FarmBlockEntity trees = farm(h, FarmKind.TREE);
-        for (String tree : FarmKind.TREE.modes()) {
-            if (tree.equals("chorus")) continue;
-            trees.setMode(FarmKind.TREE.modes().indexOf(tree));
+        h.assertValueEqual(trees.picked(), 1, "a new Tree Farm is on oak");
+        for (int tree = 0; tree < FarmKind.TREE.outputs().size(); tree++) {
+            var entry = FarmKind.TREE.outputs().get(tree);
+            if (entry.id().equals("chorus")) continue;
+            trees.setPicked(1 << tree);
             for (int i = 0; i < trees.getContainerSize(); i++) trees.setItem(i, ItemStack.EMPTY);
             cycles(h, trees, 2);
-            h.assertValueEqual(count(trees, FarmKind.treeLog(tree)), 16, tree + ": 8 logs a cycle");
+            h.assertValueEqual(count(trees, entry.icon()), 16, entry.id() + ": 8 logs a cycle");
             int others = 0;
-            for (int i = 0; i < trees.getContainerSize(); i++) if (!trees.getItem(i).isEmpty() && !trees.getItem(i).is(FarmKind.treeLog(tree))) others++;
-            h.assertValueEqual(others, 0, tree + " makes only its own log");
+            for (int i = 0; i < trees.getContainerSize(); i++) if (!trees.getItem(i).isEmpty() && !trees.getItem(i).is(entry.icon())) others++;
+            h.assertValueEqual(others, 0, entry.id() + " makes only its own log");
         }
-        trees.setMode(FarmKind.TREE.modes().indexOf("chorus"));
+        trees.setPicked(1 << output(FarmKind.TREE, "chorus"));
         for (int i = 0; i < trees.getContainerSize(); i++) trees.setItem(i, ItemStack.EMPTY);
         cycles(h, trees, 200);
         h.assertValueEqual(count(trees, Items.CHORUS_FRUIT), 800, "4 chorus fruit a cycle");
         int flowers = count(trees, Items.CHORUS_FLOWER);
         h.assertTrue(flowers > 0 && flowers < 40, "a chorus flower now and then: " + flowers + " in 200 cycles");
-        trees.previousMode();
-        h.assertTrue(trees.mode() == FarmKind.TREE.modes().indexOf("warped"), "shift-click steps back");
         h.succeed();
     }
 

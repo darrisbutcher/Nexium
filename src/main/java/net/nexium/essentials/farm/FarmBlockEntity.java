@@ -68,14 +68,16 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
     private int progress;
-    /** Which of the farm's {@link FarmKind#modes()} it is on (the Generator). */
-    private int mode;
+    /** Which of the farm's {@link FarmKind#outputs()} are picked, as a bit mask; -1 until a farm is given picks (then it has the kind's default). */
+    private int picked = -1;
     /** Cycles left on the bone meal in use (the Crop Farm runs twice as fast on it, the Moss Farm needs it). */
     private int boostLeft;
     /** Not saved; worked out again every tick. */
     private boolean full, starved;
     /** No energy for this tick's work (not saved; worked out again every tick). */
     private boolean unpowered;
+    /** Nothing is picked, so there is nothing to make (not saved; worked out again every tick). */
+    private boolean nothingPicked;
     /** The Nexus Energy it runs on: ten seconds' worth, filled by Energy Conduits and generators beside it. */
     private final net.nexium.energy.EnergyBuffer energy;
     /** Not saved: items a cycle made that found no room. */
@@ -106,8 +108,18 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
     /** Sets the overclock level; the energy buffer is resized to hold ten seconds of work at the new speed. */
     public void setOverclock(int level) {
         overclock = Overclock.clamp(level);
-        energy.setCapacity(Overclock.capacity(kind().energyPerTick(), overclock));
+        resizeEnergy();
         setChanged();
+    }
+
+    /** The energy buffer holds ten seconds of work at the current picks and overclock. */
+    private void resizeEnergy() {
+        energy.setCapacity(Overclock.capacity(energyPerTick(), overclock));
+    }
+
+    /** Nexus Energy the farm uses each tick it works: with the picks it makes (see {@link FarmKind#energyPerTick(int)}), times the machine energy multiplier. */
+    public int energyPerTick() {
+        return kind().energyPerTick(picked());
     }
 
     /** Whether the farm is waiting for Nexus Energy. */
@@ -143,8 +155,11 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         // A comparator reads 15 while the farm is stopped for lack of room
         if (full != wasFull) level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
         // Overclocked, it does as many ticks of work as the energy it holds can pay for, up to its setting
-        int run = Overclock.ticksOfWork(overclock, energy.stored(), kind.energyPerTick());
-        unpowered = run < 1;
+        int perTick = energyPerTick();
+        int run = Overclock.ticksOfWork(overclock, energy.stored(), perTick);
+        // A farm with an Outputs menu does nothing, and uses nothing, while nothing is picked
+        nothingPicked = kind.hasOutputs() && picked() == 0;
+        unpowered = run < 1 && !nothingPicked;
         // A farm saved by an older version may still hold an input item: it is dropped
         if (!items.get(INPUT_SLOT).isEmpty()) {
             ItemStack old = items.get(INPUT_SLOT);
@@ -154,8 +169,8 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         }
         starved = false;
         boostLeft = 0;
-        if (!full && !isPaused() && !unpowered) {
-            energy.use((long) kind.energyPerTick() * run);
+        if (!full && !isPaused() && !unpowered && !nothingPicked) {
+            energy.use((long) perTick * run);
             progress += run;
             if (progress >= cycleTicks()) {
                 // What went past the end of the cycle counts towards the next one
@@ -243,30 +258,10 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
                 insert(new ItemStack(Items.CACTUS, 4));
                 insert(new ItemStack(Items.KELP, 6));
             }
-            case GENERATOR -> {
-                switch (kind.modes().get(mode())) {
-                    case "cobblestone" -> insert(new ItemStack(Items.COBBLESTONE, 8));
-                    case "stone" -> insert(new ItemStack(Items.STONE, 8));
-                    case "gravel" -> insert(new ItemStack(Items.GRAVEL, 8));
-                    case "sand" -> insert(new ItemStack(Items.SAND, 8));
-                    case "clay" -> insert(new ItemStack(Items.CLAY, 4));
-                    case "basalt" -> insert(new ItemStack(Items.BASALT, 2));
-                    default -> insert(new ItemStack(Items.OBSIDIAN, 1)); // twice as long a cycle
-                }
-            }
+            case GENERATOR, TREE -> makePicks(kind, random);
             case BEE -> {
                 insert(new ItemStack(Items.HONEYCOMB, 1 + random.nextInt(3)));
                 insert(new ItemStack(Items.HONEY_BOTTLE, 2));
-            }
-            case TREE -> {
-                String tree = kind.modes().get(mode());
-                net.minecraft.world.item.Item log = FarmKind.treeLog(tree);
-                if (log != null) {
-                    insert(new ItemStack(log, FarmKind.LOGS_PER_CYCLE));
-                } else {
-                    insert(new ItemStack(Items.CHORUS_FRUIT, FarmKind.CHORUS_FRUIT));
-                    if (random.nextFloat() < FarmKind.CHORUS_FLOWER_CHANCE) insert(new ItemStack(Items.CHORUS_FLOWER));
-                }
             }
             case FROGLIGHT -> {
                 insert(new ItemStack(Items.OCHRE_FROGLIGHT, FarmKind.FROGLIGHTS_PER_COLOUR));
@@ -281,6 +276,22 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
                 insert(new ItemStack(Items.PALE_HANGING_MOSS, 2));
                 insert(new ItemStack(Items.RESIN_CLUMP, 6));
                 if (random.nextFloat() < 0.1F) insert(new ItemStack(random.nextBoolean() ? Items.AZALEA : Items.FLOWERING_AZALEA));
+            }
+        }
+    }
+
+    /** What a Generator or a Tree Farm makes: every picked entry, at its own count (they are what was asked for, so the picks are not asked again). */
+    private void makePicks(FarmKind kind, RandomSource random) {
+        java.util.List<FarmOutputs.Entry> entries = kind.outputs();
+        int mask = picked();
+        for (int i = 0; i < entries.size(); i++) {
+            if ((mask >> i & 1) == 0) continue;
+            FarmOutputs.Entry entry = entries.get(i);
+            if (kind == FarmKind.TREE && entry.id().equals("chorus")) {
+                store(new ItemStack(Items.CHORUS_FRUIT, FarmKind.CHORUS_FRUIT));
+                if (random.nextFloat() < FarmKind.CHORUS_FLOWER_CHANCE) store(new ItemStack(Items.CHORUS_FLOWER));
+            } else {
+                store(new ItemStack(entry.icon(), entry.count()));
             }
         }
     }
@@ -327,7 +338,10 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         // A baby zombie on a chicken, a skeleton on a spider: the mounts and riders finalizing may have made are not wanted
         for (Entity passenger : new java.util.ArrayList<>(mob.getPassengers())) passenger.discard();
         if (mob.getVehicle() != null) mob.getVehicle().discard();
-        for (ItemStack drop : gearDrops(level, mob)) insert(drop);
+        int gear = FarmOutputs.gearIndex(kind());
+        for (ItemStack drop : gearDrops(level, mob)) {
+            if (gear < 0 || kept(1 << gear)) store(drop);
+        }
     }
 
     /** The pieces a mob drops from what it wears and holds, each at the mob's own chance, worn out and fully enchanted. */
@@ -400,7 +414,25 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         return !stack.isEmpty() && kind.acceptsInput(stack) && stack.getCount() >= kind.inputPerCycle(stack);
     }
 
+    /** Puts what the farm made into the output, unless its Outputs menu has that item unpicked (then it is thrown away). */
     private void insert(ItemStack stack) {
+        if (stack.isEmpty()) return;
+        FarmKind kind = kind();
+        if (kind.hasOutputs() && !kind.byPick()) {
+            // With everything picked (the default) even what no entry names is kept; otherwise only what an entry names and has picked
+            int entry = picked() == kind.allPicked() ? -2 : FarmOutputs.entryOf(kind, stack);
+            if (entry == -1 || entry >= 0 && !kept(1 << entry)) return;
+        }
+        store(stack);
+    }
+
+    /** Whether any of these entries (a mask) is picked. */
+    private boolean kept(int entries) {
+        return (picked() & entries) != 0;
+    }
+
+    /** Puts the stack into the output, filling stacks first; what does not fit is lost. */
+    private void store(ItemStack stack) {
         if (stack.isEmpty()) return;
         for (int i = 0; i < OUTPUT_SLOTS && !stack.isEmpty(); i++) {
             ItemStack s = items.get(i);
@@ -427,37 +459,40 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         return Math.min(1.0F, (float) progress / cycleTicks());
     }
 
-    /** Ticks per cycle on the current mode. */
-    public int cycleTicks() { return kind().cycleTicks(mode()); }
+    /** Ticks per cycle. */
+    public int cycleTicks() { return kind().cycleTicks(); }
 
-    /** The mode, as an index into {@link FarmKind#modes()} (0 for farms without modes). */
-    public int mode() {
-        int n = kind().modes().size();
-        return n == 0 ? 0 : Math.floorMod(mode, n);
+    /**
+     * Which of the farm's {@link FarmKind#outputs()} are picked, as a bit mask: what the Generator and the Tree Farm make, what the other farms
+     * keep. A farm nobody has picked on has its kind's default.
+     */
+    public int picked() {
+        FarmKind kind = kind();
+        return picked < 0 ? kind.defaultPicked() : picked & kind.allPicked();
     }
 
-    /** Steps to the next mode. */
-    public void cycleMode() {
-        int n = kind().modes().size();
-        if (n == 0) return;
-        mode = (mode() + 1) % n;
-        progress = Math.min(progress, Math.max(0, cycleTicks() - 1));
+    /** Whether this output (a place in {@link FarmKind#outputs()}) is picked. */
+    public boolean isPicked(int index) {
+        return index >= 0 && index < FarmOutputs.MAX_ENTRIES && (picked() >> index & 1) != 0;
+    }
+
+    /** Sets the picks (a bit mask); the energy buffer is resized for what they cost. */
+    public void setPicked(int mask) {
+        FarmKind kind = kind();
+        if (!kind.hasOutputs()) return;
+        picked = mask & kind.allPicked();
+        resizeEnergy();
         setChanged();
     }
 
-    /** Steps back to the previous mode. */
-    public void previousMode() {
-        int n = kind().modes().size();
-        if (n == 0) return;
-        mode = Math.floorMod(mode() - 1, n);
-        progress = Math.min(progress, Math.max(0, cycleTicks() - 1));
-        setChanged();
+    /** Picks an output, or drops it. */
+    public void togglePicked(int index) {
+        if (index < 0 || index >= kind().outputs().size()) return;
+        setPicked(picked() ^ (1 << index));
     }
 
-    public void setMode(int value) {
-        mode = value;
-        setChanged();
-    }
+    /** Whether nothing is picked, so the farm is idle (always false for a farm without an Outputs menu). */
+    public boolean isNothingPicked() { return nothingPicked; }
 
     /** Cycles left on the bone meal in use. */
     public int boostLeft() { return boostLeft; }
@@ -539,13 +574,25 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         if (level != null) cell.drop(level, pos);
     }
 
+    /**
+     * The picks of a saved farm: what it saved, or, for a Generator or Tree Farm saved when it had one mode (the old mode button), that mode as its
+     * one pick; otherwise none (the kind's default).
+     */
+    private int loadedPicked(java.util.Optional<Integer> outputs, java.util.Optional<Integer> mode) {
+        FarmKind kind = kind();
+        if (!kind.hasOutputs()) return -1;
+        if (outputs.isPresent()) return Math.max(0, outputs.get());
+        if (kind.byPick() && mode.isPresent()) return 1 << Math.floorMod(mode.get(), kind.outputs().size());
+        return -1;
+    }
+
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putBoolean("off", off);
         ContainerHelper.saveAllItems(output, items);
         output.putInt("progress", progress);
-        output.putInt("mode", mode);
+        if (picked >= 0) output.putInt("outputs", picked);
         output.putInt("overclock", overclock);
         output.putInt("boost", boostLeft);
         output.putLong("energy", energy.stored());
@@ -560,17 +607,17 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(input, items);
         progress = Math.max(0, input.getIntOr("progress", 0));
-        mode = Math.max(0, input.getIntOr("mode", 0));
+        picked = loadedPicked(input.getInt("outputs"), input.getInt("mode"));
         boostLeft = Math.max(0, input.getIntOr("boost", 0));
         overclock = Overclock.clamp(input.getIntOr("overclock", 0));
-        energy.setCapacity(Overclock.capacity(kind().energyPerTick(), overclock));
+        resizeEnergy();
         energy.set(input.getLongOr("energy", 0L));
         cell.load(input);
         // 1.19 Bee Farms kept honey in a tank: hand it back as bottles (a quarter bucket each)
         long legacy = input.getLongOr("honey", 0L) / (net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants.BUCKET / 4);
         while (legacy > 0) {
             int n = (int) Math.min(legacy, 16);
-            insert(new ItemStack(Items.HONEY_BOTTLE, n));
+            store(new ItemStack(Items.HONEY_BOTTLE, n));
             legacy -= n;
         }
     }
@@ -580,7 +627,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         super.collectImplicitComponents(components);
         if (off) components.set(net.nexium.essentials.registry.ModComponents.MACHINE_OFF, net.minecraft.util.Unit.INSTANCE);
         if (progress > 0) components.set(ModComponents.FARM_PROGRESS, progress);
-        if (mode() > 0) components.set(ModComponents.FARM_MODE, mode());
+        if (picked >= 0 && picked() != kind().defaultPicked()) components.set(ModComponents.FARM_OUTPUTS, picked());
         if (overclock > 0) components.set(ModComponents.OVERCLOCK, overclock);
     }
 
@@ -590,8 +637,12 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         if (components.get(net.nexium.essentials.registry.ModComponents.MACHINE_OFF) != null) { off = true; energy.setClosed(true); }
         Integer saved = components.get(ModComponents.FARM_PROGRESS);
         if (saved != null) progress = Math.max(0, saved);
-        Integer savedMode = components.get(ModComponents.FARM_MODE);
-        if (savedMode != null) mode = Math.max(0, savedMode);
+        // An item saved with the picks, or with the one mode an older farm was on
+        Integer savedOutputs = components.get(ModComponents.FARM_OUTPUTS), savedMode = components.get(ModComponents.FARM_MODE);
+        if (savedOutputs != null || savedMode != null) {
+            picked = loadedPicked(java.util.Optional.ofNullable(savedOutputs), java.util.Optional.ofNullable(savedMode));
+            resizeEnergy();
+        }
         Integer savedOverclock = components.get(ModComponents.OVERCLOCK);
         if (savedOverclock != null) setOverclock(savedOverclock);
     }
@@ -602,6 +653,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         output.discard("off");
         output.discard("progress");
         output.discard("mode");
+        output.discard("outputs");
         output.discard("overclock");
     }
 }

@@ -810,6 +810,12 @@ crafting grid).
 Made at the Farm Assembler like the Iron Farm (mobs can be spawn eggs or Captured Mobs). Every farm needs **power** (see Power below). Place it anywhere; hoppers take the output from below (item conduits from any side), a full output or a redstone signal pauses it, and breaking it keeps its progress in the item.
 A comparator reads how full the output is, and 15 once the farm has stopped for lack of room.
 
+**Outputs**: a farm that makes more than one thing (all of them except the Piglin Barter Farm and the single-product ones: Villager Breeder, Shulker, Sugar Cane, Bamboo, Nether Wart, Slime) has an **Outputs** button on its screen, which shows how many outputs are picked
+(`Outputs 3/8`). Click it for a menu with a slot for every item the farm can make: click a slot to pick it or drop it, **All** and **None** do every one, **Done** (or Escape) goes back. The **Generator** and the **Tree Farm** make
+exactly what is picked, every cycle, and **each pick costs the base power again** (50 NE/t at the default multiplier; obsidian counts as two picks); a new one starts on cobblestone or oak, as before. Every other farm makes what it always made and
+**keeps only what is picked** (everything, at first), throws the rest away and uses the same power. The Monster and Ocean Farms have a **Worn gear** entry for the armour and weapons their mobs drop. With nothing picked a farm idles: it does no work and uses no power ("Nothing picked").
+Picks are saved with the farm and kept in its item; a Generator or Tree Farm from before the menu is on the one mode it was on.
+
 | Farm | Recipe | Makes |
 |---|---|---|
 | **Villager Breeder** | 2 villagers, 4 beds, 2 composters, 8 hay bales, 256 planks | A grown villager with no job (a Captured Mob) every 10 minutes, ready to take a job at a profession block when released. |
@@ -835,17 +841,17 @@ The Farm Assembler's list scrolls (mouse wheel) now that it has more than seven 
 | **Livestock Farm** | 1 each of cow, pig, sheep and chicken, 16 hay bales, 256 dirt | Every 20 s: the drops of a cow, a sheep (wool of any of the 16 colours, equally often), a chicken (and an egg), a pig and a rabbit |
 | **Crop Farm** | 16 each of wheat, carrots, potatoes, beetroot, 2 water buckets, 288 dirt | Every 20 s: 3 of each crop and seeds. |
 | **Gourd and Cactus Farm** | 8 each of melons, pumpkins, cactus, kelp, 2 water buckets, 288 sand | Every 20 s, all at once: 12 melon slices, 3 pumpkins, 4 cactus and 6 kelp |
-| **Generator** | 4 lava buckets, 4 water buckets, 8 hoppers, 576 cobblestone | Every 10 s, by its mode button: 8 cobblestone, stone, gravel or sand, 4 clay, 2 basalt; obsidian 1 every 20 s |
+| **Generator** | 4 lava buckets, 4 water buckets, 8 hoppers, 576 cobblestone | Every 10 s, **everything picked in its Outputs menu**: 8 cobblestone, stone, gravel, sand or dirt, 4 clay, 2 basalt, 1 obsidian (each pick 50 NE/t, obsidian two picks); a new one makes cobblestone |
 | **Bee Farm** | 2 bees, 2 beehives, 2 campfires, 8 flowers, 4 glass bottles, 288 planks (any kind) | Every 20 s: 1 to 3 honeycomb, and 2 bottles of honey, both into its output slots |
 | **Froglight Farm** | 9 frogs of any variant and 9 slimes (Captured Mobs), 576 glass of any colour | Every 20 s: 5 ochre, 5 verdant and 5 pearlescent froglights |
-| **Tree Farm** | 9 stacks of logs (576, any kinds); no other parts | Every 20 s, 8 logs of the tree its mode button picks (oak, spruce, birch, jungle, acacia, dark oak, mangrove, cherry, pale oak, poplar, crimson or warped stems); on chorus, 4 chorus fruit and a 5% chorus flower. Shift-click the button to go back |
+| **Tree Farm** | 9 stacks of logs (576, any kinds); no other parts | Every 20 s, 8 logs of **each tree picked in its Outputs menu** (oak, spruce, birch, jungle, acacia, dark oak, mangrove, cherry, pale oak, poplar, crimson or warped stems); chorus: 4 chorus fruit and a 5% chorus flower. Each pick uses 50 NE/t; a new one makes oak |
 | **Experience Farm** | 64 Bottles o' Enchanting; no other parts | Makes **40 XP a second** (2 a tick) on **50 NE/t** and banks it up to **200 levels' worth** (149,720 points). Right-click it: **Collect all** gives you everything banked, **+1 level** and **+10 levels** give just enough to rise that many levels (or all that is banked if less). Every point taken **mends first**, as an experience orb does: a random damaged Mending item you carry or wear (the wings slot included) is repaired before the rest becomes levels, so a press can leave you short of a level when something needed mending. It stops when full and starts again once you collect; a redstone signal pauses it, a comparator reads how full the bank is, and broken it gives the bank back as experience orbs. XP is only collected by hand: it cannot be moved by conduits |
 | **Moss Farm** | 16 moss blocks, 4 azaleas, 2 water buckets, 4 bone blocks, 288 clay | Every 20 s: 3 moss blocks, 2 moss carpet, 3 pale moss blocks, 2 pale moss carpet, 2 pale hanging moss, 6 resin clumps, a 10% azalea. |
 
 ### Power (Nexus Energy)
 Every one-block farm and the Freezer runs on **Nexus Energy (NE)**; the Disk Drive and the rest of the network need none.
 A farm uses 50 NE a tick (Sugar Cane, Bamboo, Nether Wart, Crop, Gourd and Cactus, Generator, Moss, Tree), 100 (every other
-farm and the Freezer) or 200 (Iron Farm); the Experience Farm uses 50 and the Nexus Furnace 150 for each working slot. A machine keeps
+farm and the Freezer) or 200 (Iron Farm); the Experience Farm uses 50 and the Nexus Furnace 150 for each working slot. The Generator and the Tree Farm use 50 for **each output picked** (obsidian counts as two). A machine keeps
 10 seconds' worth in a buffer. Without power it waits and its screen says so. These are five times the base costs: the
 **Machine energy multiplier** setting (5 by default, 1 to 100) scales every machine, and generators, the Jetpack and the Temppad are
 not affected.

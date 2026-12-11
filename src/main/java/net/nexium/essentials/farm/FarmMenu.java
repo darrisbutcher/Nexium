@@ -26,17 +26,23 @@ public class FarmMenu extends AbstractContainerMenu {
     public static final int CELL_X = 8, CELL_Y = 20;
     public static final int OUTPUT_TOP = 44;
     public static final int INVENTORY_TOP = 112;
-    /** Menu buttons: 0 and 1 step the mode forward and back; 2 and 3 step the overclock forward and back. */
+    /** A farm with outputs has a row of its own for the Outputs button, between the status line and the slots: it is this much taller. */
+    public static final int OUTPUTS_ROW = 16;
+    /** Menu buttons: 2 and 3 step the overclock forward and back. */
     public static final int BTN_OVERCLOCK = 2, BTN_OVERCLOCK_BACK = 3;
+    /** The Outputs menu's buttons: {@code BTN_PICK + n} picks or drops the nth output, All picks every one, None drops every one. */
+    public static final int BTN_PICK = 16, BTN_PICK_ALL = 40, BTN_PICK_NONE = 41;
 
     private static final int FIRST_PLAYER_SLOT = FarmBlockEntity.SIZE;
-    private static final int D_PROGRESS = 0, D_FLAGS = 1, D_CYCLE = 2, D_MODE = 4, D_OVERCLOCK = 5, D_OFF = 6, D_COUNT = 7;
-    private static final int FLAG_FULL = 1, FLAG_PAUSED = 2, FLAG_STARVED = 4, FLAG_UNPOWERED = 8;
+    private static final int D_PROGRESS = 0, D_FLAGS = 1, D_CYCLE = 2, D_PICKED = 4, D_OVERCLOCK = 5, D_OFF = 6, D_COUNT = 7;
+    private static final int FLAG_FULL = 1, FLAG_PAUSED = 2, FLAG_STARVED = 4, FLAG_UNPOWERED = 8, FLAG_NOTHING = 16;
 
     private final Container container;
     private final ContainerData data;
     private final FarmKind kind;
     private final @Nullable FarmBlockEntity farm;
+    /** How far the slots are moved down for the Outputs row (0 for a farm without outputs). */
+    private final int shift;
 
     /** Client side. */
     public FarmMenu(int id, Inventory inventory, BlockPos pos) {
@@ -54,9 +60,10 @@ public class FarmMenu extends AbstractContainerMenu {
         this.container = container;
         this.kind = kind;
         this.farm = farm;
+        this.shift = kind.hasOutputs() ? OUTPUTS_ROW : 0;
         container.startOpen(inventory.player);
         for (int i = 0; i < FarmBlockEntity.OUTPUT_SLOTS; i++) {
-            addSlot(new Slot(container, i, 8 + (i % 9) * 18, OUTPUT_TOP + (i / 9) * 18) {
+            addSlot(new Slot(container, i, 8 + (i % 9) * 18, OUTPUT_TOP + shift + (i / 9) * 18) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;
@@ -76,10 +83,10 @@ public class FarmMenu extends AbstractContainerMenu {
         });
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, INVENTORY_TOP + row * 18));
+                addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, INVENTORY_TOP + shift + row * 18));
             }
         }
-        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, INVENTORY_TOP + 58));
+        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, INVENTORY_TOP + shift + 58));
         addSlot(net.nexium.energy.MachineCell.slot(cellContainer, CELL_X, CELL_Y));
 
         data = farm == null ? new SimpleContainerData(D_COUNT) : new ContainerData() {
@@ -88,10 +95,10 @@ public class FarmMenu extends AbstractContainerMenu {
                 return switch (index) {
                     case D_PROGRESS -> Math.round(farm.progressFraction() * 1000);
                     case D_FLAGS -> (farm.isFull() ? FLAG_FULL : 0) | (farm.isPaused() ? FLAG_PAUSED : 0) | (farm.isStarved() ? FLAG_STARVED : 0)
-                            | (farm.isUnpowered() ? FLAG_UNPOWERED : 0);
+                            | (farm.isUnpowered() ? FLAG_UNPOWERED : 0) | (farm.isNothingPicked() ? FLAG_NOTHING : 0);
                     case D_CYCLE -> farm.cycleTicks() & 0x7FFF;
                     case D_CYCLE + 1 -> farm.cycleTicks() >> 15;
-                    case D_MODE -> farm.mode();
+                    case D_PICKED -> farm.picked();
                     case D_OVERCLOCK -> farm.overclock();
                     case D_OFF -> farm.isOff() ? 1 : 0;
                     default -> 0;
@@ -111,6 +118,12 @@ public class FarmMenu extends AbstractContainerMenu {
 
     public FarmKind kind() { return kind; }
 
+    /** The height of the screen: a farm with outputs is a row taller, for its Outputs button. */
+    public int height() { return HEIGHT + shift; }
+
+    /** Where the player's inventory starts (the top of its first row), counted from the top of the screen. */
+    public int inventoryTop() { return INVENTORY_TOP + shift; }
+
     /** Work towards the next cycle, 0 to 1. */
     public float progress() { return data.get(D_PROGRESS) / 1000.0F; }
     public boolean full() { return (data.get(D_FLAGS) & FLAG_FULL) != 0; }
@@ -121,14 +134,27 @@ public class FarmMenu extends AbstractContainerMenu {
     /** The server's cycle length in ticks, which can differ from this client's config. */
     public int cycleTicks() { return Math.max(1, data.get(D_CYCLE) | data.get(D_CYCLE + 1) << 15); }
 
-    /** The farm's mode, as an index into its kind's modes. */
-    public int mode() { return data.get(D_MODE); }
+    /** Nothing is picked in the Outputs menu, so the farm is idle. */
+    public boolean nothingPicked() { return (data.get(D_FLAGS) & FLAG_NOTHING) != 0; }
+
+    /** The picked outputs, as a bit mask over the kind's outputs (all of the default on the client until the server says). */
+    public int picked() {
+        return farm != null ? farm.picked() : kind.hasOutputs() ? data.get(D_PICKED) & kind.allPicked() : 0;
+    }
+
+    /** Whether this output (a place in the kind's outputs) is picked. */
+    public boolean isPicked(int index) { return (picked() >> index & 1) != 0; }
+
+    /** How many outputs are picked. */
+    public int pickedCount() { return Integer.bitCount(picked()); }
+
+    /** What the farm uses a tick with these picks, as a screen shows it. */
+    public int shownEnergyPerTick() { return kind.shownEnergyPerTick(picked()); }
 
     /** The overclock level: 0 off, 1 is 2x, 2 is 4x, 3 is 8x, 4 is 16x, 5 is 32x. */
     public int overclock() { return Overclock.clamp(data.get(D_OVERCLOCK)); }
 
 
-    /** Button 0 steps the mode of the farms that have modes. */
     /** Whether the machine is switched off. */
     public boolean off() { return data.get(D_OFF) != 0; }
 
@@ -138,13 +164,19 @@ public class FarmMenu extends AbstractContainerMenu {
             farm.setOff(!farm.isOff());
             return true;
         }
-        if (id == 0 && farm != null && !kind.modes().isEmpty()) {
-            farm.cycleMode();
-            return true;
-        }
-        if (id == 1 && farm != null && !kind.modes().isEmpty()) {
-            farm.previousMode();
-            return true;
+        if (farm != null && kind.hasOutputs()) {
+            if (id >= BTN_PICK && id < BTN_PICK + kind.outputs().size()) {
+                farm.togglePicked(id - BTN_PICK);
+                return true;
+            }
+            if (id == BTN_PICK_ALL) {
+                farm.setPicked(kind.allPicked());
+                return true;
+            }
+            if (id == BTN_PICK_NONE) {
+                farm.setPicked(0);
+                return true;
+            }
         }
         if (id == BTN_OVERCLOCK && farm != null) {
             farm.setOverclock(Overclock.next(farm.overclock()));

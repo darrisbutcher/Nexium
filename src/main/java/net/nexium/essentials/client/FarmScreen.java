@@ -26,42 +26,85 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
     private static final int TEXT = 0xFFE0E0E0, MUTED = 0xFFA0A0A0;
     private static final int WORKING = 0xFFE8B23A, BLOCKED = 0xFFE05050;
     private static final int BAR_X = 30, BAR_Y = 21, BAR_W = 138, BAR_H = 6;
+    /** The top of the Outputs button: below the status line, which runs from {@code BAR_Y + BAR_H + 4} down 9. */
+    private static final int OUTPUTS_Y = 43;
 
     public FarmScreen(FarmMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, FarmMenu.WIDTH, FarmMenu.HEIGHT);
-        inventoryLabelY = FarmMenu.INVENTORY_TOP - 11;
+        super(menu, inventory, title, FarmMenu.WIDTH, menu.height());
+        inventoryLabelY = menu.inventoryTop() - 11;
     }
 
-    private Button modeButton, overclockButton;
+    private Button outputsButton, overclockButton;
     private Button switchButton;
+    /** The Outputs menu is open in front of this screen: the farm's menu stays open behind it. */
+    private boolean picking;
+    /** The picks the Outputs button's tooltip was made for. */
+    private int tipPicked = -1;
 
     @Override
     protected void init() {
         super.init();
         overclockButton = addRenderableWidget(OverclockUi.create(leftPos, topPos, imageWidth, menu.containerId, FarmMenu.BTN_OVERCLOCK, FarmMenu.BTN_OVERCLOCK_BACK));
-        switchButton = addRenderableWidget(net.nexium.essentials.client.PowerSwitchUi.create(leftPos, topPos, imageWidth, menu.containerId, FarmMenu.BTN_SWITCH, FarmMenu.INVENTORY_TOP));
-        OverclockUi.refresh(overclockButton, menu.overclock(), menu.kind().shownEnergyPerTick());
+        switchButton = addRenderableWidget(net.nexium.essentials.client.PowerSwitchUi.create(leftPos, topPos, imageWidth, menu.containerId, FarmMenu.BTN_SWITCH, menu.inventoryTop()));
+        OverclockUi.refresh(overclockButton, menu.overclock(), menu.shownEnergyPerTick());
         net.nexium.essentials.client.PowerSwitchUi.refresh(switchButton, menu.off());
-        if (!menu.kind().modes().isEmpty()) {
-            // Right of the status line: click to step through what the farm makes
-            modeButton = addRenderableWidget(Button.builder(Component.empty(), b -> {
-                if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, minecraft.hasShiftDown() ? 1 : 0);
-            }).bounds(leftPos + 96, topPos + BAR_Y + BAR_H + 2, 72, 13).build());
-            refreshModeButton();
+        if (menu.kind().hasOutputs()) {
+            // On a row of its own under the status line (whatever that says, it is never covered), as wide as the slots: opens the menu that picks what the farm makes
+            outputsButton = addRenderableWidget(Button.builder(Component.empty(), b -> openOutputs())
+                    .bounds(leftPos + 8, topPos + OUTPUTS_Y, 160, 13).build());
+            tipPicked = -1;
+            refreshOutputsButton();
         }
     }
 
-    /** The mode's name on the button. */
-    private void refreshModeButton() {
-        var modes = menu.kind().modes();
-        modeButton.setMessage(Component.translatable("screen.nexium.farm.mode." + menu.kind().id() + "." + modes.get(Math.floorMod(menu.mode(), modes.size()))));
+    private void openOutputs() {
+        if (minecraft == null) return;
+        picking = true;
+        minecraft.gui.setScreen(new FarmOutputsScreen(this, menu));
+    }
+
+    /** The Outputs menu is done: this screen is shown again and behaves as usual. */
+    void outputsClosed() {
+        picking = false;
+    }
+
+    @Override
+    public void removed() {
+        // Hiding this screen behind the Outputs menu must not close the farm's menu
+        if (!picking) super.removed();
+    }
+
+    /** "Outputs 3/8" on the button, and in its tooltip what is picked. */
+    private void refreshOutputsButton() {
+        FarmKind kind = menu.kind();
+        outputsButton.setMessage(Component.translatable("screen.nexium.farm.outputs", menu.pickedCount(), kind.outputs().size()));
+        int picked = menu.picked();
+        if (picked == tipPicked) return;
+        tipPicked = picked;
+        net.minecraft.network.chat.MutableComponent names = Component.empty();
+        for (int i = 0; i < kind.outputs().size(); i++) {
+            if ((picked >> i & 1) == 0) continue;
+            if (!names.getSiblings().isEmpty()) names.append(Component.literal(", "));
+            names.append(kind.outputs().get(i).name());
+        }
+        net.minecraft.network.chat.MutableComponent tip = Component.translatable("screen.nexium.farm.outputs_title").withStyle(ChatFormatting.WHITE)
+                .append(Component.literal("\n"))
+                .append(Component.translatable(kind.byPick() ? "screen.nexium.farm.outputs_tip_pick" : "screen.nexium.farm.outputs_tip_keep").withStyle(ChatFormatting.GRAY))
+                .append(Component.literal("\n"));
+        tip.append(picked == 0 ? Component.translatable("screen.nexium.farm_nothing").withStyle(ChatFormatting.RED) : names.withStyle(ChatFormatting.GREEN));
+        outputsButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tip));
+    }
+
+    /** The middle of the Outputs button in GUI pixels (for the client test), or null on a farm without one. */
+    public int[] outputsCentre() {
+        return outputsButton == null ? null : new int[]{outputsButton.getX() + outputsButton.getWidth() / 2, outputsButton.getY() + outputsButton.getHeight() / 2};
     }
 
     @Override
     protected void containerTick() {
         super.containerTick();
-        if (modeButton != null) refreshModeButton();
-        OverclockUi.refresh(overclockButton, menu.overclock(), menu.kind().shownEnergyPerTick());
+        if (outputsButton != null) refreshOutputsButton();
+        OverclockUi.refresh(overclockButton, menu.overclock(), menu.shownEnergyPerTick());
         net.nexium.essentials.client.PowerSwitchUi.refresh(switchButton, menu.off());
     }
 
@@ -73,10 +116,12 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
         int colour = BLOCKED;
         if (menu.paused()) {
             status = Component.translatable("screen.nexium.farm_paused");
+        } else if (menu.nothingPicked()) {
+            status = Component.translatable("screen.nexium.farm_nothing");
         } else if (menu.full()) {
             status = Component.translatable("screen.nexium.farm_full");
         } else if (menu.unpowered()) {
-            status = Component.translatable("screen.nexium.no_power", menu.kind().shownEnergyPerTick());
+            status = Component.translatable("screen.nexium.no_power", menu.shownEnergyPerTick());
         } else if (menu.starved()) {
             status = Component.translatable("screen.nexium." + menu.kind().lang("needs"));
         } else {
@@ -119,7 +164,7 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
         g.fill(barX - 1, barY - 1, barX + barW + 1, barY + BAR_H + 1, SLOT_DARK);
         g.fill(barX, barY, barX + barW, barY + BAR_H, SLOT_FILL);
         int filled = Math.round(menu.progress() * barW);
-        if (filled > 0) g.fill(barX, barY, barX + filled, barY + BAR_H, menu.full() || menu.paused() || menu.starved() || menu.unpowered() ? BLOCKED : WORKING);
+        if (filled > 0) g.fill(barX, barY, barX + filled, barY + BAR_H, menu.full() || menu.paused() || menu.starved() || menu.unpowered() || menu.nothingPicked() ? BLOCKED : WORKING);
     }
 
     @Override

@@ -45,7 +45,7 @@ public enum FarmKind {
     CROP("crop_farm", Input.NONE, 6),
     /** Melon slices, pumpkins, cactus and kelp, all every cycle. */
     GOURD("gourd_farm", Input.NONE, 4),
-    /** Cobblestone, stone, gravel, sand, clay, basalt or obsidian, by its mode. */
+    /** Cobblestone, stone, gravel, sand, clay, basalt, obsidian and dirt: what its Outputs menu picks, each every cycle. */
     GENERATOR("generator_farm", Input.NONE, 1),
     /** Honeycomb and bottles of honey into the output. */
     BEE("bee_farm", Input.NONE, 2),
@@ -53,7 +53,7 @@ public enum FarmKind {
     MOSS("moss_farm", Input.NONE, 7),
     /** Five each of ochre, verdant and pearlescent froglights. */
     FROGLIGHT("froglight_farm", Input.NONE, 3),
-    /** The logs of the tree its mode picks, or chorus fruit and the odd chorus flower. */
+    /** The logs of the trees its Outputs menu picks, and chorus fruit with the odd chorus flower. */
     TREE("tree_farm", Input.NONE, 2);
 
     /** What the input slot takes: nothing, villagers' food, gold, livestock feed, or bone meal (needed, or only a speed-up). */
@@ -90,14 +90,32 @@ public enum FarmKind {
         };
     }
 
+    /**
+     * The base cost for these picks: the Generator and the Tree Farm pay the base cost for every pick (obsidian counts as two), the other
+     * farms the base cost whatever they keep. With nothing picked they would not run, but the cost is still that of one pick.
+     */
+    public int baseEnergyPerTick(int picked) {
+        return byPick() ? baseEnergyPerTick() * Math.max(1, FarmOutputs.weight(this, picked)) : baseEnergyPerTick();
+    }
+
     /** Nexus Energy the farm uses each tick it works: the base cost times the machine energy multiplier (x5 by default). */
     public int energyPerTick() {
         return net.nexium.energy.MachineEnergy.scale(baseEnergyPerTick());
     }
 
+    /** The same for these picks (see {@link #baseEnergyPerTick(int)}). */
+    public int energyPerTick(int picked) {
+        return net.nexium.energy.MachineEnergy.scale(baseEnergyPerTick(picked));
+    }
+
     /** The same as a screen shows it: with the multiplier the server told this client. */
     public int shownEnergyPerTick() {
         return net.nexium.energy.MachineEnergy.shown(baseEnergyPerTick());
+    }
+
+    /** The same for these picks, as a screen shows it. */
+    public int shownEnergyPerTick(int picked) {
+        return net.nexium.energy.MachineEnergy.shown(baseEnergyPerTick(picked));
     }
 
     /** Empty output slots a cycle needs, so its drops always fit. */
@@ -190,48 +208,35 @@ public enum FarmKind {
         };
     }
 
-    /** The modes a mode button steps through (empty for farms with none), as lang key suffixes. */
-    public java.util.List<String> modes() {
-        return switch (this) {
-            case GENERATOR -> java.util.List.of("cobblestone", "stone", "gravel", "sand", "clay", "basalt", "obsidian");
-            case TREE -> TREES;
-            default -> java.util.List.of();
-        };
+    /** What the farm can make, as its Outputs menu lists it (empty for a farm that makes one thing, and for the Piglin Barter Farm). */
+    public java.util.List<FarmOutputs.Entry> outputs() {
+        return FarmOutputs.of(this);
     }
 
-    /** Ticks per cycle in this mode: the Generator's obsidian takes twice as long as the rest. */
-    public int cycleTicks(int mode) {
-        int base = cycleTicks();
-        return this == GENERATOR && modes().get(Math.floorMod(mode, modes().size())).equals("obsidian") ? base * 2 : base;
+    /** Whether the farm has an Outputs menu. */
+    public boolean hasOutputs() {
+        return !outputs().isEmpty();
+    }
+
+    /** The Generator and the Tree Farm make exactly what is picked, each pick at its own power cost; the others keep what is picked of what they make. */
+    public boolean byPick() {
+        return this == GENERATOR || this == TREE;
+    }
+
+    /** The picks a new farm starts with, as a mask: the first entry (cobblestone, oak) for the farms that make what is picked, every entry for the rest. */
+    public int defaultPicked() {
+        return FarmOutputs.defaultPicked(this);
+    }
+
+    /** Every entry picked, as a mask. */
+    public int allPicked() {
+        return FarmOutputs.all(this);
     }
 
     /** Froglights of each colour (ochre, verdant, pearlescent) the Froglight Farm makes each cycle. */
     public static final int FROGLIGHTS_PER_COLOUR = 5;
 
-    /** What the Tree Farm's mode button steps through. */
-    public static final java.util.List<String> TREES = java.util.List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak",
-            "mangrove", "cherry", "pale_oak", "poplar", "crimson", "warped", "chorus");
-
-    /** The log a Tree Farm tree makes (the stem for the nether trees); chorus makes none. */
-    public static @org.jspecify.annotations.Nullable Item treeLog(String tree) {
-        return switch (tree) {
-            case "oak" -> Items.OAK_LOG;
-            case "spruce" -> Items.SPRUCE_LOG;
-            case "birch" -> Items.BIRCH_LOG;
-            case "jungle" -> Items.JUNGLE_LOG;
-            case "acacia" -> Items.ACACIA_LOG;
-            case "dark_oak" -> Items.DARK_OAK_LOG;
-            case "mangrove" -> Items.MANGROVE_LOG;
-            case "cherry" -> Items.CHERRY_LOG;
-            case "pale_oak" -> Items.PALE_OAK_LOG;
-            case "poplar" -> Items.POPLAR_LOG;
-            case "crimson" -> Items.CRIMSON_STEM;
-            case "warped" -> Items.WARPED_STEM;
-            default -> null;
-        };
-    }
-
-    /** Logs a Tree Farm makes each cycle; chorus makes {@value #CHORUS_FRUIT} chorus fruit and, 5% of the time, a chorus flower. */
+    /** Logs a Tree Farm makes each cycle for each tree picked; chorus makes {@value #CHORUS_FRUIT} chorus fruit and, 5% of the time, a chorus flower. */
     public static final int LOGS_PER_CYCLE = 8, CHORUS_FRUIT = 4;
     public static final float CHORUS_FLOWER_CHANCE = 0.05F;
 

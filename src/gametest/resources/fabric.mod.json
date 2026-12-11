@@ -134,6 +134,7 @@
       "net.nexium.gametest.SortGameTest",
       "net.nexium.gametest.EnergyGameTest",
       "net.nexium.gametest.TeamRebornEnergyGameTest",
+      "net.nexium.gametest.FarmOutputsGameTest",
       "net.nexium.gametest.ComparatorGameTest",
       "net.nexium.gametest.ModuleGameTest",
       "net.nexium.gametest.NexiumGameTest",
