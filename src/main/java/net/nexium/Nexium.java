@@ -48,6 +48,8 @@ public class Nexium implements ModInitializer {
         ModMenus.init();
         ModTab.init();
         ModStorageLookups.init();
+        // Nexus Energy trades with Team Reborn Energy mods, one for one, when that mod is installed (its own class, loaded only then)
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("team_reborn_energy")) net.nexium.compat.tre.TeamRebornEnergyBridge.init();
         ModPayloads.init();
         net.nexium.quest.Quests.init();
         net.nexium.energy.MachineEnergy.init();

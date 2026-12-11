@@ -883,6 +883,12 @@ Generators give energy to the machines touching them; **Energy Conduits** carry 
   channels. A broken conduit loses its share of the pool.
 * **Jade** (optional): with Jade installed, looking at any of these blocks, or an Energy Conduit (its whole network), shows
   the energy it holds.
+* **Team Reborn Energy** (optional): with the [Team Reborn Energy](https://github.com/TechReborn/Energy) mod installed (the energy API
+  Tech Reborn and many other mods use), Nexus Energy and their energy (E) trade **one for one** in both directions. Our machines, generators and Batteries are
+  Team Reborn Energy storages, so their cables and machines can fill and drain them; their storages are Nexus Energy, so an Energy Conduit side set to
+  Extract (or Both) draws from their generators and batteries, one set to Insert feeds their machines, and our generators hand energy
+  straight to their machines that touch them. They show up on the Power Meter like any machine. It covers blocks only (not the energy in items). The
+  **Team Reborn Energy bridge** setting (on by default) turns it off; without the mod nothing changes.
 * **Batteries** (iron, gold, diamond, Nexium) hold 250,000, 1,000,000, 10,000,000 and 1,000,000,000 NE. Six cells on the side show the charge and a
   comparator reads it. A broken Battery keeps its charge in the item.
 * **Battery cell slot**: every farm, the Iron and Experience Farms, the Freezer, the Nexus Furnace, the Charging Station and the Autocrafter has a slot for a battery cell in its screen

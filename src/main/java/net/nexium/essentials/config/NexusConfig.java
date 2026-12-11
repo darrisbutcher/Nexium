@@ -83,6 +83,10 @@ public final class NexusConfig {
     public int machineEnergyMultiplier = 5;
     public int librarianVillagers = 12;
 
+    // --- Other mods' energy
+    /** Nexus Energy blocks, Batteries and the Energy Conduit trade energy with mods that use Team Reborn Energy, 1 NE for 1 E. Only matters when that mod is installed. */
+    public boolean teamRebornEnergy = true;
+
     // --- Iron farm
     /** Ticks between golems at normal speed. 150 (7.5 seconds) is about 1,900 iron an hour, like four 3-villager farms. */
     public int ironFarmGolemTicks = 150;

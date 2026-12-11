@@ -2407,6 +2407,7 @@
         "power.cells",
         "power.station",
         "power.conduit",
+        "power.bridge",
         "power.meter"
       ],
       "icon": "nexium:combustion_generator",

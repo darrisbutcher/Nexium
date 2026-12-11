@@ -47,6 +47,7 @@
   },
   "suggests": {
     "jei": "*",
-    "roughlyenoughitems": "*"
+    "roughlyenoughitems": "*",
+    "team_reborn_energy": "*"
   }
 }
