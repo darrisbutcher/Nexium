@@ -59,7 +59,16 @@ public final class ModTab {
                         .title(Component.translatable(title))
                         .icon(icon)
                         .displayItems((params, output) -> {
-                            for (Item item : items(group)) output.accept(item);
+                            for (Item item : items(group)) {
+                                if (item == net.nexium.essentials.registry.ModItems.FARMS.get(net.nexium.essentials.farm.FarmKind.CUSTOM)) {
+                                    // The Custom Farm alone is no farm at all: the tab has one for each farm data packs added
+                                    for (net.minecraft.resources.Identifier farm : net.nexium.essentials.farm.FarmData.farmIds()) {
+                                        output.accept(new net.nexium.essentials.assembler.DataFarmTarget(farm).icon());
+                                    }
+                                } else {
+                                    output.accept(item);
+                                }
+                            }
                             if (group == Group.TOOLS) output.accept(net.nexium.dog.ModDogs.zoeEgg());
                         })
                         .build());

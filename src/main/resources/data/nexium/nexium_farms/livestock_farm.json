@@ -1,0 +1,46 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.cows"
+      },
+      "count": 1,
+      "mob": "minecraft:cow"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.pigs"
+      },
+      "count": 1,
+      "mob": "minecraft:pig"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.sheep"
+      },
+      "count": 1,
+      "mob": "minecraft:sheep"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.chickens"
+      },
+      "count": 1,
+      "mob": "minecraft:chicken"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.hay_bales"
+      },
+      "count": 16,
+      "item": "minecraft:hay_block"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.dirt"
+    },
+    "count": 256,
+    "item": "minecraft:dirt"
+  }
+}

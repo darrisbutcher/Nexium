@@ -151,6 +151,7 @@
         "froglightfarm",
         "treefarm",
         "gemfarm",
+        "customfarm",
         "xpfarm",
         "power",
         "freezer",
@@ -1907,6 +1908,7 @@
         "froglightfarm",
         "treefarm",
         "gemfarm",
+        "customfarm",
         "xpfarm",
         "iron_farm"
       ]
@@ -2613,6 +2615,24 @@
       "see": [
         "farms",
         "power"
+      ]
+    },
+    "customfarm": {
+      "pages": [
+        "mobs.customfarm"
+      ],
+      "icon": "nexium:custom_farm",
+      "items": [
+        "nexium:custom_farm"
+      ],
+      "aliases": [
+        "Custom Farm",
+        "Data pack farm",
+        "nexium_farms"
+      ],
+      "see": [
+        "farm_assembler",
+        "farms"
       ]
     },
     "power": {

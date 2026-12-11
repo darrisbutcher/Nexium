@@ -743,6 +743,15 @@ public class EssentialsGameTest {
         java.util.List<Item> all = new java.util.ArrayList<>(net.nexium.registry.ModItems.TAB_ORDER);
         all.addAll(ModItems.TAB_ORDER);
         all.removeIf(item -> item == net.nexium.registry.ModBlocks.NETWORK_BUS.asItem()); // retired: a conduit side does its work now
+        // The Custom Farm is every farm a data pack adds: a tab offers one for each of those farms, and none with no farm in it (FarmDataGameTest)
+        Item customFarm = ModItems.FARMS.get(net.nexium.essentials.farm.FarmKind.CUSTOM);
+        all.remove(customFarm);
+        for (CreativeModeTab tab : tabs) {
+            for (ItemStack shown : tab.getDisplayItems()) {
+                h.assertFalse(shown.is(customFarm) && !shown.has(net.nexium.essentials.registry.ModComponents.FARM_DEFINITION),
+                        "no Custom Farm without a farm in it");
+            }
+        }
         int[] counts = new int[3];
         for (Item item : all) {
             ItemStack stack = new ItemStack(item);

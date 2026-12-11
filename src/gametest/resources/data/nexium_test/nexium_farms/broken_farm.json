@@ -1,0 +1,4 @@
+{
+  "loot_table": "nexium_test:farms/unrollable",
+  "filler": { "count": 1, "item": "minecraft:dirt" }
+}

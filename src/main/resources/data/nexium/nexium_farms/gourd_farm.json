@@ -1,0 +1,46 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.melons"
+      },
+      "count": 8,
+      "item": "minecraft:melon"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.pumpkins"
+      },
+      "count": 8,
+      "item": "minecraft:pumpkin"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.cactus"
+      },
+      "count": 8,
+      "item": "minecraft:cactus"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.kelp"
+      },
+      "count": 8,
+      "item": "minecraft:kelp"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.water_buckets"
+      },
+      "count": 2,
+      "item": "minecraft:water_bucket"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.sand"
+    },
+    "count": 288,
+    "item": "minecraft:sand"
+  }
+}

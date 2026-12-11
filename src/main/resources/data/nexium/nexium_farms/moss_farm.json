@@ -1,0 +1,39 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.moss_blocks"
+      },
+      "count": 16,
+      "item": "minecraft:moss_block"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.azaleas"
+      },
+      "count": 4,
+      "item": "minecraft:azalea"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.water_buckets"
+      },
+      "count": 2,
+      "item": "minecraft:water_bucket"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.bone_blocks"
+      },
+      "count": 4,
+      "item": "minecraft:bone_block"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.clay"
+    },
+    "count": 288,
+    "item": "minecraft:clay"
+  }
+}

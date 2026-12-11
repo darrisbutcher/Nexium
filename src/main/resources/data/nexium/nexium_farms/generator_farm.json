@@ -1,0 +1,32 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.lava_buckets"
+      },
+      "count": 4,
+      "item": "minecraft:lava_bucket"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.water_buckets"
+      },
+      "count": 4,
+      "item": "minecraft:water_bucket"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.hoppers"
+      },
+      "count": 8,
+      "item": "minecraft:hopper"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.cobblestone"
+    },
+    "count": 576,
+    "item": "minecraft:cobblestone"
+  }
+}

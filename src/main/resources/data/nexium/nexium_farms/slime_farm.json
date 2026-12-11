@@ -1,0 +1,18 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.slimes"
+      },
+      "count": 2,
+      "mob": "minecraft:slime"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.mud"
+    },
+    "count": 256,
+    "item": "minecraft:mud"
+  }
+}

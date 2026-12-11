@@ -1,0 +1,19 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.hostile_mobs"
+      },
+      "count": 2,
+      "mob_category": "monster",
+      "icon": "minecraft:zombie_spawn_egg"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.cobblestone"
+    },
+    "count": 256,
+    "item": "minecraft:cobblestone"
+  }
+}

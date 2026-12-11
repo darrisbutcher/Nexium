@@ -116,6 +116,8 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
         int colour = BLOCKED;
         if (menu.paused()) {
             status = Component.translatable("screen.nexium.farm_paused");
+        } else if (menu.missing()) {
+            status = Component.translatable("screen.nexium.farm_missing");
         } else if (menu.nothingPicked()) {
             status = Component.translatable("screen.nexium.farm_nothing");
         } else if (menu.full()) {
@@ -164,7 +166,7 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
         g.fill(barX - 1, barY - 1, barX + barW + 1, barY + BAR_H + 1, SLOT_DARK);
         g.fill(barX, barY, barX + barW, barY + BAR_H, SLOT_FILL);
         int filled = Math.round(menu.progress() * barW);
-        if (filled > 0) g.fill(barX, barY, barX + filled, barY + BAR_H, menu.full() || menu.paused() || menu.starved() || menu.unpowered() || menu.nothingPicked() ? BLOCKED : WORKING);
+        if (filled > 0) g.fill(barX, barY, barX + filled, barY + BAR_H, menu.full() || menu.paused() || menu.starved() || menu.unpowered() || menu.nothingPicked() || menu.missing() ? BLOCKED : WORKING);
     }
 
     @Override
@@ -178,7 +180,7 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
         } else if (isHovering(barX - 1, BAR_Y - 1, barW + 2, BAR_H + 2, mouseX, mouseY)) {
             net.nexium.client.Tooltips.show(g, font, List.of(
                     Component.translatable("screen.nexium.farm_progress", Math.round(menu.progress() * 100)),
-                    Component.translatable("tooltip.nexium." + kind.lang("makes")).withStyle(ChatFormatting.GRAY),
+                    menu.makes().copy().withStyle(ChatFormatting.GRAY),
                     Component.translatable("tooltip.nexium.farm_every", IronFarmItem.time(Math.max(1, menu.cycleTicks() / Overclock.multiplier(menu.overclock())))).withStyle(ChatFormatting.GRAY)
             ), mouseX, mouseY);
         } else if (kind.hasInput() && hoveredSlot != null && hoveredSlot.index == FarmBlockEntity.INPUT_SLOT && !hoveredSlot.hasItem()) {

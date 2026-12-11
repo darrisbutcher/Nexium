@@ -9,7 +9,7 @@ import java.util.Locale;
 
 /**
  * The one-block farms besides the Iron Farm. Each is made at the Farm Assembler from its recipe
- * ({@link FarmRecipe}), is placed anywhere, and every {@link #cycleTicks()} makes what its kind makes into 27
+ * ({@link FarmData}), is placed anywhere, and every {@link #cycleTicks()} makes what its kind makes into 27
  * output slots that hoppers can only take from below. A farm with an {@link Input} also has an input slot.
  */
 public enum FarmKind {
@@ -56,7 +56,12 @@ public enum FarmKind {
     /** The logs of the trees its Outputs menu picks, and chorus fruit with the odd chorus flower. */
     TREE("tree_farm", Input.NONE, 2),
     /** A diamond and an emerald, slowly, for as much power as a Redstone Reactor makes. */
-    GEM("gem_farm", Input.NONE, 2);
+    GEM("gem_farm", Input.NONE, 2),
+    /**
+     * Any farm a data pack adds ({@link FarmDefinition}): one block for all of them, telling them apart by the farm it carries. It makes
+     * what that farm's loot table rolls, at that farm's speed and power use.
+     */
+    CUSTOM("custom_farm", Input.NONE, 1);
 
     /** What the input slot takes: nothing, villagers' food, gold, livestock feed, or bone meal (needed, or only a speed-up). */
     public enum Input { NONE, FOOD, GOLD, FEED, BONE_MEAL, BONE_MEAL_BOOST }
@@ -157,6 +162,7 @@ public enum FarmKind {
             case FROGLIGHT -> c.froglightFarmTicks;
             case TREE -> c.treeFarmTicks;
             case GEM -> c.gemFarmTicks;
+            case CUSTOM -> FarmDefinition.DEFAULT_CYCLE_TICKS;
         };
     }
 

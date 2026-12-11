@@ -31,8 +31,8 @@ public class FarmAssemblerMenu extends AbstractContainerMenu {
     public static final int BUILD_W = 44, BUILD_X = OUTPUT_X - 5 - BUILD_W;
     public static final int INVENTORY_X = (WIDTH - 162) / 2 + 1, INVENTORY_Y = 158;
 
-    // Buttons
-    public static final int BUTTON_ADD = 100, BUTTON_BUILD = 101, BUTTON_ADD_NETWORK = 102;
+    // Buttons: a click with a smaller number picks the thing in that place of the list (see Buildable.all())
+    public static final int BUTTON_ADD = 1000, BUTTON_BUILD = 1001, BUTTON_ADD_NETWORK = 1002;
     /** "Add from network", under "Add from inventory" (left of the inventory, which starts at x 90). */
     public static final int NETWORK_Y = ADD_Y + BUTTON_H + 3, NETWORK_W = 80;
 
@@ -56,7 +56,7 @@ public class FarmAssemblerMenu extends AbstractContainerMenu {
         this(id, inventory, assembler, assembler.output(), new ContainerData() {
             @Override
             public int get(int index) {
-                if (index == D_TARGET) return assembler.target().ordinal();
+                if (index == D_TARGET) return Buildable.indexOf(assembler.target());
                 if (index == D_LINKED) return assembler.network() != null ? 1 : 0;
                 List<Requirement> reqs = assembler.target().requirements();
                 if (index < D_NEEDED) {
@@ -95,8 +95,8 @@ public class FarmAssemblerMenu extends AbstractContainerMenu {
         addDataSlots(data);
     }
 
-    public AssemblyTarget target() {
-        return AssemblyTarget.byIndex(data.get(D_TARGET));
+    public Buildable target() {
+        return Buildable.byIndex(data.get(D_TARGET));
     }
 
     /** How much it holds towards requirement {@code i}. */
@@ -127,8 +127,8 @@ public class FarmAssemblerMenu extends AbstractContainerMenu {
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (assembler == null) return false;
-        if (id >= 0 && id < AssemblyTarget.values().length) {
-            assembler.select(AssemblyTarget.byIndex(id), player);
+        if (id >= 0 && id < Buildable.all().size()) {
+            assembler.select(Buildable.byIndex(id), player);
             return true;
         }
         if (id == BUTTON_ADD) {

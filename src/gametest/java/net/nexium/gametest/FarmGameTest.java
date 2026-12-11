@@ -24,7 +24,6 @@ import net.nexium.essentials.config.NexusConfig;
 import net.nexium.essentials.farm.FarmBlock;
 import net.nexium.essentials.farm.FarmBlockEntity;
 import net.nexium.essentials.farm.FarmKind;
-import net.nexium.essentials.farm.FarmRecipe;
 import net.nexium.essentials.registry.ModBlocks;
 import net.nexium.essentials.registry.ModComponents;
 import net.nexium.essentials.registry.ModItems;

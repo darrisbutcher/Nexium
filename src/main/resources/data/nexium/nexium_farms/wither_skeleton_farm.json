@@ -1,0 +1,39 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.wither_skeletons"
+      },
+      "count": 4,
+      "mob": "minecraft:wither_skeleton"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.soul_sand"
+      },
+      "count": 8,
+      "item": "minecraft:soul_sand"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.coal_blocks"
+      },
+      "count": 4,
+      "item": "minecraft:coal_block"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.magma_blocks"
+      },
+      "count": 4,
+      "item": "minecraft:magma_block"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.netherrack"
+    },
+    "count": 256,
+    "item": "minecraft:netherrack"
+  }
+}

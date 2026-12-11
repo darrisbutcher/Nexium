@@ -1,0 +1,15 @@
+{
+  "name": { "text": "Test Ruby Farm" },
+  "description": { "text": "Redstone, for the tests" },
+  "loot_table": "nexium_test:farms/ruby",
+  "cycle_ticks": 40,
+  "energy_per_tick": 7,
+  "parts": [
+    { "count": 3, "item": "minecraft:redstone_block" },
+    { "count": 2, "tag": "minecraft:logs", "name": { "text": "Any logs" }, "icon": "minecraft:oak_log" },
+    { "count": 2, "mob": "minecraft:cow" },
+    { "count": 4, "mob_tag": "minecraft:skeletons", "name": { "text": "Skeletons" }, "icon": "minecraft:skeleton_spawn_egg" },
+    { "count": 5, "mob_category": "monster", "name": { "text": "Any monster" }, "icon": "minecraft:zombie_spawn_egg" }
+  ],
+  "filler": { "count": 128, "item": "minecraft:deepslate" }
+}

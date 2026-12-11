@@ -1,0 +1,25 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.bamboo"
+      },
+      "count": 32,
+      "item": "minecraft:bamboo"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.water_buckets"
+      },
+      "count": 4,
+      "item": "minecraft:water_bucket"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.dirt"
+    },
+    "count": 256,
+    "item": "minecraft:dirt"
+  }
+}

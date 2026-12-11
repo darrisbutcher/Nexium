@@ -1,0 +1,46 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.wheat"
+      },
+      "count": 16,
+      "item": "minecraft:wheat"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.carrots"
+      },
+      "count": 16,
+      "item": "minecraft:carrot"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.potatoes"
+      },
+      "count": 16,
+      "item": "minecraft:potato"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.beetroots"
+      },
+      "count": 16,
+      "item": "minecraft:beetroot"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.water_buckets"
+      },
+      "count": 2,
+      "item": "minecraft:water_bucket"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.dirt"
+    },
+    "count": 288,
+    "item": "minecraft:dirt"
+  }
+}

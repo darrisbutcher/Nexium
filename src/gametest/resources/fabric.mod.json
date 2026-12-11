@@ -72,6 +72,7 @@
     ],
     "fabric-gametest": [
       "net.nexium.gametest.XpFarmGameTest",
+      "net.nexium.gametest.FarmDataGameTest",
       "net.nexium.gametest.OverclockGameTest",
       "net.nexium.gametest.StressGameTest",
       "net.nexium.gametest.PowerMeterGameTest",

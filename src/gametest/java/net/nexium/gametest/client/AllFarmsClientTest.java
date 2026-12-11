@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * MoreFarms, NewFarms, FreezerFarms, FarmOutputs, GemFarm: related client tests that used to each start a world of their own. They run one after the other in
+ * MoreFarms, NewFarms, FreezerFarms, FarmOutputs, GemFarm, CustomFarm: related client tests that used to each start a world of their own. They run one after the other in
  * one world, with the same checks and screenshots as before; starting a world is a good part of what a small client test costs.
  */
 public class AllFarmsClientTest implements FabricClientGameTest {
@@ -18,6 +18,7 @@ public class AllFarmsClientTest implements FabricClientGameTest {
             run(ctx, world, new FreezerFarmsClientPart()::part, "FreezerFarms");
             run(ctx, world, new FarmOutputsClientPart()::part, "FarmOutputs");
             run(ctx, world, new GemFarmClientPart()::part, "GemFarm");
+            run(ctx, world, new CustomFarmClientPart()::part, "CustomFarm");
         }
     }
 

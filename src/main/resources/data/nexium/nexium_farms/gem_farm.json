@@ -1,0 +1,32 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.diamond_blocks"
+      },
+      "count": 9,
+      "item": "minecraft:diamond_block"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.emerald_blocks"
+      },
+      "count": 9,
+      "item": "minecraft:emerald_block"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.nexium_ingots"
+      },
+      "count": 8,
+      "item": "nexium:nexium_ingot"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.deepslate"
+    },
+    "count": 576,
+    "item": "minecraft:deepslate"
+  }
+}

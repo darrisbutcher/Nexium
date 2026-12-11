@@ -8,6 +8,7 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -34,11 +35,16 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.util.context.ContextKeySet;
+import net.minecraft.world.phys.Vec3;
+import net.nexium.Nexium;
 import net.nexium.essentials.capture.MobCapture;
 import net.nexium.essentials.registry.ModBlockEntities;
 import net.nexium.essentials.registry.ModComponents;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
@@ -84,6 +90,12 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
     private int overflow;
     /** The overclock level: 0 off, then 2x, 4x, 8x, 16x and 32x (see {@link Overclock}). */
     private int overclock;
+    /** Which farm a data pack added this is (the name of its {@code nexium_farms} file): only a {@link FarmKind#CUSTOM} farm has one. */
+    private @Nullable Identifier farmId;
+    /** A data pack farm whose data pack is gone (not saved; worked out again every tick). */
+    private boolean missing;
+    /** The data pack farms whose loot tables failed, so each is said once in the log and not every cycle. */
+    private static final java.util.Set<Identifier> BROKEN = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public FarmBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.FARM, pos, state);
@@ -119,8 +131,32 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
 
     /** Nexus Energy the farm uses each tick it works: with the picks it makes (see {@link FarmKind#energyPerTick(int)}), times the machine energy multiplier. */
     public int energyPerTick() {
-        return kind().energyPerTick(picked());
+        return net.nexium.energy.MachineEnergy.scale(baseEnergyPerTick());
     }
+
+    /** The same before the machine energy multiplier: what its data pack says for a data pack farm. */
+    public int baseEnergyPerTick() {
+        FarmDefinition definition = definition();
+        return definition != null ? definition.energyPerTick() : kind().baseEnergyPerTick(picked());
+    }
+
+    /** Which farm a data pack added this is; null for a farm of Nexium's own. */
+    public @Nullable Identifier farmId() { return farmId; }
+
+    /** What its data pack says it is: null for a farm of Nexium's own, and for one whose data pack has gone. */
+    public @Nullable FarmDefinition definition() {
+        return farmId == null ? null : FarmData.farm(farmId);
+    }
+
+    /** Makes this one the data pack farm of this name (the energy buffer follows the farm's power use). */
+    public void setFarmId(@Nullable Identifier id) {
+        farmId = id;
+        resizeEnergy();
+        setChanged();
+    }
+
+    /** Whether this is a data pack farm whose data pack is gone: it keeps what it holds and does nothing. */
+    public boolean isMissing() { return missing; }
 
     /** Whether the farm is waiting for Nexus Energy. */
     public boolean isUnpowered() { return unpowered; }
@@ -150,6 +186,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
     private void work(ServerLevel level) {
         FarmKind kind = kind();
         cell.topUp(energy);
+        missing = kind == FarmKind.CUSTOM && definition() == null;
         boolean wasFull = full;
         full = !hasRoom(kind);
         // A comparator reads 15 while the farm is stopped for lack of room
@@ -159,7 +196,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         int run = Overclock.ticksOfWork(overclock, energy.stored(), perTick);
         // A farm with an Outputs menu does nothing, and uses nothing, while nothing is picked
         nothingPicked = kind.hasOutputs() && picked() == 0;
-        unpowered = run < 1 && !nothingPicked;
+        unpowered = run < 1 && !nothingPicked && !missing;
         // A farm saved by an older version may still hold an input item: it is dropped
         if (!items.get(INPUT_SLOT).isEmpty()) {
             ItemStack old = items.get(INPUT_SLOT);
@@ -169,7 +206,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         }
         starved = false;
         boostLeft = 0;
-        if (!full && !isPaused() && !unpowered && !nothingPicked) {
+        if (!full && !isPaused() && !unpowered && !nothingPicked && !missing) {
             energy.use((long) perTick * run);
             progress += run;
             if (progress >= cycleTicks()) {
@@ -272,6 +309,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
                 insert(new ItemStack(Items.DIAMOND, FarmKind.DIAMONDS_PER_CYCLE));
                 insert(new ItemStack(Items.EMERALD, FarmKind.EMERALDS_PER_CYCLE));
             }
+            case CUSTOM -> rollFarm(level);
             case MOSS -> {
                 insert(new ItemStack(Items.MOSS_BLOCK, 3));
                 insert(new ItemStack(Items.MOSS_CARPET, 2));
@@ -281,6 +319,24 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
                 insert(new ItemStack(Items.RESIN_CLUMP, 6));
                 if (random.nextFloat() < 0.1F) insert(new ItemStack(random.nextBoolean() ? Items.AZALEA : Items.FLOWERING_AZALEA));
             }
+        }
+    }
+
+    /**
+     * What a data pack farm makes: its loot table, rolled once (with the farm's position, for the tables that ask where). A table that can't
+     * be rolled (it needs something a farm can't give) makes nothing and is said once in the log: it never stops the server.
+     */
+    private void rollFarm(ServerLevel level) {
+        FarmDefinition definition = definition();
+        if (definition == null || definition.lootTable().isEmpty()) return;
+        try {
+            LootTable table = level.getServer().reloadableRegistries().getLootTable(definition.lootTable().get());
+            ContextKeySet set = table.getParamSet();
+            LootParams.Builder builder = new LootParams.Builder(level);
+            if (set.allowed().contains(LootContextParams.ORIGIN)) builder.withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(worldPosition));
+            for (ItemStack loot : table.getRandomItems(builder.create(set))) insert(loot);
+        } catch (RuntimeException e) {
+            if (BROKEN.add(farmId)) Nexium.LOG.warn("The loot table {} of the farm {} can't be rolled by a farm: {}", definition.lootTable().get().identifier(), farmId, e.getMessage());
         }
     }
 
@@ -463,8 +519,11 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         return Math.min(1.0F, (float) progress / cycleTicks());
     }
 
-    /** Ticks per cycle. */
-    public int cycleTicks() { return kind().cycleTicks(); }
+    /** Ticks per cycle: what its data pack says for a data pack farm. */
+    public int cycleTicks() {
+        FarmDefinition definition = definition();
+        return definition != null ? definition.cycleTicks() : kind().cycleTicks();
+    }
 
     /**
      * Which of the farm's {@link FarmKind#outputs()} are picked, as a bit mask: what the Generator and the Tree Farm make, what the other farms
@@ -520,7 +579,8 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
 
     @Override
     protected Component getDefaultName() {
-        return getBlockState().getBlock().getName();
+        FarmDefinition definition = definition();
+        return definition != null ? definition.displayName(farmId) : getBlockState().getBlock().getName();
     }
 
     @Override
@@ -598,6 +658,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         output.putInt("progress", progress);
         if (picked >= 0) output.putInt("outputs", picked);
         output.putInt("overclock", overclock);
+        if (farmId != null) output.putString("farm", farmId.toString());
         output.putInt("boost", boostLeft);
         output.putLong("energy", energy.stored());
         cell.save(output);
@@ -614,6 +675,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         picked = loadedPicked(input.getInt("outputs"), input.getInt("mode"));
         boostLeft = Math.max(0, input.getIntOr("boost", 0));
         overclock = Overclock.clamp(input.getIntOr("overclock", 0));
+        farmId = input.getString("farm").map(Identifier::tryParse).orElse(null);
         resizeEnergy();
         energy.set(input.getLongOr("energy", 0L));
         cell.load(input);
@@ -633,6 +695,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         if (progress > 0) components.set(ModComponents.FARM_PROGRESS, progress);
         if (picked >= 0 && picked() != kind().defaultPicked()) components.set(ModComponents.FARM_OUTPUTS, picked());
         if (overclock > 0) components.set(ModComponents.OVERCLOCK, overclock);
+        if (farmId != null) components.set(ModComponents.FARM_DEFINITION, farmId);
     }
 
     @Override
@@ -647,6 +710,11 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
             picked = loadedPicked(java.util.Optional.ofNullable(savedOutputs), java.util.Optional.ofNullable(savedMode));
             resizeEnergy();
         }
+        Identifier savedFarm = components.get(ModComponents.FARM_DEFINITION);
+        if (savedFarm != null) {
+            farmId = savedFarm;
+            resizeEnergy();
+        }
         Integer savedOverclock = components.get(ModComponents.OVERCLOCK);
         if (savedOverclock != null) setOverclock(savedOverclock);
     }
@@ -659,5 +727,6 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         output.discard("mode");
         output.discard("outputs");
         output.discard("overclock");
+        output.discard("farm");
     }
 }

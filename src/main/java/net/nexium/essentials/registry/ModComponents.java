@@ -44,6 +44,10 @@ public final class ModComponents {
     public static final DataComponentType<Integer> FARM_OUTPUTS = register("farm_outputs",
             b -> b.persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** Which farm a Custom Farm is (the name of a {@code nexium_farms} file a data pack added), kept in the item. */
+    public static final DataComponentType<net.minecraft.resources.Identifier> FARM_DEFINITION = register("farm_definition",
+            b -> b.persistent(net.minecraft.resources.Identifier.CODEC).networkSynchronized(net.minecraft.resources.Identifier.STREAM_CODEC));
+
     /** On a machine (farm, Iron Farm, Experience Farm, Freezer, Nexus Furnace): switched off from its screen, kept in the dropped item. */
     public static final DataComponentType<net.minecraft.util.Unit> MACHINE_OFF = register("machine_off",
             b -> b.persistent(net.minecraft.util.Unit.CODEC).networkSynchronized(net.minecraft.util.Unit.STREAM_CODEC));

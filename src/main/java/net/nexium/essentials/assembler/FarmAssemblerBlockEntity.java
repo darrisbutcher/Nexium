@@ -46,7 +46,8 @@ import java.util.Map;
  * assembler then holds that as fluid, one bucket's worth for each bucket, and gives it back as fluid.
  */
 public class FarmAssemblerBlockEntity extends BlockEntity {
-    private AssemblyTarget target = AssemblyTarget.IRON_FARM;
+    /** What it is making, by its saved id (see {@link Buildable#id()}): looked up each time, so a data reload can't leave it holding a stale one. */
+    private String targetId = AssemblyTarget.IRON_FARM.id();
     /** What has been put in, as the stacks it came in (Captured Mobs keep their mob). */
     private List<ItemStack> materials = new ArrayList<>();
     /** Fluid it holds towards the lines of water or lava buckets, in droplets (whole buckets only), taken from a storage network. */
@@ -66,7 +67,7 @@ public class FarmAssemblerBlockEntity extends BlockEntity {
         super(ModBlockEntities.FARM_ASSEMBLER, pos, state);
     }
 
-    public AssemblyTarget target() { return target; }
+    public Buildable target() { return Buildable.byId(targetId); }
 
     public List<ItemStack> materials() { return Collections.unmodifiableList(materials); }
 
@@ -82,7 +83,7 @@ public class FarmAssemblerBlockEntity extends BlockEntity {
 
     /** How much it holds towards each of the target's requirements. */
     public int[] counts() {
-        List<Requirement> reqs = target.requirements();
+        List<Requirement> reqs = target().requirements();
         int[] counts = new int[reqs.size()];
         for (ItemStack m : materials) {
             int i = indexOf(reqs, m);
@@ -104,7 +105,7 @@ public class FarmAssemblerBlockEntity extends BlockEntity {
     /** How many of this stack it would take: what its requirement still needs, up to the stack's size. */
     public int room(ItemStack stack) {
         if (stack.isEmpty()) return 0;
-        List<Requirement> reqs = target.requirements();
+        List<Requirement> reqs = target().requirements();
         int i = indexOf(reqs, stack);
         if (i < 0) return 0;
         return Math.max(0, Math.min(stack.getCount(), reqs.get(i).needed() - counts()[i]));
@@ -112,7 +113,7 @@ public class FarmAssemblerBlockEntity extends BlockEntity {
 
     /** How many more of what this stack is the target still needs (not limited by the stack's own size), 0 if it is not a material. */
     private int stillNeeded(ItemStack stack) {
-        List<Requirement> reqs = target.requirements();
+        List<Requirement> reqs = target().requirements();
         int i = indexOf(reqs, stack);
         return i < 0 ? 0 : Math.max(0, reqs.get(i).needed() - counts()[i]);
     }
@@ -140,7 +141,9 @@ public class FarmAssemblerBlockEntity extends BlockEntity {
     }
 
     public boolean isComplete() {
-        List<Requirement> reqs = target.requirements();
+        List<Requirement> reqs = target().requirements();
+        // A target with nothing asked for is one whose data is missing: it is never free
+        if (reqs.isEmpty()) return false;
         int[] counts = counts();
         for (int i = 0; i < reqs.size(); i++) if (counts[i] < reqs.get(i).needed()) return false;
         return true;
@@ -216,7 +219,7 @@ public class FarmAssemblerBlockEntity extends BlockEntity {
      * taken. Returns how many buckets.
      */
     private int addFluidFromTankItems(StorageNetwork network) {
-        List<Requirement> reqs = target.requirements();
+        List<Requirement> reqs = target().requirements();
         int moved = 0;
         for (int i = 0; i < reqs.size(); i++) {
             Fluid fluid = reqs.get(i).fluid();
@@ -249,7 +252,7 @@ public class FarmAssemblerBlockEntity extends BlockEntity {
 
     /** Makes up what the lines of water and lava buckets still miss from the network's fluid, in whole buckets. Returns how many buckets. */
     private int addFluidFromNetwork(StorageNetwork network) {
-        List<Requirement> reqs = target.requirements();
+        List<Requirement> reqs = target().requirements();
         int moved = 0;
         for (int i = 0; i < reqs.size(); i++) {
             Fluid fluid = reqs.get(i).fluid();
@@ -306,25 +309,30 @@ public class FarmAssemblerBlockEntity extends BlockEntity {
      * Switches to another target, handing what it held back to the player (or dropping what doesn't fit), or with no
      * player, dropping it on the assembler.
      */
-    public void select(AssemblyTarget next, @Nullable Player player) {
-        if (next == target) return;
+    public void select(Buildable next, @Nullable Player player) {
+        if (next.id().equals(targetId)) return;
         for (ItemStack m : materials) {
             if (player != null) player.getInventory().placeItemBackInInventory(m, false, Prediction.SERVER_ONLY);
             else if (level != null) Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY() + 1, worldPosition.getZ(), m);
         }
         materials = new ArrayList<>();
         returnFluids(player);
-        target = next;
+        targetId = next.id();
         setChanged();
     }
 
     /** Builds the target if everything is in and the output is free. Returns whether it did. */
     public boolean build(ServerLevel level) {
         if (!isComplete() || !output.getItem(0).isEmpty()) return false;
+        Buildable target = target();
         ItemStack made = target.build(level);
         if (made.isEmpty()) return false;
-        materials = new ArrayList<>();
-        fluids = new LinkedHashMap<>();
+        // What went into it is used up. Anything else it holds (kept for a data pack farm whose pack has gone since, while this shows
+        // another target) stays, so it can still be taken back
+        List<Requirement> lines = target.requirements();
+        materials = new ArrayList<>(materials.stream().filter(m -> indexOf(lines, m) < 0).toList());
+        fluids = new LinkedHashMap<>(fluids);
+        for (Requirement line : lines) if (line.fluid() != null) fluids.remove(line.fluid());
         output.setItem(0, made);
         double x = worldPosition.getX() + 0.5, y = worldPosition.getY() + 1.0, z = worldPosition.getZ() + 0.5;
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, x, y, z, 20, 0.4, 0.2, 0.4, 0.02);
@@ -353,7 +361,7 @@ public class FarmAssemblerBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
-        out.putString("target", target.id());
+        out.putString("target", targetId);
         out.store("materials", ItemStack.CODEC.listOf(), List.copyOf(materials));
         if (!fluids.isEmpty()) out.store("fluids", FLUIDS_CODEC, Map.copyOf(fluids));
         out.store("output", ItemStack.OPTIONAL_CODEC, output.getItem(0));
@@ -362,7 +370,8 @@ public class FarmAssemblerBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
-        target = AssemblyTarget.byId(in.getStringOr("target", AssemblyTarget.IRON_FARM.id()));
+        // Kept as saved even if nothing has that id now (a data pack taken off): putting the pack back brings the choice back
+        targetId = in.getStringOr("target", AssemblyTarget.IRON_FARM.id());
         materials = new ArrayList<>(in.read("materials", ItemStack.CODEC.listOf()).orElse(List.of()));
         fluids = new LinkedHashMap<>(in.read("fluids", FLUIDS_CODEC).orElse(Map.of()));
         output.setItem(0, in.read("output", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));

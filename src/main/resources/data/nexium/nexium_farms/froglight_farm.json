@@ -1,0 +1,26 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.frogs"
+      },
+      "count": 9,
+      "mob": "minecraft:frog"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.slimes"
+      },
+      "count": 9,
+      "mob": "minecraft:slime"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.glass"
+    },
+    "count": 576,
+    "tag": "c:glass_blocks",
+    "icon": "minecraft:glass"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "parts": [],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.logs"
+    },
+    "count": 576,
+    "tag": "minecraft:logs",
+    "icon": "minecraft:oak_log"
+  }
+}

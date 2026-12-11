@@ -1,0 +1,33 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.piglins"
+      },
+      "count": 2,
+      "mob": "minecraft:piglin"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.gold_ingots"
+      },
+      "count": 9,
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.planks"
+      },
+      "count": 16,
+      "tag": "minecraft:planks",
+      "icon": "minecraft:oak_planks"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.netherrack"
+    },
+    "count": 256,
+    "item": "minecraft:netherrack"
+  }
+}

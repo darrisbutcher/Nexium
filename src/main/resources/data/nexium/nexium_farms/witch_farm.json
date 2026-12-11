@@ -1,0 +1,18 @@
+{
+  "parts": [
+    {
+      "name": {
+        "translate": "message.nexium.farm_part.witches"
+      },
+      "count": 2,
+      "mob": "minecraft:witch"
+    }
+  ],
+  "filler": {
+    "name": {
+      "translate": "message.nexium.farm_part.mossy_cobblestone"
+    },
+    "count": 256,
+    "item": "minecraft:mossy_cobblestone"
+  }
+}
