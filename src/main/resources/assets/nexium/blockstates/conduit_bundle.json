@@ -4,12 +4,36 @@
       "when": {
         "OR": [
           {
-            "item_tier": "2"
+            "item_tier": "3"
           },
           {
-            "fluid_tier": "2"
+            "fluid_tier": "3"
           },
           {
+            "energy_tier": "3"
+          }
+        ]
+      },
+      "apply": {
+        "model": "nexium:block/conduit_hub_t3"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "item_tier": "2",
+            "fluid_tier": "0|1|2",
+            "energy_tier": "0|1|2"
+          },
+          {
+            "item_tier": "0|1",
+            "fluid_tier": "2",
+            "energy_tier": "0|1|2"
+          },
+          {
+            "item_tier": "0|1",
+            "fluid_tier": "0|1",
             "energy_tier": "2"
           }
         ]

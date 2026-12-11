@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NEN",
+    "EBE",
+    "NEN"
+  ],
+  "key": {
+    "N": "nexium:nexium_ingot",
+    "E": "minecraft:netherite_ingot",
+    "B": "minecraft:diamond_block"
+  },
+  "result": {
+    "id": "nexium:nexium_barrel_upgrade",
+    "count": 1
+  }
+}

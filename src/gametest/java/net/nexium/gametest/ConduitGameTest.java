@@ -42,6 +42,9 @@ public class ConduitGameTest {
         var state = h.getLevel().getBlockState(h.absolutePos(pos));
         h.assertValueEqual(state.getValue(ConduitBundleBlock.ITEM_TIER), 2, "item tier in block state");
         h.assertValueEqual(state.getValue(ConduitBundleBlock.FLUID_TIER), 2, "fluid tier in block state");
+        be.addConduit(ConduitType.ENERGY, 3);
+        state = h.getLevel().getBlockState(h.absolutePos(pos));
+        h.assertValueEqual(state.getValue(ConduitBundleBlock.ENERGY_TIER), 3, "and Tier 3 shows too");
         h.succeed();
     }
 

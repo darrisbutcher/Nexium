@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "nexium:block/nexium_barrel_top",
+    "side": "nexium:block/nexium_barrel_side",
+    "bottom": "nexium:block/nexium_barrel_bottom"
+  }
+}

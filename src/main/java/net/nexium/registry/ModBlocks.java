@@ -75,13 +75,15 @@ public final class ModBlocks {
     public static final ControllerSlaveBlock CONTROLLER_SLAVE = register("controller_slave", ControllerSlaveBlock::new, stone(), true);
 
     public static final FluidDrawerBlock FLUID_DRAWER_1X1 = register("fluid_drawer_1x1", p -> new FluidDrawerBlock(p, 1), glassy(), true);
-    /** Fluid Tanks: 16, 64 and 256 buckets of one fluid. Their items are the Fluid Tank items (they can scoop and pour). */
+    /** Fluid Tanks: 16, 64, 256 and 1,024 buckets of one fluid. Their items are the Fluid Tank items (they can scoop and pour). */
     public static final net.nexium.fluid.FluidTankBlock IRON_FLUID_TANK = register("iron_fluid_tank", p -> new net.nexium.fluid.FluidTankBlock(p, 1),
             glassy().mapColor(MapColor.METAL).requiresCorrectToolForDrops(), false);
     public static final net.nexium.fluid.FluidTankBlock GOLD_FLUID_TANK = register("gold_fluid_tank", p -> new net.nexium.fluid.FluidTankBlock(p, 2),
             glassy().mapColor(MapColor.GOLD).requiresCorrectToolForDrops(), false);
     public static final net.nexium.fluid.FluidTankBlock DIAMOND_FLUID_TANK = register("diamond_fluid_tank", p -> new net.nexium.fluid.FluidTankBlock(p, 3),
             glassy().mapColor(MapColor.DIAMOND).requiresCorrectToolForDrops(), false);
+    public static final net.nexium.fluid.FluidTankBlock NEXIUM_FLUID_TANK = register("nexium_fluid_tank", p -> new net.nexium.fluid.FluidTankBlock(p, 4),
+            glassy().mapColor(MapColor.EMERALD).requiresCorrectToolForDrops(), false);
     public static final LavaSpringBlock LAVA_SPRING = register("lava_spring", LavaSpringBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.FIRE).strength(5.0f, 1200.0f).sound(SoundType.STONE).lightLevel(s -> 15).requiresCorrectToolForDrops(), true);
     public static final FluidIntakeBlock FLUID_INTAKE = register("fluid_intake", FluidIntakeBlock::new, metal(), true);
@@ -110,9 +112,11 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(3.0f, 6.0f).sound(SoundType.NETHERITE_BLOCK)
                     .lightLevel(s -> 6).requiresCorrectToolForDrops(), true);
 
-    /** Makes Nexus Energy from daylight. */
-    public static final net.nexium.energy.SolarPanelBlock SOLAR_PANEL = register("solar_panel", net.nexium.energy.SolarPanelBlock::new,
+    /** Makes Nexus Energy from daylight: 30 NE/t, or 240 for the Nexium one. */
+    public static final net.nexium.energy.SolarPanelBlock SOLAR_PANEL = register("solar_panel", p -> new net.nexium.energy.SolarPanelBlock(p, 1),
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(3.0f, 6.0f).sound(SoundType.METAL).requiresCorrectToolForDrops(), true);
+    public static final net.nexium.energy.SolarPanelBlock NEXIUM_SOLAR_PANEL = register("nexium_solar_panel", p -> new net.nexium.energy.SolarPanelBlock(p, 2),
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(3.0f, 6.0f).sound(SoundType.METAL).requiresCorrectToolForDrops(), true);
     /** Burns lava into Nexus Energy: 80 NE/t at Tier 1, 320 at Tier 2 and 1,280 at Tier 3. */
     public static final net.nexium.energy.ThermalGeneratorBlock THERMAL_GENERATOR = register("thermal_generator", p -> new net.nexium.energy.ThermalGeneratorBlock(p, 1),
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f, 6.0f).sound(SoundType.METAL)
@@ -147,10 +151,14 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5f, 6.0f).sound(SoundType.METAL)
                     .lightLevel(s -> s.getValue(net.nexium.energy.NexusFurnaceBlock.LIT) ? 13 : 0).requiresCorrectToolForDrops(), true);
 
-    /** Burns furnace fuel into Nexus Energy. */
+    /** Burns furnace fuel into Nexus Energy: 40 NE/t, or 320 for the Nexium one (which burns fuel eight times as fast). */
     public static final net.nexium.energy.CombustionGeneratorBlock COMBUSTION_GENERATOR = register("combustion_generator",
-            net.nexium.energy.CombustionGeneratorBlock::new,
+            p -> new net.nexium.energy.CombustionGeneratorBlock(p, 1),
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f, 6.0f).sound(SoundType.METAL)
+                    .lightLevel(s -> s.getValue(net.nexium.energy.CombustionGeneratorBlock.LIT) ? 13 : 0).requiresCorrectToolForDrops(), true);
+    public static final net.nexium.energy.CombustionGeneratorBlock NEXIUM_COMBUSTION_GENERATOR = register("nexium_combustion_generator",
+            p -> new net.nexium.energy.CombustionGeneratorBlock(p, 2),
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(3.0f, 6.0f).sound(SoundType.METAL)
                     .lightLevel(s -> s.getValue(net.nexium.energy.CombustionGeneratorBlock.LIT) ? 13 : 0).requiresCorrectToolForDrops(), true);
 
     /** The top generator: nine Redstone Fuel Rods, ice for coolant. */

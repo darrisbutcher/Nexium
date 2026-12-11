@@ -307,14 +307,16 @@
         "cap_gold",
         "cap_diamond",
         "cap_emerald",
-        "cap_netherite"
+        "cap_netherite",
+        "cap_nexium"
       ],
       "items": [
         "nexium:iron_capacity_upgrade",
         "nexium:gold_capacity_upgrade",
         "nexium:diamond_capacity_upgrade",
         "nexium:emerald_capacity_upgrade",
-        "nexium:netherite_capacity_upgrade"
+        "nexium:netherite_capacity_upgrade",
+        "nexium:nexium_capacity_upgrade"
       ],
       "aliases": [
         "capacity upgrades",
@@ -380,12 +382,14 @@
       "recipes": [
         "iron_fluid_tank",
         "gold_fluid_tank",
-        "diamond_fluid_tank"
+        "diamond_fluid_tank",
+        "nexium_fluid_tank"
       ],
       "items": [
         "nexium:iron_fluid_tank",
         "nexium:gold_fluid_tank",
-        "nexium:diamond_fluid_tank"
+        "nexium:diamond_fluid_tank",
+        "nexium:nexium_fluid_tank"
       ],
       "aliases": [
         "Fluid Tank",
@@ -449,7 +453,8 @@
         "bar_gold",
         "bar_diamond",
         "bar_emerald",
-        "bar_netherite"
+        "bar_netherite",
+        "bar_nexium"
       ],
       "items": [
         "nexium:iron_barrel",
@@ -461,7 +466,9 @@
         "nexium:emerald_barrel",
         "nexium:emerald_barrel_upgrade",
         "nexium:netherite_barrel",
-        "nexium:netherite_barrel_upgrade"
+        "nexium:netherite_barrel_upgrade",
+        "nexium:nexium_barrel",
+        "nexium:nexium_barrel_upgrade"
       ],
       "aliases": [
         "barrel",
@@ -679,12 +686,16 @@
       "recipes": [
         "c_conduit",
         "c_upgrade",
-        "c_advanced"
+        "c_advanced",
+        "c_nexium_upgrade",
+        "c_nexium"
       ],
       "items": [
         "nexium:conduit",
         "nexium:advanced_conduit",
-        "nexium:advanced_conduit_upgrade"
+        "nexium:advanced_conduit_upgrade",
+        "nexium:nexium_conduit",
+        "nexium:nexium_conduit_upgrade"
       ],
       "aliases": [
         "conduit",
@@ -694,6 +705,8 @@
         "Fluid Conduit",
         "Energy Conduit",
         "Advanced Conduit Upgrade",
+        "Nexium Conduit Upgrade",
+        "Tier 3 conduit",
         "Ender conduits"
       ],
       "see": [
@@ -2442,6 +2455,8 @@
         "combustion_generator",
         "nexus_furnace",
         "solar_panel",
+        "nexium_solar_panel",
+        "nexium_combustion_generator",
         "thermal_generator",
         "advanced_thermal_generator",
         "nexium_thermal_generator",
@@ -2467,6 +2482,8 @@
         "nexium:conduit",
         "nexium:advanced_conduit_upgrade",
         "nexium:solar_panel",
+        "nexium:nexium_solar_panel",
+        "nexium:nexium_combustion_generator",
         "nexium:power_meter",
         "nexium:thermal_generator",
         "nexium:advanced_thermal_generator",

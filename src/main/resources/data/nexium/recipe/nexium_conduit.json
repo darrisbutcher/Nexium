@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AAA",
+    "AUA",
+    "AAA"
+  ],
+  "key": {
+    "A": "nexium:advanced_conduit",
+    "U": "nexium:nexium_conduit_upgrade"
+  },
+  "result": {
+    "id": "nexium:nexium_conduit",
+    "count": 8
+  }
+}

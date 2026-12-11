@@ -35,13 +35,13 @@ public class CombustionGeneratorScreen extends AbstractContainerScreen<Combustio
     protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         g.text(font, title, titleLabelX, titleLabelY, TEXT, false);
         g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXT, false);
-        g.text(font, Component.translatable("screen.nexium.generator.stored", number(menu.energy()), number(CombustionGeneratorBlockEntity.CAPACITY)),
+        g.text(font, Component.translatable("screen.nexium.generator.stored", number(menu.energy()), number(CombustionGeneratorBlockEntity.capacity(menu.tier()))),
                 BAR_X, BAR_Y + BAR_H + 4, TEXT, false);
-        boolean full = menu.energy() >= CombustionGeneratorBlockEntity.CAPACITY;
+        boolean full = menu.energy() >= CombustionGeneratorBlockEntity.capacity(menu.tier());
         Component status = menu.burn() > 0 && full
                 ? Component.translatable("screen.nexium.generator.burning_full")
                 : menu.burn() > 0
-                ? Component.translatable("screen.nexium.generator.making", CombustionGeneratorBlockEntity.OUTPUT)
+                ? Component.translatable("screen.nexium.generator.making", CombustionGeneratorBlockEntity.output(menu.tier()))
                 : full
                 ? Component.translatable("screen.nexium.generator.full")
                 : Component.translatable("screen.nexium.generator.no_fuel");
@@ -73,7 +73,7 @@ public class CombustionGeneratorScreen extends AbstractContainerScreen<Combustio
         int bx = leftPos + BAR_X, by = topPos + BAR_Y;
         g.fill(bx - 1, by - 1, bx + BAR_W + 1, by + BAR_H + 1, SLOT_DARK);
         g.fill(bx, by, bx + BAR_W, by + BAR_H, SLOT_FILL);
-        int full = Math.round(BAR_W * Math.min(1.0F, (float) menu.energy() / CombustionGeneratorBlockEntity.CAPACITY));
+        int full = Math.round(BAR_W * Math.min(1.0F, (float) menu.energy() / CombustionGeneratorBlockEntity.capacity(menu.tier())));
         if (full > 0) {
             g.fill(bx, by, bx + full, by + BAR_H, ENERGY);
             g.fill(bx, by, bx + full, by + 2, ENERGY_TOP);
@@ -85,7 +85,7 @@ public class CombustionGeneratorScreen extends AbstractContainerScreen<Combustio
         super.extractTooltip(g, mouseX, mouseY);
         if (isHovering(BAR_X, BAR_Y, BAR_W, BAR_H, mouseX, mouseY)) {
             net.nexium.client.Tooltips.show(g, font, List.of(
-                    Component.translatable("screen.nexium.generator.stored", number(menu.energy()), number(CombustionGeneratorBlockEntity.CAPACITY)),
+                    Component.translatable("screen.nexium.generator.stored", number(menu.energy()), number(CombustionGeneratorBlockEntity.capacity(menu.tier()))),
                     Component.translatable("screen.nexium.generator.tooltip").withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
         }
     }

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NUN",
+    "UEU",
+    "NUN"
+  ],
+  "key": {
+    "N": "nexium:nexium_ingot",
+    "U": "nexium:advanced_conduit_upgrade",
+    "E": "minecraft:ender_eye"
+  },
+  "result": {
+    "id": "nexium:nexium_conduit_upgrade",
+    "count": 2
+  }
+}

@@ -39,14 +39,14 @@ public class FluidTankGameTest {
 
     @GameTest
     public void tanksHoldTheirBucketsOfOneFluid(GameTestHelper h) {
-        var blocks = new net.minecraft.world.level.block.Block[]{ModBlocks.IRON_FLUID_TANK, ModBlocks.GOLD_FLUID_TANK, ModBlocks.DIAMOND_FLUID_TANK};
-        long[] buckets = {16, 64, 256};
-        for (int t = 0; t < 3; t++) {
+        var blocks = new net.minecraft.world.level.block.Block[]{ModBlocks.IRON_FLUID_TANK, ModBlocks.GOLD_FLUID_TANK, ModBlocks.DIAMOND_FLUID_TANK, ModBlocks.NEXIUM_FLUID_TANK};
+        long[] buckets = {16, 64, 256, 1024};
+        for (int t = 0; t < blocks.length; t++) {
             h.setBlock(POS, Blocks.AIR);
             h.setBlock(POS, blocks[t]);
             FluidTankBlockEntity be = h.getBlockEntity(POS, FluidTankBlockEntity.class);
             h.assertValueEqual(be.capacity(), buckets[t] * FluidConstants.BUCKET, "capacity of tier " + (t + 1));
-            h.assertValueEqual(insert(be, WATER, 1000 * FluidConstants.BUCKET), buckets[t] * FluidConstants.BUCKET, "fills to the top");
+            h.assertValueEqual(insert(be, WATER, 2000 * FluidConstants.BUCKET), buckets[t] * FluidConstants.BUCKET, "fills to the top");
             h.assertValueEqual(insert(be, LAVA, FluidConstants.BUCKET), 0L, "and takes no second fluid");
         }
         h.succeed();

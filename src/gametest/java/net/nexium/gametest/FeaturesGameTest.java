@@ -152,7 +152,7 @@ public class FeaturesGameTest {
         net.minecraft.server.level.ServerLevel level = h.getLevel();
         BlockPos abs = h.absolutePos(pos);
         h.assertTrue(!ModItems.BARREL_UPGRADES.get(BarrelTier.GOLD).apply(level, abs), "gold can't skip iron");
-        int[] expected = {45, 66, 84, 102, 120};
+        int[] expected = {45, 66, 84, 102, 120, 138};
         for (BarrelTier tier : BarrelTier.values()) {
             h.assertTrue(ModItems.BARREL_UPGRADES.get(tier).apply(level, abs), tier + " upgrade applies");
             TieredBarrelBlockEntity be = h.getBlockEntity(pos, TieredBarrelBlockEntity.class);
@@ -245,6 +245,23 @@ public class FeaturesGameTest {
         be.tryInstall(new ItemStack(ModItems.NETHERITE_UPGRADE));
         h.assertValueEqual(be.capacityMultiplier(), 112, "three netherite + emerald, no cap");
         h.assertValueEqual(be.slot(0).capacity(), 54L * 64 * 112, "a 1x1 drawer then holds 112 x 54 stacks");
+        h.succeed();
+    }
+
+    @GameTest
+    public void aNexiumCapacityUpgradeIsTheBiggest(GameTestHelper h) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        h.setBlock(pos, ModBlocks.DRAWERS.get(DrawerWood.OAK)[0]);
+        DrawerBlockEntity be = h.getBlockEntity(pos, DrawerBlockEntity.class);
+        be.tryInstall(new ItemStack(ModItems.NEXIUM_UPGRADE));
+        h.assertValueEqual(be.capacityMultiplier(), 64, "one Nexium upgrade is x64, twice the Netherite one");
+        be.tryInstall(new ItemStack(ModItems.NETHERITE_UPGRADE));
+        h.assertValueEqual(be.capacityMultiplier(), 96, "Nexium + Netherite");
+        be.tryInstall(new ItemStack(ModItems.NEXIUM_UPGRADE));
+        be.tryInstall(new ItemStack(ModItems.NEXIUM_UPGRADE));
+        h.assertValueEqual(be.capacityMultiplier(), 224, "three Nexium and a Netherite fill the four capacity slots");
+        h.assertValueEqual(be.slot(0).capacity(), 54L * 64 * 224, "a 1x1 drawer then holds 224 x 54 stacks");
+        h.assertTrue(ModItems.NEXIUM_UPGRADE.multiplier() == 2 * ModItems.NETHERITE_UPGRADE.multiplier(), "each tier doubles the one below");
         h.succeed();
     }
 

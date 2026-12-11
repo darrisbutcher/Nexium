@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NGN",
+    "GTG",
+    "NGN"
+  ],
+  "key": {
+    "N": "nexium:nexium_ingot",
+    "G": "minecraft:glass",
+    "T": "nexium:diamond_fluid_tank"
+  },
+  "result": {
+    "id": "nexium:nexium_fluid_tank"
+  }
+}

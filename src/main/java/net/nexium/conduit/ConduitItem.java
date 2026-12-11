@@ -16,8 +16,9 @@ import net.nexium.registry.ModBlocks;
 /**
  * The Conduit: one item that carries items, fluids and Nexus Energy together. It places a Tier 1 conduit that has all three; the Advanced
  * Conduit places a Tier 2 one (it is made from eight Conduits around an {@link ConduitUpgradeItem Advanced Conduit Upgrade}), and the
- * upgrade used on a placed conduit makes it Tier 2 too. Used on a conduit from before the three became one (which can have only some
- * of them), it adds the ones that are missing.
+ * upgrade used on a placed conduit makes it Tier 2 too. The Nexium Conduit places Tier 3 (eight Advanced Conduits around a Nexium
+ * Conduit Upgrade, which raises a placed Tier 2 conduit to Tier 3). Used on a conduit from before the three became one (which can have
+ * only some of them), it adds the ones that are missing.
  */
 public class ConduitItem extends Item {
     private final int tier;
@@ -36,7 +37,9 @@ public class ConduitItem extends Item {
     /** Fills in what this item gives a conduit: every missing type, at this item's tier. */
     public boolean fill(ConduitBundleBlockEntity be) {
         boolean added = complete(be);
-        if (tier >= 2 && ConduitUpgradeItem.upgrade(be)) added = true;
+        for (int step = 2; step <= tier; step++) {
+            if (ConduitUpgradeItem.upgrade(be, step)) added = true;
+        }
         return added;
     }
 

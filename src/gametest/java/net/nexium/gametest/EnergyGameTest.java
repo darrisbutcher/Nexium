@@ -60,6 +60,48 @@ public class EnergyGameTest {
         h.succeed();
     }
 
+    @GameTest(environment = EssentialsEnvironment.ID)
+    public void theNexiumGeneratorDoesTheWorkOfEightAndBurnsEightTimesAsFast(GameTestHelper h) {
+        h.setBlock(GENERATOR, ModBlocks.NEXIUM_COMBUSTION_GENERATOR);
+        CombustionGeneratorBlockEntity g = h.getBlockEntity(GENERATOR, CombustionGeneratorBlockEntity.class);
+        h.assertValueEqual(g.tier(), 2, "it is Tier 2");
+        h.assertValueEqual(CombustionGeneratorBlockEntity.output(2), 320, "320 NE a tick");
+        h.assertValueEqual(CombustionGeneratorBlockEntity.output(2), 8 * CombustionGeneratorBlockEntity.OUTPUT, "eight Combustion Generators");
+        h.assertValueEqual(g.energy().capacity(), 160_000L, "and eight times the buffer");
+        h.assertValueEqual(CombustionGeneratorBlockEntity.burnTicksFor(1, 1600), 1600, "coal burns 80 seconds on Tier 1");
+        h.assertValueEqual(CombustionGeneratorBlockEntity.burnTicksFor(2, 1600), 200, "and 10 seconds on Tier 2");
+        h.assertValueEqual(CombustionGeneratorBlockEntity.burnTicksFor(2, 1), 1, "never less than a tick");
+        h.assertValueEqual(CombustionGeneratorBlockEntity.burnTicksFor(2, 0), 0, "and what does not burn stays 0");
+        g.setItem(0, new ItemStack(Items.COAL, 2));
+        tick(h, g, 10);
+        h.assertValueEqual(g.energy().stored(), 3_200L, "320 NE a tick");
+        h.assertValueEqual(g.getItem(0).getCount(), 1, "one piece burning");
+        tick(h, g, 190);
+        h.assertValueEqual(g.energy().stored(), 64_000L, "a whole piece of coal still gives 64,000 NE");
+        h.assertValueEqual(g.getItem(0).getCount(), 1, "the second piece is still waiting after 200 ticks");
+        tick(h, g, 1);
+        h.assertTrue(g.getItem(0).isEmpty(), "and is lit on the next tick");
+        h.assertTrue(h.getBlockState(GENERATOR).getValue(CombustionGeneratorBlock.LIT), "lit while it burns");
+        // It lights a piece only when a whole tick of its output fits
+        h.setBlock(GENERATOR, net.minecraft.world.level.block.Blocks.AIR);
+        h.setBlock(GENERATOR, ModBlocks.NEXIUM_COMBUSTION_GENERATOR);
+        CombustionGeneratorBlockEntity fresh = h.getBlockEntity(GENERATOR, CombustionGeneratorBlockEntity.class);
+        fresh.setItem(0, new ItemStack(Items.COAL, 1));
+        fresh.energy().set(fresh.energy().capacity() - 319);
+        tick(h, fresh, 5);
+        h.assertValueEqual(fresh.getItem(0).getCount(), 1, "room for 319 NE is not a whole tick of 320: nothing is lit");
+        fresh.energy().set(fresh.energy().capacity() - 320);
+        tick(h, fresh, 1);
+        h.assertTrue(fresh.getItem(0).isEmpty(), "room for 320 NE: the piece is lit");
+        // Full: it finishes the piece that is burning and never lights the next
+        fresh.energy().set(fresh.energy().capacity());
+        fresh.setItem(0, new ItemStack(Items.COAL, 1));
+        tick(h, fresh, 400);
+        h.assertValueEqual(fresh.getItem(0).getCount(), 1, "the next piece is kept while it is full");
+        h.assertTrue(!fresh.isBurning(), "and it goes out");
+        h.succeed();
+    }
+
     @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 100)
     public void aFarmBesideTheGeneratorRuns(GameTestHelper h) {
         CombustionGeneratorBlockEntity g = generator(h);
@@ -123,6 +165,30 @@ public class EnergyGameTest {
         h.assertValueEqual(panel.energy().stored(), expected, "what the rule says");
         h.assertTrue(expected == 0 || expected == 30 || expected == 8, "0, 8 or 30");
         // Under a roof it makes nothing
+        panel.energy().set(0);
+        h.setBlock(pos.above(), net.minecraft.world.level.block.Blocks.STONE);
+        net.nexium.energy.SolarPanelBlockEntity.serverTick(level, abs, h.getBlockState(pos), panel);
+        h.assertValueEqual(panel.energy().stored(), 0L, "nothing under a roof");
+        h.succeed();
+    }
+
+    @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 40)
+    public void theNexiumSolarPanelDoesTheWorkOfEight(GameTestHelper h) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        h.setBlock(pos, ModBlocks.NEXIUM_SOLAR_PANEL);
+        net.nexium.energy.SolarPanelBlockEntity panel = h.getBlockEntity(pos, net.nexium.energy.SolarPanelBlockEntity.class);
+        h.assertValueEqual(panel.tier(), 2, "it is Tier 2");
+        h.assertValueEqual(net.nexium.energy.SolarPanelBlockEntity.fullOutput(2), 240, "240 NE a tick");
+        h.assertValueEqual(net.nexium.energy.SolarPanelBlockEntity.fullOutput(2), 8 * net.nexium.energy.SolarPanelBlockEntity.fullOutput(1), "eight Solar Panels");
+        h.assertValueEqual(net.nexium.energy.SolarPanelBlockEntity.rainOutput(2), 60, "60 NE a tick in rain");
+        h.assertValueEqual(panel.energy().capacity(), 40_000L, "it stores 40,000 NE");
+        var level = h.getLevel();
+        BlockPos abs = h.absolutePos(pos);
+        long expected = net.nexium.energy.SolarPanelBlockEntity.output(level, abs, 2);
+        net.nexium.energy.SolarPanelBlockEntity.serverTick(level, abs, h.getBlockState(pos), panel);
+        // Whether it is day depends on when the test world runs, so the output is checked against the same rule
+        h.assertValueEqual(panel.energy().stored(), expected, "what the rule says");
+        h.assertTrue(expected == 0 || expected == 240 || expected == 60, "0, 60 or 240");
         panel.energy().set(0);
         h.setBlock(pos.above(), net.minecraft.world.level.block.Blocks.STONE);
         net.nexium.energy.SolarPanelBlockEntity.serverTick(level, abs, h.getBlockState(pos), panel);
@@ -580,6 +646,32 @@ public class EnergyGameTest {
         netTick(h, c);
         h.assertValueEqual(battery.energy().stored(), 50_000L, "50,000 NE in one tick on Tier 2");
         h.assertValueEqual(reactor.energy().stored(), 900_000L - 50_000L, "taken from the reactor");
+        h.succeed();
+    }
+
+    /** A Nexium Thermal Generator with plenty stored on one side of a Tier 3 conduit and a Diamond Battery on the other: one tick moves a million. */
+    @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 40)
+    public void aTierThreeConduitMovesAMillionEnergyATickAndHoldsFourMillion(GameTestHelper h) {
+        h.assertValueEqual(ConduitBundleBlockEntity.ENERGY_TIER_3, 1_000_000L, "Tier 3 moves 1,000,000 NE a tick");
+        h.assertValueEqual(ConduitBundleBlockEntity.energyRate(1), 2_500L, "the rate by tier: Tier 1");
+        h.assertValueEqual(ConduitBundleBlockEntity.energyRate(2), 50_000L, "Tier 2");
+        h.assertValueEqual(ConduitBundleBlockEntity.energyRate(3), 1_000_000L, "and Tier 3");
+        h.assertValueEqual(net.nexium.conduit.EnergyNetwork.CAPACITY_TIER_3, 4_000_000L, "a Tier 3 segment holds 4,000,000");
+        BlockPos conduit = new BlockPos(3, 2, 3);
+        h.setBlock(conduit, ModBlocks.CONDUIT_BUNDLE);
+        ConduitBundleBlockEntity c = h.getBlockEntity(conduit, ConduitBundleBlockEntity.class);
+        c.addConduit(ConduitType.ENERGY, 3);
+        h.assertValueEqual(c.energyCapacity(), 4_000_000L, "one Tier 3 conduit holds 4,000,000");
+        h.setBlock(conduit.west(), ModBlocks.NEXIUM_THERMAL_GENERATOR);
+        var generator = h.getBlockEntity(conduit.west(), net.nexium.energy.ThermalGeneratorBlockEntity.class);
+        h.setBlock(conduit.east(), ModBlocks.DIAMOND_BATTERY);
+        var battery = h.getBlockEntity(conduit.east(), net.nexium.energy.BatteryBlockEntity.class);
+        generator.energy().set(1_280_000);
+        battery.energy().set(0);
+        nextTick(h);
+        netTick(h, c);
+        h.assertValueEqual(battery.energy().stored(), 1_000_000L, "1,000,000 NE in one tick on Tier 3");
+        h.assertValueEqual(generator.energy().stored(), 280_000L, "taken from the generator");
         h.succeed();
     }
 

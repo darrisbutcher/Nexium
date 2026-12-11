@@ -22,15 +22,20 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Combustion Generator, the first way to make Nexus Energy: it burns wood, charcoal, coal or any other furnace fuel
- * and gives 20 NE a tick to the machines and Energy Conduits touching it.
+ * and gives 40 NE a tick to the machines and Energy Conduits touching it. The Nexium Combustion Generator (Tier 2) makes 320.
  */
 public class CombustionGeneratorBlock extends BaseEntityBlock {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
-    public CombustionGeneratorBlock(Properties properties) {
+    private final int tier;
+
+    public CombustionGeneratorBlock(Properties properties, int tier) {
         super(properties);
+        this.tier = tier;
         registerDefaultState(stateDefinition.any().setValue(LIT, false));
     }
+
+    public int tier() { return tier; }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

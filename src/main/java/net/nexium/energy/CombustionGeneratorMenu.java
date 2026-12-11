@@ -23,19 +23,22 @@ public class CombustionGeneratorMenu extends AbstractContainerMenu {
 
     private final Container container;
     private final ContainerData data;
+    private final int tier;
 
     /** Client side. */
     public CombustionGeneratorMenu(int id, Inventory inventory, BlockPos pos) {
-        this(id, inventory, new SimpleContainer(1), null);
+        this(id, inventory, new SimpleContainer(1), null,
+                inventory.player.level().getBlockState(pos).getBlock() instanceof CombustionGeneratorBlock block ? block.tier() : 1);
     }
 
     /** Server side. */
     public CombustionGeneratorMenu(int id, Inventory inventory, CombustionGeneratorBlockEntity generator) {
-        this(id, inventory, generator, generator);
+        this(id, inventory, generator, generator, generator.tier());
     }
 
-    private CombustionGeneratorMenu(int id, Inventory inventory, Container container, @Nullable CombustionGeneratorBlockEntity generator) {
+    private CombustionGeneratorMenu(int id, Inventory inventory, Container container, @Nullable CombustionGeneratorBlockEntity generator, int tier) {
         super(ModMenus.COMBUSTION_GENERATOR, id);
+        this.tier = tier;
         this.container = container;
         container.startOpen(inventory.player);
         addSlot(new Slot(container, 0, FUEL_X, FUEL_Y) {
@@ -69,6 +72,9 @@ public class CombustionGeneratorMenu extends AbstractContainerMenu {
         };
         addDataSlots(data);
     }
+
+    /** 1 for the Combustion Generator, 2 for the Nexium one. */
+    public int tier() { return tier; }
 
     /** How much of the burning piece is left, 0 to 1 (0 when nothing burns). */
     public float burn() { return data.get(D_BURN) / 1000.0F; }

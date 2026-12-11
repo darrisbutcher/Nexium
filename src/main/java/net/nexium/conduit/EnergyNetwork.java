@@ -20,7 +20,7 @@ import java.util.Set;
 
 /**
  * The energy of a run of touching Energy Conduits, shared like Mekanism's cable networks: every conduit adds to one pool
- * (a Tier 1 segment holds {@value #CAPACITY_TIER_1} NE, a Tier 2 segment {@value #CAPACITY_TIER_2}) and the pool, not the
+ * (a Tier 1 segment holds {@value #CAPACITY_TIER_1} NE, a Tier 2 segment {@value #CAPACITY_TIER_2}, a Tier 3 one {@value #CAPACITY_TIER_3}) and the pool, not the
  * individual conduit, is what generators fill and machines draw from. The energy is kept in the conduits themselves, so it
  * survives the run being cut or joined; breaking a conduit loses its share.
  *
@@ -30,7 +30,7 @@ import java.util.Set;
  * so a Battery neither starves a machine nor drains itself into the pool for nothing.
  */
 public final class EnergyNetwork {
-    public static final long CAPACITY_TIER_1 = 10_000, CAPACITY_TIER_2 = 200_000;
+    public static final long CAPACITY_TIER_1 = 10_000, CAPACITY_TIER_2 = 200_000, CAPACITY_TIER_3 = 4_000_000;
 
     private static final int MAX_MEMBERS = 4096;
 
@@ -305,7 +305,7 @@ public final class EnergyNetwork {
         for (ConduitBundleBlockEntity m : members) {
             if (m.isRemoved()) continue;
             boolean powered = level.hasNeighborSignal(m.getBlockPos());
-            long rate = m.tier(ConduitType.ENERGY) >= 2 ? ConduitBundleBlockEntity.ENERGY_TIER_2 : ConduitBundleBlockEntity.ENERGY_TIER_1;
+            long rate = ConduitBundleBlockEntity.energyRate(m.tier(ConduitType.ENERGY));
             for (Direction d : Direction.values()) {
                 BlockPos next = m.getBlockPos().relative(d);
                 if (level.getBlockEntity(next) instanceof ConduitBundleBlockEntity || !m.connectsTo(ConduitType.ENERGY, d)) continue;

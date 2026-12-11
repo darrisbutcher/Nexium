@@ -13,11 +13,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.nexium.registry.ModBlockEntities;
 import org.jspecify.annotations.Nullable;
 
-/** The Solar Panel: 30 NE a tick by day with open sky above it (8 in rain), nothing at night. Costs nothing to run. */
+/**
+ * The Solar Panel: 30 NE a tick by day with open sky above it (8 in rain), nothing at night. Costs nothing to run. The
+ * Nexium Solar Panel (Tier 2) makes 240 (60 in rain).
+ */
 public class SolarPanelBlock extends BaseEntityBlock {
-    public SolarPanelBlock(Properties properties) {
+    private final int tier;
+
+    public SolarPanelBlock(Properties properties, int tier) {
         super(properties);
+        this.tier = tier;
     }
+
+    public int tier() { return tier; }
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {

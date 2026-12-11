@@ -45,13 +45,14 @@ public final class ModItems {
     public static final CapacityUpgradeItem DIAMOND_UPGRADE = register("diamond_capacity_upgrade", p -> new CapacityUpgradeItem(p, 8), new Item.Properties());
     public static final CapacityUpgradeItem EMERALD_UPGRADE = register("emerald_capacity_upgrade", p -> new CapacityUpgradeItem(p, 16), new Item.Properties());
     public static final CapacityUpgradeItem NETHERITE_UPGRADE = register("netherite_capacity_upgrade", p -> new CapacityUpgradeItem(p, 32), new Item.Properties().fireResistant());
+    public static final CapacityUpgradeItem NEXIUM_UPGRADE = register("nexium_capacity_upgrade", p -> new CapacityUpgradeItem(p, 64), new Item.Properties().fireResistant());
     /** Barrel upgrades, one per tier. */
     public static final java.util.Map<BarrelTier, BarrelUpgradeItem> BARREL_UPGRADES = new java.util.EnumMap<>(BarrelTier.class);
 
     static {
         for (BarrelTier tier : BarrelTier.values()) {
             BARREL_UPGRADES.put(tier, register(tier.id() + "_barrel_upgrade", p -> new BarrelUpgradeItem(p, tier),
-                    tier == BarrelTier.NETHERITE ? new Item.Properties().fireResistant() : new Item.Properties()));
+                    tier.ordinal() >= BarrelTier.NETHERITE.ordinal() ? new Item.Properties().fireResistant() : new Item.Properties()));
         }
     }
 
@@ -73,6 +74,11 @@ public final class ModItems {
     /** Makes a placed conduit Tier 2. */
     public static final net.nexium.conduit.ConduitUpgradeItem ADVANCED_CONDUIT_UPGRADE = register("advanced_conduit_upgrade",
             net.nexium.conduit.ConduitUpgradeItem::new, new Item.Properties());
+    /** The Tier 3 conduit: eight Advanced Conduits around a Nexium Conduit Upgrade make eight. */
+    public static final ConduitItem NEXIUM_CONDUIT = register("nexium_conduit", p -> new ConduitItem(p, 3), new Item.Properties().fireResistant());
+    /** Makes a placed Tier 2 conduit Tier 3. */
+    public static final net.nexium.conduit.ConduitUpgradeItem NEXIUM_CONDUIT_UPGRADE = register("nexium_conduit_upgrade",
+            p -> new net.nexium.conduit.ConduitUpgradeItem(p, 3), new Item.Properties().fireResistant());
     // The six conduits from before the Conduit became one item: not in the creative tab, converted when carried
     public static final LegacyConduitItem ITEM_CONDUIT = legacy("item_conduit", ConduitType.ITEM, 1);
     public static final LegacyConduitItem ENDER_ITEM_CONDUIT = legacy("ender_item_conduit", ConduitType.ITEM, 2);
@@ -191,13 +197,15 @@ public final class ModItems {
         if (tier == net.nexium.jetpack.JetpackTier.NEXIUM) props.fireResistant();
         return register(name, p -> new net.nexium.jetpack.JetpackItem(p, tier), props);
     }
-    /** The Fluid Tanks (16, 64 and 256 buckets): blocks, and big buckets in the hand. */
+    /** The Fluid Tanks (16, 64, 256 and 1,024 buckets): blocks, and big buckets in the hand. */
     public static final net.nexium.fluid.FluidTankItem IRON_FLUID_TANK = register("iron_fluid_tank",
             p -> new net.nexium.fluid.FluidTankItem(ModBlocks.IRON_FLUID_TANK, p, 1), new Item.Properties().useBlockDescriptionPrefix());
     public static final net.nexium.fluid.FluidTankItem GOLD_FLUID_TANK = register("gold_fluid_tank",
             p -> new net.nexium.fluid.FluidTankItem(ModBlocks.GOLD_FLUID_TANK, p, 2), new Item.Properties().useBlockDescriptionPrefix());
     public static final net.nexium.fluid.FluidTankItem DIAMOND_FLUID_TANK = register("diamond_fluid_tank",
             p -> new net.nexium.fluid.FluidTankItem(ModBlocks.DIAMOND_FLUID_TANK, p, 3), new Item.Properties().useBlockDescriptionPrefix());
+    public static final net.nexium.fluid.FluidTankItem NEXIUM_FLUID_TANK = register("nexium_fluid_tank",
+            p -> new net.nexium.fluid.FluidTankItem(ModBlocks.NEXIUM_FLUID_TANK, p, 4), new Item.Properties().useBlockDescriptionPrefix().fireResistant());
     /** A ninth of a diamond: what worn diamond tools and armor smelt down to. */
     public static final Item DIAMOND_NUGGET = register("diamond_nugget", Item::new, new Item.Properties());
     /** A ninth of a Nexium Ingot: the centre of a Redstone Fuel Rod. */

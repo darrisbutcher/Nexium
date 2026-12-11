@@ -25,7 +25,7 @@ import net.nexium.registry.ModBlockEntities;
 import net.nexium.util.ComparatorReadable;
 import org.jspecify.annotations.Nullable;
 
-/** The Fluid Tank, in three tiers (16, 64 and 256 buckets): a glass-fronted tank that holds one fluid and keeps it when broken. */
+/** The Fluid Tank, in four tiers (16, 64, 256 and 1,024 buckets): a glass-fronted tank that holds one fluid and keeps it when broken. */
 public class FluidTankBlock extends BaseEntityBlock {
     private final int tier;
 

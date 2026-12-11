@@ -58,10 +58,10 @@ public final class ModBlockEntities {
             new BlockEntityType<>(net.nexium.disk.DiskDriveBlockEntity::new, Set.of(ModBlocks.DISK_DRIVE)));
 
     public static final BlockEntityType<net.nexium.energy.SolarPanelBlockEntity> SOLAR_PANEL = register("solar_panel",
-            new BlockEntityType<>(net.nexium.energy.SolarPanelBlockEntity::new, Set.of(ModBlocks.SOLAR_PANEL)));
+            new BlockEntityType<>(net.nexium.energy.SolarPanelBlockEntity::new, Set.of(ModBlocks.SOLAR_PANEL, ModBlocks.NEXIUM_SOLAR_PANEL)));
     public static final BlockEntityType<net.nexium.fluid.FluidTankBlockEntity> FLUID_TANK = register("fluid_tank",
             new BlockEntityType<>(net.nexium.fluid.FluidTankBlockEntity::new,
-                    Set.of(ModBlocks.IRON_FLUID_TANK, ModBlocks.GOLD_FLUID_TANK, ModBlocks.DIAMOND_FLUID_TANK)));
+                    Set.of(ModBlocks.IRON_FLUID_TANK, ModBlocks.GOLD_FLUID_TANK, ModBlocks.DIAMOND_FLUID_TANK, ModBlocks.NEXIUM_FLUID_TANK)));
     public static final BlockEntityType<net.nexium.energy.ThermalGeneratorBlockEntity> THERMAL_GENERATOR = register("thermal_generator",
             new BlockEntityType<>(net.nexium.energy.ThermalGeneratorBlockEntity::new,
                     Set.of(ModBlocks.THERMAL_GENERATOR, ModBlocks.ADVANCED_THERMAL_GENERATOR, ModBlocks.NEXIUM_THERMAL_GENERATOR)));
@@ -78,7 +78,7 @@ public final class ModBlockEntities {
     public static final BlockEntityType<net.nexium.energy.NexusFurnaceBlockEntity> NEXUS_FURNACE = register("nexus_furnace",
             new BlockEntityType<>(net.nexium.energy.NexusFurnaceBlockEntity::new, Set.of(ModBlocks.NEXUS_FURNACE)));
     public static final BlockEntityType<net.nexium.energy.CombustionGeneratorBlockEntity> COMBUSTION_GENERATOR = register("combustion_generator",
-            new BlockEntityType<>(net.nexium.energy.CombustionGeneratorBlockEntity::new, Set.of(ModBlocks.COMBUSTION_GENERATOR)));
+            new BlockEntityType<>(net.nexium.energy.CombustionGeneratorBlockEntity::new, Set.of(ModBlocks.COMBUSTION_GENERATOR, ModBlocks.NEXIUM_COMBUSTION_GENERATOR)));
 
     public static final BlockEntityType<FreezerBlockEntity> FREEZER = register("freezer",
             new BlockEntityType<>(FreezerBlockEntity::new, Set.of(ModBlocks.FREEZER)));

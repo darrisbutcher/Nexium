@@ -35,7 +35,7 @@ public class FluidTankClientTest implements FabricClientGameTest {
                 var level = server.overworld();
                 BlockPos c = player.blockPosition().offset(-3, 0, 5);
                 at[0] = c;
-                var blocks = new net.minecraft.world.level.block.Block[]{ModBlocks.IRON_FLUID_TANK, ModBlocks.GOLD_FLUID_TANK, ModBlocks.DIAMOND_FLUID_TANK, ModBlocks.IRON_FLUID_TANK};
+                var blocks = new net.minecraft.world.level.block.Block[]{ModBlocks.IRON_FLUID_TANK, ModBlocks.GOLD_FLUID_TANK, ModBlocks.DIAMOND_FLUID_TANK, ModBlocks.NEXIUM_FLUID_TANK};
                 var fluids = new net.minecraft.world.level.material.Fluid[]{Fluids.WATER, Fluids.LAVA, Fluids.WATER, Fluids.LAVA};
                 double[] fill = {1.0, 0.6, 0.3, 0.9};
                 for (int i = 0; i < 4; i++) {

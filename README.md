@@ -55,7 +55,7 @@ test starting at i (CI runs five shares side by side with `0/5` to `4/5`, on pul
 * A **comparator** reads how full a drawer is, like a chest: 0 when empty, 15 when full. A drawer with 2 or 4 sections
   reads their average. Fluid and Compacting Drawers do the same.
 * Right-click with an upgrade to install it; right-click the side or top with an empty hand to see or remove
-  upgrades. Capacity upgrades add together: Iron x2, Gold x4, Diamond x8, Emerald x16, Netherite x32. A higher
+  upgrades. Capacity upgrades add together: Iron x2, Gold x4, Diamond x8, Emerald x16, Netherite x32, Nexium x64. A higher
   capacity upgrade swaps out the weakest one. The **Void Upgrade** destroys overflow and has a slot of its own (the fifth, set apart and
   framed in purple), so it never takes a capacity slot; a Void Upgrade from an older drawer moves into it. The **Drawer Key** (`SGS / GTG / SGS`:
   sticks, gold nuggets, a tripwire hook) locks a drawer: right-click any drawer, compacting drawer or fluid drawer with it to lock it
@@ -70,7 +70,7 @@ test starting at i (CI runs five shares side by side with `0/5` to `4/5`, on pul
   Slave** extends the reach, and slaves can chain.
 
 ### Barrels
-**Iron, Gold, Diamond, Emerald and Netherite Barrels** hold 45, 66, 84, 102 and 120 slots. Right-click a barrel with
+**Iron, Gold, Diamond, Emerald, Netherite and Nexium Barrels** hold 45, 66, 84, 102, 120 and 138 slots. Right-click a barrel with
 the matching **Barrel Upgrade** to upgrade it in place (Iron upgrades a vanilla barrel, Gold an Iron Barrel, and so
 on). What is inside stays inside.
 
@@ -159,9 +159,9 @@ dimension, as long as the terminal's chunk is loaded. A **Dimensional Anchor** k
 place it or right-click it to outline those chunks for a minute.
 
 ### Fluid Tanks
-* **Iron** (16 buckets), **Gold** (64) and **Diamond** (256) **Fluid Tank**: a glass cube with a tier-coloured frame that holds one fluid and
-  shows it inside, filled to its level (lava glows). Iron: `IGI / GCG / IGI` (iron nuggets, glass, a cauldron); Gold: gold nuggets and glass
-  around an Iron tank; Diamond: diamonds and glass around a Gold tank.
+* **Iron** (16 buckets), **Gold** (64), **Diamond** (256) and **Nexium** (1,024) **Fluid Tank**: a glass cube with a tier-coloured frame that holds one
+  fluid and shows it inside, filled to its level (lava glows). Iron: `IGI / GCG / IGI` (iron nuggets, glass, a cauldron); Gold: gold nuggets and glass
+  around an Iron tank; Diamond: diamonds and glass around a Gold tank; Nexium: Nexium ingots and glass around a Diamond tank.
 * Every side is open to conduits, Fluid Intakes and machines (thermal generators, the Dimensional Input/Output). Right-click with a bucket, or
   another tank in your hand, to fill or empty it; a comparator reads how full it is. Broken, it keeps its fluid in the item, which shows a
   **fill bar** in the fluid's colour.
@@ -184,7 +184,11 @@ place it or right-click it to outline those chunks for a minute.
   the three. Tier 1: 4 items every half second, 100 mB/tick, 2,500 NE/tick. An **Advanced Conduit Upgrade** (`R I R / I P I / R I R`:
   redstone, iron nuggets, an ender pearl; makes 4) makes a conduit Tier 2 (16 items every half second, 2000 mB/tick, 50,000 NE/tick) two
   ways: right-click it on a placed conduit, or put it in the middle of a crafting grid with **8 Conduits** around it (`C C C / C U C / C C C`) to
-  make 8 separate **Advanced Conduits**, which place as Tier 2 (and are what a Tier 2 conduit drops when broken). Conduits placed before the Conduit became one item keep working; carrying an old one swaps it for
+  make 8 separate **Advanced Conduits**, which place as Tier 2 (and are what a Tier 2 conduit drops when broken). **Tier 3, the Nexium Conduit** moves
+  64 items every half second, 40,000 mB/tick and 1,000,000 NE/tick: a **Nexium Conduit Upgrade** (`N U N / U E U / N U N`: Nexium ingots, Advanced
+  Conduit Upgrades, an Eye of Ender; makes 2) raises a placed Tier 2 conduit (it says so if the conduit is still Tier 1), or sits in the middle of a
+  crafting grid with **8 Advanced Conduits** around it (`A A A / A U A / A A A`) to make 8 **Nexium Conduits**, which place as Tier 3 (gold hub and plates).
+  Conduits placed before the Conduit became one item keep working; carrying an old one swaps it for
   a Conduit (and an Advanced Conduit Upgrade for a Tier 2 one), and a Conduit used on one that lacks a type adds it.
 * Every side has one or more **insert** colours and one or more **extract** colours; what a side extracts goes to insert sides
   of any of its extract colours. In the side's settings the **In** and **Out** rows are grids of the 16 colours: click one to switch
@@ -879,8 +883,8 @@ Generators give energy to the machines touching them; **Energy Conduits** carry 
 
 | Block | Makes | Notes |
 |---|---|---|
-| **Combustion Generator** | 40 NE/t | Burns anything a furnace burns, for as long as the furnace would (a piece of coal: 80 s) |
-| **Solar Panel** | 30 NE/t | Daylight with open sky above; 8 NE/t in rain; nothing at night or under a roof; stores 5,000 NE |
+| **Combustion Generator** | 40 NE/t (Nexium 320) | Burns anything a furnace burns, for as long as the furnace would (a piece of coal: 80 s); stores 20,000 NE. The **Nexium Combustion Generator** (`NBN / RCR / NBN`: Nexium ingots, blaze rods, redstone blocks, a Combustion Generator in the middle) is eight in one: 320 NE/t, 160,000 NE, and each piece burns eight times as fast (coal: 10 s), so a piece still gives the same 64,000 NE |
+| **Solar Panel** | 30 NE/t (Nexium 240) | Daylight with open sky above; 8 NE/t in rain (Nexium 60); nothing at night or under a roof; stores 5,000 NE. The **Nexium Solar Panel** (`NGN / QSQ / NDN`: Nexium ingots, glass, quartz blocks, a Solar Panel, a diamond block) does the work of eight and stores 40,000 NE |
 | **Thermal Generator** | 80 NE/t (Advanced 320, Nexium 1,280) | Burns lava from a bucket, a Fluid Intake or a fluid conduit; a bucket lasts about 8 minutes (Advanced 100 s, Nexium 25 s); see below |
 | **Redstone Reactor** | up to 2,700 NE/t | Stores 1,000,000 NE; see below |
 
@@ -891,8 +895,8 @@ Generators give energy to the machines touching them; **Energy Conduits** carry 
   blocks, redstone blocks, an Advanced one in the middle) makes 1,280 NE/t, burns a bucket in 25 seconds (640,000 NE), holds 16 buckets and
   1,280,000 NE. The button beside the Inventory label sets the output: Off, 25%, 50%, 75% or 100% (shift-click goes back); lava burns
   exactly as slowly as the output is turned down, and Off uses no lava.
-* **Conduit**: Tier 1 moves 2,500 NE/t a side, Tier 2 (an Advanced Conduit Upgrade on it) 50,000 NE/t. Touching conduits
-  form one network with a **shared pool**: each segment holds 10,000 NE (Tier 1) or 200,000 (Tier 2), added together, so a
+* **Conduit**: Tier 1 moves 2,500 NE/t a side, Tier 2 (an Advanced Conduit Upgrade on it) 50,000 NE/t, Tier 3 (the Nexium Conduit) 1,000,000 NE/t. Touching conduits
+  form one network with a **shared pool**: each segment holds 10,000 NE (Tier 1), 200,000 (Tier 2) or 4,000,000 (Tier 3), added together, so a
   long run keeps a reserve. Generators on its sides fill the pool and machines draw from it, highest priority first
   and equal priorities evenly. **Batteries are the backup**: they give only what the generators leave short of what the machines
   want, and they take whatever is left over, so a Battery neither starves a farm nor drains itself into the conduits. Sides can be set to extract or insert as with the other conduits; energy ignores colour

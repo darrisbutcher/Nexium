@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NGN",
+    "QSQ",
+    "NDN"
+  ],
+  "key": {
+    "N": "nexium:nexium_ingot",
+    "G": "minecraft:glass",
+    "Q": "minecraft:quartz_block",
+    "S": "nexium:solar_panel",
+    "D": "minecraft:diamond_block"
+  },
+  "result": {
+    "id": "nexium:nexium_solar_panel"
+  }
+}

@@ -138,9 +138,12 @@ public class ConduitArrowsClientPart {
             plate(ctx, world, base, i++, "arm_" + d.getName() + "_t1", 1, d, IN, OUT, BOTH);
         }
         plate(ctx, world, base, i++, "arm_up_t2", 2, Direction.UP, IN, OUT, BOTH);
-        plate(ctx, world, base, i, "arm_down_t2", 2, Direction.DOWN, IN, OUT, BOTH);
+        plate(ctx, world, base, i++, "arm_down_t2", 2, Direction.DOWN, IN, OUT, BOTH);
+        plate(ctx, world, base, i++, "t3_energy_in_item_out_fluid_both", 3, Direction.EAST, IN, OUT, BOTH);
+        plate(ctx, world, base, i, "arm_up_t3", 3, Direction.UP, BOTH, IN, OUT);
         network(ctx, world, base.offset(0, 0, 14), 1, "t1");
         network(ctx, world, base.offset(0, 0, 34), 2, "t2");
+        network(ctx, world, base.offset(0, 0, 54), 3, "t3");
     }
 
     private static void set(ConduitBundleBlockEntity be, Direction d, SideConfig.Mode energy, SideConfig.Mode item, SideConfig.Mode fluid) {
