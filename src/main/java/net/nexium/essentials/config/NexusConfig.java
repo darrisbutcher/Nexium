@@ -210,6 +210,8 @@ public final class NexusConfig {
     // --- Backpack (server-side only)
     /** A hotbar stack that is being used up is topped up from the Backpack's Restocking module when it gets down to this many. */
     public int restockTopUpAt = 8;
+    /** How far (in blocks) the Backpack's Magnet module reaches for dropped items. */
+    public int backpackMagnetRange = 6;
 
     public static NexusConfig get() {
         return instance;

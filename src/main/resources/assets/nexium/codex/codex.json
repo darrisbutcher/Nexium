@@ -113,6 +113,9 @@
         "restocking",
         "crafting_module",
         "stacking_module",
+        "magnet_module",
+        "sort_module",
+        "void_module",
         "elytra"
       ]
     },
@@ -1318,7 +1321,10 @@
         "compacting_module",
         "restocking",
         "crafting_module",
-        "stacking_module"
+        "stacking_module",
+        "magnet_module",
+        "sort_module",
+        "void_module"
       ]
     },
     "auto_torch": {
@@ -1455,6 +1461,79 @@
       "see": [
         "backpack_modules",
         "backpack"
+      ]
+    },
+    "magnet_module": {
+      "pages": [
+        "essentials.magnet_module",
+        "essentials.magnet_module2"
+      ],
+      "icon": "nexium:magnet_module",
+      "recipes": [
+        "magnet_module"
+      ],
+      "items": [
+        "nexium:magnet_module"
+      ],
+      "aliases": [
+        "Magnet module",
+        "backpack magnet",
+        "pick up into the backpack",
+        "item pickup filter"
+      ],
+      "see": [
+        "backpack_modules",
+        "magnet",
+        "filters",
+        "void_module"
+      ]
+    },
+    "sort_module": {
+      "pages": [
+        "essentials.sort_module"
+      ],
+      "icon": "nexium:sort_module",
+      "recipes": [
+        "sort_module"
+      ],
+      "items": [
+        "nexium:sort_module"
+      ],
+      "aliases": [
+        "Sort module",
+        "sort on close",
+        "backpack sort",
+        "sort the backpack"
+      ],
+      "see": [
+        "backpack_modules",
+        "backpack"
+      ]
+    },
+    "void_module": {
+      "pages": [
+        "essentials.void_module",
+        "essentials.void_module2"
+      ],
+      "icon": "nexium:void_module",
+      "recipes": [
+        "void_module"
+      ],
+      "items": [
+        "nexium:void_module"
+      ],
+      "aliases": [
+        "Void module",
+        "backpack void",
+        "destroy junk",
+        "delete items",
+        "trash module"
+      ],
+      "see": [
+        "backpack_modules",
+        "magnet_module",
+        "filters",
+        "trash_can"
       ]
     },
     "temppad": {

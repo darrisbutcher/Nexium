@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "minecraft:copper_nugget",
+    "O": "minecraft:obsidian",
+    "T": "nexium:trash_can"
+  },
+  "pattern": [
+    "IOI",
+    "OTO",
+    "IOI"
+  ],
+  "result": {
+    "id": "nexium:void_module"
+  }
+}

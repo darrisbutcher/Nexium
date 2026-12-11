@@ -15,7 +15,10 @@ import java.util.List;
  * stays with it when it is taken out.
  */
 public final class BackpackModules {
-    /** Module slots in a Backpack: one for each of the six modules (Auto Torch, Feeding, Compacting, Restocking, Crafting, Stacking). */
+    /**
+     * Module slots in a Backpack. There are more kinds of module than slots (Auto Torch, Feeding, Compacting, Restocking, Crafting, Stacking, Magnet,
+     * Sort and Void), so you choose which six to fit.
+     */
     public static final int SLOTS = 6;
 
     /** The Backpack's module slots, always {@link #SLOTS} long (empty stacks for empty slots). */

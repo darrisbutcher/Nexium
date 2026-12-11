@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "minecraft:copper_nugget",
+    "C": "minecraft:comparator",
+    "B": "minecraft:book",
+    "H": "minecraft:hopper"
+  },
+  "pattern": [
+    "ICI",
+    "BHB",
+    "ICI"
+  ],
+  "result": {
+    "id": "nexium:sort_module"
+  }
+}

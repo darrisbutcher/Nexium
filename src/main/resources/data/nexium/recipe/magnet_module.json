@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "minecraft:copper_nugget",
+    "R": "minecraft:redstone",
+    "M": "nexium:magnet"
+  },
+  "pattern": [
+    "IRI",
+    "RMR",
+    "IRI"
+  ],
+  "result": {
+    "id": "nexium:magnet_module"
+  }
+}

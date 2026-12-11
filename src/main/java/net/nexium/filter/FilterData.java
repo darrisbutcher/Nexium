@@ -98,6 +98,11 @@ public record FilterData(List<ItemStack> entries, boolean whitelist, boolean mat
         return hasAnyEntry() || !tags.isEmpty() || special != Special.NONE;
     }
 
+    /** Whether anything is listed: an entry, a chosen tag or a special match. With nothing listed, a whitelist lets nothing through and a blacklist everything. */
+    public boolean hasConditions() {
+        return hasAnyCondition();
+    }
+
     public boolean matches(ItemVariant variant) {
         if (variant.isBlank()) return false;
         if (!hasAnyCondition()) return !whitelist; // empty whitelist allows nothing, empty blacklist allows all

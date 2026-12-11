@@ -437,7 +437,9 @@ vanilla. Endermen never pick up blocks.
   can't hold another Backpack. Its contents are saved in the item: it drops with everything in it when you die (unless
   keepInventory is on), and can be kept in a chest.
 * It has **6 module slots** at the right of its screen. Each module fits once, and the button beside it switches it
-  on or off. Modules only work while the Backpack is worn.
+  on or off. Modules only work while the Backpack is worn. There are more kinds of module than slots (Auto Torch, Feeding,
+  Compacting, Stacking, Restocking, Crafting, Magnet, Sort and Void), so choose which six to fit. The Magnet and the Void
+  also have a small **funnel button** beside their switch: it opens the module's **filter** (see below).
 * **Auto Torch Module** (4 torches around a redstone lamp, with copper nuggets in the corners): places torches taken
   straight from the Backpack wherever a hostile mob could still spawn within **32 blocks** of you in every direction:
   in the open, in caves behind walls, even in caves nobody has seen. It reads the real block light and only lights
@@ -481,9 +483,27 @@ vanilla. Endermen never pick up blocks.
   result crafts all there is. The **x** in the panel's corner **hides the grid** (what is in it goes back in the Backpack, and the screen
   is its plain width) and a small **Craft** button beside the title shows it again; the Backpack remembers which. Take the module out or switch it off, or close the screen, and what is in the grid goes back into the
   Backpack. When the screen is too narrow for the recipe book beside it, the open book covers the screen, as in vanilla. JEI and REI keep their item lists clear of the crafting panel (it sticks out to the right of the screen).
+* **Magnet Module** (copper nuggets in the corners, redstone on the four sides, a Magnet in the middle: `IRI / RMR / IRI`): pulls the
+  items lying within **6 blocks** of you (the `backpackMagnetRange` setting, 1 to 32) straight into the Backpack's slots, as many as
+  fit, and they fly to you as in a normal pickup. Items you walk over go into the Backpack first as well, before your inventory, and
+  whatever does not fit is picked up as usual. It leaves alone what you threw yourself, items still in their pickup delay and items the
+  game keeps for another player, and it works while the Backpack's screen is open too. It takes **everything** until you set its
+  **filter** (the funnel button beside its switch, or right-click the module in your hand): the same screen as the Basic and Advanced
+  Filters, with items, tags, matching components, and a whitelist or blacklist. The filter is kept on the module, so it stays with it
+  when you take it out. The trinket **Magnet** is a separate item; what it pulls to you goes through the Backpack's Magnet and Void
+  modules as well.
+* **Sort Module** (copper nuggets in the corners, comparators above and below, books at the sides, a hopper in the middle: `ICI / BHB / ICI`):
+  sorts the Backpack's 36 slots **A to Z** (as the **O** key does, stacks merged first) every time you **close its screen**. It does
+  nothing to the module slots and nothing while the screen is open; switch it off with its button when you want to keep your own order.
+* **Void Module** (copper nuggets in the corners, obsidian on the four sides, a Trash Can in the middle: `IOI / OTO / IOI`): destroys the
+  items you would pick up that are **on its list**, by walking over them or pulled in by a magnet, before they reach your inventory or
+  the Backpack (a puff of reverse-portal particles and a quiet sound show it). It starts with **nothing on its list, so it destroys
+  nothing**: set its filter first (the funnel button, or right-click the module in your hand). Items that are **enchanted, renamed or
+  filled** (a shulker box or bundle with things in it, a Backpack with things in it) are never destroyed, even when they are on the list. What you
+  throw yourself is not touched, so throwing an item away still works, and the Void wins over the Magnet when an item is on both lists.
 * **Trash**: the Backpack's screen always has a trash slot, under the module column (no module needed). Drop an item on it to get
   rid of it. It keeps the last item you put in until you put another in or close the screen, so you can take it back; shift-click
-  empties it into your inventory.
+  empties it into your inventory. (The **Void Module** does the same to items you pick up, by itself.)
 
 ### Shulker box preview
 * A shulker box with something in it shows a **9 x 3 grid of what is inside** under its name, in slots the colour of the box, with
@@ -1029,3 +1049,4 @@ nothing you typed is lost; fix it there and copy it back.
 | `aiotDropsAtFirstBlock` | `true` | The extra blocks of a vein, 3x3 or tunnel swing drop their items where you broke the first block, not each where it was |
 | `aiotNexusLink` | `true` | The Nexus Link module works |
 | `restockTopUpAt` | `8` | A hotbar stack being used up is topped up from the Backpack's Restocking module when it gets down to this many |
+| `backpackMagnetRange` | `6` | How many blocks around you the Backpack's Magnet module pulls dropped items in from (1 to 32) |

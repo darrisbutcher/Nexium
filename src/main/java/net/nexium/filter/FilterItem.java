@@ -21,7 +21,7 @@ import java.util.function.Consumer;
  * Advanced Filter: matches anything sharing an item tag with an entry (e.g. one ore matches all ores).
  * Fluids are filtered by putting their bucket in the filter.
  */
-public class FilterItem extends Item {
+public class FilterItem extends Item implements FilterHolder {
     private final boolean advanced;
 
     public FilterItem(Properties properties, boolean advanced) {
@@ -35,6 +35,12 @@ public class FilterItem extends Item {
         FilterData d = stack.get(ModComponents.FILTER);
         return d != null ? d : FilterData.empty(advanced);
     }
+
+    @Override
+    public boolean advancedEditor() { return advanced; }
+
+    @Override
+    public FilterData filterData(ItemStack stack) { return data(stack); }
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {

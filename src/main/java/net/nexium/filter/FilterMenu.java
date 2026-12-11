@@ -81,7 +81,7 @@ public class FilterMenu extends BaseMenu {
      */
     public static void openFor(ServerPlayer player, Supplier<ItemStack> source, Predicate<Player> valid, Runnable changed, Runnable reopen) {
         ItemStack stack = source.get();
-        if (!(stack.getItem() instanceof FilterItem)) return;
+        if (!(stack.getItem() instanceof FilterHolder)) return;
         Container view = new SimpleContainer(1) {
             @Override public ItemStack getItem(int slot) { return source.get(); }
             @Override public void setItem(int slot, ItemStack s) {}
@@ -101,8 +101,8 @@ public class FilterMenu extends BaseMenu {
         this.onClose = onClose;
         this.player = inventory.player;
         ItemStack stack = stack();
-        this.advanced = stack.getItem() instanceof FilterItem filterItem && filterItem.isAdvanced();
-        FilterData data = stack.getItem() instanceof FilterItem fi ? fi.data(stack) : FilterData.empty(false);
+        this.advanced = stack.getItem() instanceof FilterHolder holder && holder.advancedEditor();
+        FilterData data = stack.getItem() instanceof FilterHolder holder ? holder.filterData(stack) : FilterData.empty(false);
         List<ItemStack> entries = data.toList();
         for (int i = 0; i < FilterData.SIZE; i++) ghost.setItem(i, entries.get(i));
 
@@ -149,12 +149,12 @@ public class FilterMenu extends BaseMenu {
 
     private FilterData current() {
         ItemStack stack = stack();
-        return stack.getItem() instanceof FilterItem fi ? fi.data(stack) : FilterData.empty(false);
+        return stack.getItem() instanceof FilterHolder holder ? holder.filterData(stack) : FilterData.empty(false);
     }
 
     private void save(FilterData data) {
         ItemStack stack = stack();
-        if (!(stack.getItem() instanceof FilterItem)) return;
+        if (!(stack.getItem() instanceof FilterHolder)) return;
         stack.set(ModComponents.FILTER, data);
         if (changed != null) changed.run();
     }
@@ -229,8 +229,8 @@ public class FilterMenu extends BaseMenu {
 
     @Override
     public boolean stillValid(Player p) {
-        if (box != null) return stack().getItem() instanceof FilterItem && (blockValid == null || blockValid.test(p));
-        return hand != null && p.getItemInHand(hand).getItem() instanceof FilterItem;
+        if (box != null) return stack().getItem() instanceof FilterHolder && (blockValid == null || blockValid.test(p));
+        return hand != null && p.getItemInHand(hand).getItem() instanceof FilterHolder;
     }
 
     /** Closing the editor of a filter in a block goes back to the screen it was opened from (one tick later, once this menu has closed). */

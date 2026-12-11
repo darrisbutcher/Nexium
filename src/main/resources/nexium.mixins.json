@@ -12,6 +12,7 @@
     "EnchantmentHelperMixin",
     "EndermanTakeBlockGoalMixin",
     "IngredientMixin",
+    "ItemEntityMixin",
     "InventoryTankBucketMixin",
     "InventoryMenuMixin",
     "InventoryMixin",
