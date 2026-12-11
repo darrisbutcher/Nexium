@@ -127,6 +127,8 @@ public final class ConfigSchema {
         number("tools", "temppadMaxSpots", 1, 256),
         number("tools", "temppadGateSeconds", 1, 60),
         number("tools", "temppadEnergyPerTick", 0, 100000),
+        number("tools", "ironJetpackHopTicks", 1, 1200),
+        number("tools", "nexiumJetpackSpeed", 100, 500),
         bool("tools", "aiotNexusLink"),
         bool("tools", "aiotMiningPreview", true),
         bool("tools", "builderPreview", true),

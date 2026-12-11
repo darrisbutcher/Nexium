@@ -174,14 +174,23 @@ public final class ModItems {
     public static final Item DIAMOND_CELL = register("diamond_cell", p -> new net.nexium.energy.BatteryCellItem(p, 10_000_000), new Item.Properties().stacksTo(1));
     public static final Item NEXIUM_CELL = register("nexium_cell", p -> new net.nexium.energy.BatteryCellItem(p, 100_000_000), new Item.Properties().stacksTo(1));
     /**
-     * Flies on a battery cell kept in its own screen. Worn in the wings slot (or the chest slot): its equipment asset draws it on the back,
-     * and it takes the armor enchantments an elytra does.
+     * Flies on a battery cell kept in its own screen. Worn in the wings slot (or the chest slot): the Jetpack layer draws it on the back,
+     * and it takes the armor enchantments an elytra does. Three tiers: the Iron one makes short hops, the Diamond one is the original
+     * (it keeps the id {@code nexium:jetpack}, so Jetpacks made before there were tiers still fly as they did) and the Nexium one is faster.
      */
-    public static final Item JETPACK = register("jetpack", net.nexium.jetpack.JetpackItem::new, new Item.Properties().stacksTo(1).enchantable(15)
-            .component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
-                    net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.CHEST)
-                            .setEquipSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON)
-                            .setDamageOnHurt(false).build()));
+    public static final Item IRON_JETPACK = jetpack("iron_jetpack", net.nexium.jetpack.JetpackTier.IRON);
+    public static final Item JETPACK = jetpack("jetpack", net.nexium.jetpack.JetpackTier.DIAMOND);
+    public static final Item NEXIUM_JETPACK = jetpack("nexium_jetpack", net.nexium.jetpack.JetpackTier.NEXIUM);
+
+    private static Item jetpack(String name, net.nexium.jetpack.JetpackTier tier) {
+        Item.Properties props = new Item.Properties().stacksTo(1).enchantable(15)
+                .component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
+                        net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.CHEST)
+                                .setEquipSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON)
+                                .setDamageOnHurt(false).build());
+        if (tier == net.nexium.jetpack.JetpackTier.NEXIUM) props.fireResistant();
+        return register(name, p -> new net.nexium.jetpack.JetpackItem(p, tier), props);
+    }
     /** The Fluid Tanks (16, 64 and 256 buckets): blocks, and big buckets in the hand. */
     public static final net.nexium.fluid.FluidTankItem IRON_FLUID_TANK = register("iron_fluid_tank",
             p -> new net.nexium.fluid.FluidTankItem(ModBlocks.IRON_FLUID_TANK, p, 1), new Item.Properties().useBlockDescriptionPrefix());

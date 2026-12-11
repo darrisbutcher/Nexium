@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "nexium:jetpack"
+        "recipes": "nexium:iron_jetpack"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -26,7 +26,7 @@
   ],
   "rewards": {
     "recipes": [
-      "nexium:jetpack"
+      "nexium:iron_jetpack"
     ]
   }
 }

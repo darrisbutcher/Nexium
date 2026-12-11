@@ -182,6 +182,10 @@ public final class NexusConfig {
     public int temppadGateSeconds = 5;
     /** NE a Temppad's cell pays every tick the doorways are open. */
     public int temppadEnergyPerTick = 2000;
+    /** Ticks of thrust an Iron Jetpack has between one landing and the next (30 is a second and a half: a short hop). */
+    public int ironJetpackHopTicks = 30;
+    /** How fast a Nexium Jetpack flies, as a percentage of the other Jetpacks' speed. */
+    public int nexiumJetpackSpeed = 200;
     /** Client side: outline the blocks the AIOT in your hand would mine along with the one you look at. */
     public boolean aiotMiningPreview = true;
     /** Client side: outline where the Construction Builder in your hand would put blocks. */

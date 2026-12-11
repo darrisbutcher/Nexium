@@ -242,13 +242,19 @@
         {
           "id": "jetpack",
           "goal": "get",
-          "item": "nexium:jetpack",
+          "item": "nexium:iron_jetpack",
           "count": 1
         },
         {
           "id": "diamond_cell",
           "goal": "get",
           "item": "nexium:diamond_cell",
+          "count": 1
+        },
+        {
+          "id": "diamond_jetpack",
+          "goal": "get",
+          "item": "nexium:jetpack",
           "count": 1
         },
         {
@@ -261,6 +267,12 @@
           "id": "nexium_cell",
           "goal": "get",
           "item": "nexium:nexium_cell",
+          "count": 1
+        },
+        {
+          "id": "nexium_jetpack",
+          "goal": "get",
+          "item": "nexium:nexium_jetpack",
           "count": 1
         }
       ]

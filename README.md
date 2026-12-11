@@ -346,12 +346,21 @@ is placed as one and uses two slabs.
   Battery of its own tier** (`_N_ / NBN / NRN`: nuggets, diamonds or Nexium ingots round it, redstone below: iron nuggets and a redstone, gold nuggets
   and a redstone block, diamonds and a redstone block, Nexium ingots and a redstone block), and takes the charge the battery held, as far as the cell
   can hold it; crafting a Battery up a tier **keeps its charge** too.
-* **Jetpack**: right-click to wear it in the **wings slot** (or the chest slot), so a chestplate can be worn too. Sneak and right-click it
-  (or press **J**, Controls > Key Binds > Open Jetpack, while it is worn) to put a battery cell in. Jump in the air to take off; then
-  jump rises, letting go **hovers** and sneaking sinks. It uses 8 NE a tick thrusting and 4 hovering, and when the cell runs out the
-  flight ends. It takes the armor enchantments an elytra does (all four Protections at once) plus Thorns and the curses, and does not glide.
+* **Jetpacks**, three of them: right-click one to wear it in the **wings slot** (or the chest slot), so a chestplate can be worn too. Sneak and
+  right-click it (or press **J**, Controls > Key Binds > Open Jetpack, while it is worn) to put a battery cell in. They use 8 NE a tick thrusting
+  and 4 hovering, and when the cell runs out the flight ends. They take the armor enchantments an elytra does (all four Protections at once) plus
+  Thorns and the curses, and do not glide.
+  * The **Iron Jetpack** (`IRI / IBI / FHF`: iron nuggets, a redstone block, a blast furnace, two firework rockets and a hopper) makes **short
+    hops**: hold jump in the air to rise, let go to drop. It has **no hover**, and only 30 ticks of thrust (a second and a half; setting
+    *Iron Jetpack hop*) between one landing and the next. It stays ready while you fall, so the end of a hop does not hurt.
+  * The **Diamond Jetpack** is the full flight: jump in the air to take off; then jump rises, letting go **hovers** and sneaking sinks. It is an
+    Iron Jetpack and a Diamond Block at a smithing table. Jetpacks made before there were tiers (`nexium:jetpack`) are Diamond Jetpacks and fly as they did.
+  * The **Nexium Jetpack** flies like the Diamond one, twice as fast (setting *Nexium Jetpack speed*, 200%): a Diamond Jetpack and a Nexium Block at a
+    smithing table. Like every Nexium item it survives fire and lava.
+  * A smithing upgrade keeps the cell inside (and its charge), the enchantments and the settings.
 * **Jetpack keys** (unbound until you set them under Controls > Key Binds): **Jetpack Engine On/Off** (off: no flight and no power use)
-  and **Jetpack Hover On/Off**. With hover off, hold jump to thrust and rise, and let go to drop; jumping in the air takes off again.
+  and **Jetpack Hover On/Off** (Diamond and Nexium; an Iron Jetpack never hovers). With hover off, hold jump to thrust and rise, and let go to drop;
+  jumping in the air takes off again.
 * **Crafting Storage Tablet**: now needs a battery cell (sneak and right-click it): opening the linked terminal costs 100 NE (1,000 from
   another dimension) and the open screen 2 NE a tick; without enough charge it will not open.
 

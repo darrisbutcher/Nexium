@@ -13,7 +13,9 @@ import net.minecraft.world.level.GameType;
 import net.nexium.energy.ItemEnergy;
 import net.nexium.essentials.slots.ExtraSlots;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -22,6 +24,10 @@ import java.util.UUID;
  * with a Jetpack that has charge worn (wings or chest slot), a player in survival or adventure may fly. A jump while in the air starts it;
  * then jump rises, nothing hovers and sneak sinks (with hover switched off, flight lasts only while jump is held). It costs {@link #THRUST} NE a tick while jump is held and {@link #HOVER} the rest of
  * the time, and when the cell is empty the flight ends and you fall.
+ * <p>
+ * The tier ({@link JetpackTier}) changes that: the Iron Jetpack never hovers and has only so much thrust between one landing and the next
+ * (its hop), the Nexium Jetpack flies faster. While a Jetpack is worn and charged the player may fly, which is also why a fall from the end of a
+ * hop does not hurt: the game gives no fall damage to anyone who may fly.
  */
 public final class JetpackFlight {
     public static final long THRUST = 8, HOVER = 4;
@@ -29,6 +35,10 @@ public final class JetpackFlight {
 
     /** Players whose flight this module switched on, so only that is switched off again. */
     private static final Set<UUID> GRANTED = new HashSet<>();
+    /** Players whose flying speed this module changed (a Nexium Jetpack's), so only that is put back. */
+    private static final Set<UUID> FAST = new HashSet<>();
+    /** Ticks of thrust an Iron Jetpack has given each player since they last touched down: at the hop's length it gives no more. */
+    private static final Map<UUID, Integer> HOPS = new HashMap<>();
 
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -36,15 +46,34 @@ public final class JetpackFlight {
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayer player = handler.getPlayer();
-            // Flight saved with the player from an earlier Jetpack is not kept: it is granted again below while one is worn
-            if (survivalLike(player) && player.getAbilities().mayfly) {
-                player.getAbilities().mayfly = false;
-                player.getAbilities().flying = false;
-                player.onUpdateAbilities();
+            // Flight and speed saved with the player from an earlier Jetpack are not kept: they are granted again below while one is worn
+            if (survivalLike(player)) {
+                var abilities = player.getAbilities();
+                boolean changed = false;
+                if (abilities.mayfly) {
+                    abilities.mayfly = false;
+                    abilities.flying = false;
+                    changed = true;
+                }
+                if (abilities.getFlyingSpeed() != JetpackTier.BASE_SPEED) {
+                    abilities.setFlyingSpeed(JetpackTier.BASE_SPEED);
+                    changed = true;
+                }
+                if (changed) player.onUpdateAbilities();
             }
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> GRANTED.remove(handler.getPlayer().getUUID()));
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> GRANTED.clear());
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.getPlayer().getUUID()));
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            GRANTED.clear();
+            FAST.clear();
+            HOPS.clear();
+        });
+    }
+
+    private static void forget(UUID player) {
+        GRANTED.remove(player);
+        FAST.remove(player);
+        HOPS.remove(player);
     }
 
     private static boolean survivalLike(ServerPlayer player) {
@@ -60,38 +89,78 @@ public final class JetpackFlight {
         return chest.getItem() instanceof JetpackItem ? chest : ItemStack.EMPTY;
     }
 
+    /** Standing on something, in water, riding or climbing: an Iron Jetpack's thrust is back. */
+    private static boolean touchedDown(ServerPlayer player) {
+        return player.onGround() || player.isInWater() || player.isPassenger() || player.onClimbable();
+    }
+
+    /** Ticks of thrust this player's Iron Jetpack has given since they last touched down (0 for any other Jetpack). */
+    public static int hopTicksUsed(ServerPlayer player) {
+        return HOPS.getOrDefault(player.getUUID(), 0);
+    }
+
     /** One tick for this player (public for the game tests). */
     public static void tick(ServerPlayer player) {
-        if (!survivalLike(player)) {
-            GRANTED.remove(player.getUUID());
-            return;
-        }
-        ItemStack jetpack = worn(player);
-        boolean engineOn = !jetpack.isEmpty() && !jetpack.has(net.nexium.registry.ModComponents.JETPACK_ENGINE_OFF);
-        boolean powered = engineOn && player.isAlive() && ItemEnergy.stored(jetpack) >= HOVER;
+        UUID id = player.getUUID();
         var abilities = player.getAbilities();
-        if (!powered) {
-            if (GRANTED.remove(player.getUUID())) {
-                abilities.mayfly = false;
-                abilities.flying = false;
+        // Touching down gives an Iron Jetpack its thrust back, whatever the player wears now (taking it off and on again does not)
+        if (!HOPS.isEmpty() && touchedDown(player)) HOPS.remove(id);
+        if (!survivalLike(player)) {
+            GRANTED.remove(id);
+            if (FAST.remove(id)) {
+                abilities.setFlyingSpeed(JetpackTier.BASE_SPEED);
                 player.onUpdateAbilities();
             }
             return;
         }
+        ItemStack jetpack = worn(player);
+        JetpackTier tier = JetpackItem.tierOf(jetpack);
+        boolean engineOn = tier != null && !jetpack.has(net.nexium.registry.ModComponents.JETPACK_ENGINE_OFF);
+        boolean powered = engineOn && player.isAlive() && ItemEnergy.stored(jetpack) >= HOVER;
+        if (!powered) {
+            boolean changed = false;
+            if (GRANTED.remove(id)) {
+                abilities.mayfly = false;
+                abilities.flying = false;
+                changed = true;
+            }
+            if (FAST.remove(id)) {
+                abilities.setFlyingSpeed(JetpackTier.BASE_SPEED);
+                changed = true;
+            }
+            if (changed) player.onUpdateAbilities();
+            return;
+        }
+        boolean changed = false;
         if (!abilities.mayfly) {
             abilities.mayfly = true;
-            GRANTED.add(player.getUUID());
-            player.onUpdateAbilities();
+            GRANTED.add(id);
+            changed = true;
         }
+        // The speed is only touched for a Jetpack that changes it, and put back when that one comes off
+        float speed = tier.speed();
+        if (speed != JetpackTier.BASE_SPEED) {
+            if (abilities.getFlyingSpeed() != speed) {
+                abilities.setFlyingSpeed(speed);
+                changed = true;
+            }
+            FAST.add(id);
+        } else if (FAST.remove(id)) {
+            abilities.setFlyingSpeed(JetpackTier.BASE_SPEED);
+            changed = true;
+        }
+        if (changed) player.onUpdateAbilities();
         Input input = player.getLastClientInput();
+        int hop = tier.hopTicks();
+        boolean spent = hop > 0 && HOPS.getOrDefault(id, 0) >= hop;
         // A jump in the air starts the flight (a jump from the ground, held on, does too once it is off the ground)
-        if (!abilities.flying && input.jump() && !player.onGround() && !player.isInWater() && !player.isPassenger() && !player.isFallFlying()) {
+        if (!abilities.flying && !spent && input.jump() && !player.onGround() && !player.isInWater() && !player.isPassenger() && !player.isFallFlying()) {
             abilities.flying = true;
             player.onUpdateAbilities();
         }
-        // With hover off, flight lasts only while jump is held: let go and you drop (a jump in the air takes off again)
-        boolean hover = !jetpack.has(net.nexium.registry.ModComponents.JETPACK_HOVER_OFF);
-        if (abilities.flying && !hover && !input.jump()) {
+        // With hover off (always, for the Iron one), flight lasts only while jump is held: let go and you drop (a jump in the air takes off again)
+        boolean hover = tier.canHover() && !jetpack.has(net.nexium.registry.ModComponents.JETPACK_HOVER_OFF);
+        if (abilities.flying && (spent || (!hover && !input.jump()))) {
             abilities.flying = false;
             player.onUpdateAbilities();
         }
@@ -101,7 +170,7 @@ public final class JetpackFlight {
             // Out of charge: the flight ends here
             abilities.mayfly = false;
             abilities.flying = false;
-            GRANTED.remove(player.getUUID());
+            GRANTED.remove(id);
             player.onUpdateAbilities();
             return;
         }
@@ -109,12 +178,21 @@ public final class JetpackFlight {
             level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.7, player.getZ(), 1, 0.12, 0.0, 0.12, 0.01);
             if (input.jump()) level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY() + 0.6, player.getZ(), 1, 0.12, 0.0, 0.12, 0.01);
         }
+        // The Iron Jetpack's hop: this was one more tick of its thrust, and the last one ends the flight (the Jetpack stays ready, so the fall is soft)
+        if (hop > 0 && HOPS.merge(id, 1, Integer::sum) >= hop) {
+            abilities.flying = false;
+            player.onUpdateAbilities();
+        }
     }
 
     /** Switches the worn Jetpack's engine or hover (the keys), with a message saying what it is now. */
     public static void toggle(ServerPlayer player, int which) {
         ItemStack jetpack = worn(player);
         if (jetpack.isEmpty()) return;
+        if (which == HOVER_SWITCH && !JetpackItem.tierOf(jetpack).canHover()) {
+            player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.nexium.jetpack.no_hover"));
+            return;
+        }
         var type = which == ENGINE ? net.nexium.registry.ModComponents.JETPACK_ENGINE_OFF : net.nexium.registry.ModComponents.JETPACK_HOVER_OFF;
         boolean nowOn = jetpack.has(type);
         if (nowOn) jetpack.remove(type);

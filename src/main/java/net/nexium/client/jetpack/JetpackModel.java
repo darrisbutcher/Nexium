@@ -14,7 +14,7 @@ import net.nexium.Nexium;
 /**
  * The Jetpack as worn: two tanks with domes, a red band and nozzles that glow, a plate between them with a green battery light, and a strap
  * round the chest. Its pieces are placed against the body part of the player (the origin is the top of the torso, the back is +z), and the
- * 64x64 skin is generated to match, see the picture {@code textures/entity/jetpack.png}.
+ * 64x64 skins are generated to match: one picture for each tier ({@code textures/entity/jetpack_iron.png} and so on) in the tier's colours.
  */
 public class JetpackModel extends EntityModel<AvatarRenderState> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Nexium.id("jetpack"), "main");

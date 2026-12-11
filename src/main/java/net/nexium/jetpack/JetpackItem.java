@@ -22,16 +22,29 @@ import java.util.function.Consumer;
 
 /**
  * The Jetpack: worn in the wings slot (or the chest slot), it lets you fly on a battery cell kept in its own screen. Right-click wears it;
- * sneak and right-click opens the screen for the cell. See {@link JetpackFlight} for how it flies.
+ * sneak and right-click opens the screen for the cell. There are three, Iron, Diamond and Nexium ({@link JetpackTier}). See
+ * {@link JetpackFlight} for how they fly.
  */
 public class JetpackItem extends Item implements CellHolder {
-    public JetpackItem(Properties properties) {
+    private final JetpackTier tier;
+
+    public JetpackItem(Properties properties, JetpackTier tier) {
         super(properties);
+        this.tier = tier;
+    }
+
+    public JetpackTier tier() {
+        return tier;
+    }
+
+    /** The tier of a Jetpack stack, or null for any other item. */
+    public static JetpackTier tierOf(ItemStack stack) {
+        return stack.getItem() instanceof JetpackItem jetpack ? jetpack.tier : null;
     }
 
     @Override
     public String useKey() {
-        return "screen.nexium.cell.jetpack";
+        return tier.canHover() ? "screen.nexium.cell.jetpack" : "screen.nexium.cell.jetpack_iron";
     }
 
     @Override
@@ -51,8 +64,9 @@ public class JetpackItem extends Item implements CellHolder {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
         NumberFormat f = NumberFormat.getIntegerInstance(Locale.ROOT);
+        lines.accept(Component.translatable("tooltip.nexium.jetpack." + tier.id()).withStyle(net.minecraft.ChatFormatting.GRAY));
         if (stack.has(net.nexium.registry.ModComponents.JETPACK_ENGINE_OFF)) lines.accept(Component.translatable("tooltip.nexium.jetpack.engine_off"));
-        if (stack.has(net.nexium.registry.ModComponents.JETPACK_HOVER_OFF)) lines.accept(Component.translatable("tooltip.nexium.jetpack.hover_off"));
+        if (tier.canHover() && stack.has(net.nexium.registry.ModComponents.JETPACK_HOVER_OFF)) lines.accept(Component.translatable("tooltip.nexium.jetpack.hover_off"));
         long capacity = ItemEnergy.capacity(stack);
         lines.accept(capacity <= 0 ? Component.translatable("tooltip.nexium.jetpack.no_cell")
                 : Component.translatable("tooltip.nexium.cell", f.format(ItemEnergy.stored(stack)), f.format(capacity)));

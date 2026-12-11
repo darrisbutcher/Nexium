@@ -1010,13 +1010,20 @@
       ],
       "icon": "nexium:jetpack",
       "recipes": [
-        "jetpack"
+        "iron_jetpack",
+        "jetpack",
+        "nexium_jetpack"
       ],
       "items": [
-        "nexium:jetpack"
+        "nexium:iron_jetpack",
+        "nexium:jetpack",
+        "nexium:nexium_jetpack"
       ],
       "aliases": [
         "Jetpack",
+        "Iron Jetpack",
+        "Diamond Jetpack",
+        "Nexium Jetpack",
         "Flying",
         "Fly"
       ],
