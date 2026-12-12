@@ -32,7 +32,7 @@ public class XpFarmMenu extends AbstractContainerMenu {
     public static final int BTN_OVERCLOCK = 3, BTN_OVERCLOCK_BACK = 4;
 
     private static final int D_XP = 0, D_ENERGY = 2, D_FLAGS = 4, D_OVERCLOCK = 5, D_OFF = 6, D_COUNT = 7;
-    private static final int FLAG_FULL = 1, FLAG_PAUSED = 2, FLAG_UNPOWERED = 4, FLAG_WORKING = 8;
+    private static final int FLAG_FULL = 1, FLAG_PAUSED = 2, FLAG_UNPOWERED = 4, FLAG_WORKING = 8, FLAG_TURNED_OFF = 16;
 
     private final ContainerData data;
     private final @Nullable XpFarmBlockEntity farm;
@@ -66,7 +66,8 @@ public class XpFarmMenu extends AbstractContainerMenu {
                     case D_ENERGY -> (int) (farm.energy().stored() & 0x7FFF);
                     case D_ENERGY + 1 -> (int) (farm.energy().stored() >> 15);
                     case D_FLAGS -> (farm.isFull() ? FLAG_FULL : 0) | (farm.isPaused() ? FLAG_PAUSED : 0)
-                            | (farm.isUnpowered() ? FLAG_UNPOWERED : 0) | (farm.isWorking() ? FLAG_WORKING : 0);
+                            | (farm.isUnpowered() ? FLAG_UNPOWERED : 0) | (farm.isWorking() ? FLAG_WORKING : 0)
+                            | (farm.isTurnedOff() ? FLAG_TURNED_OFF : 0);
                     case D_OVERCLOCK -> farm.overclock();
                     case D_OFF -> farm.isOff() ? 1 : 0;
                     default -> 0;
@@ -94,6 +95,8 @@ public class XpFarmMenu extends AbstractContainerMenu {
     /** Waiting for Nexus Energy. */
     public boolean unpowered() { return (data.get(D_FLAGS) & FLAG_UNPOWERED) != 0; }
     public boolean working() { return (data.get(D_FLAGS) & FLAG_WORKING) != 0; }
+    /** The settings turned the Experience Farm off: it keeps the experience it banked and makes no more. */
+    public boolean turnedOff() { return (data.get(D_FLAGS) & FLAG_TURNED_OFF) != 0; }
     /** The overclock level: 0 off, 1 is 2x, 2 is 4x, 3 is 8x, 4 is 16x, 5 is 32x. */
     public int overclock() { return Overclock.clamp(data.get(D_OVERCLOCK)); }
 

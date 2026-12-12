@@ -37,7 +37,7 @@ public class FarmMenu extends AbstractContainerMenu {
     private static final int FIRST_PLAYER_SLOT = FarmBlockEntity.SIZE;
     /** The data pack farm (its place in {@link FarmData#farmIds()}, plus one; 0 for none) and its base energy a tick, which is two data slots like the cycle. */
     private static final int D_PROGRESS = 0, D_FLAGS = 1, D_CYCLE = 2, D_PICKED = 4, D_OVERCLOCK = 5, D_OFF = 6, D_FARM = 7, D_ENERGY = 8, D_COUNT = 10;
-    private static final int FLAG_FULL = 1, FLAG_PAUSED = 2, FLAG_UNPOWERED = 8, FLAG_NOTHING = 16, FLAG_MISSING = 32;
+    private static final int FLAG_FULL = 1, FLAG_PAUSED = 2, FLAG_UNPOWERED = 8, FLAG_NOTHING = 16, FLAG_MISSING = 32, FLAG_TURNED_OFF = 64;
 
     private final Container container;
     private final ContainerData data;
@@ -86,7 +86,8 @@ public class FarmMenu extends AbstractContainerMenu {
                 return switch (index) {
                     case D_PROGRESS -> Math.round(farm.progressFraction() * 1000);
                     case D_FLAGS -> (farm.isFull() ? FLAG_FULL : 0) | (farm.isPaused() ? FLAG_PAUSED : 0)
-                            | (farm.isUnpowered() ? FLAG_UNPOWERED : 0) | (farm.isNothingPicked() ? FLAG_NOTHING : 0) | (farm.isMissing() ? FLAG_MISSING : 0);
+                            | (farm.isUnpowered() ? FLAG_UNPOWERED : 0) | (farm.isNothingPicked() ? FLAG_NOTHING : 0) | (farm.isMissing() ? FLAG_MISSING : 0)
+                            | (farm.isTurnedOff() ? FLAG_TURNED_OFF : 0);
                     case D_CYCLE -> farm.cycleTicks() & 0x7FFF;
                     case D_CYCLE + 1 -> farm.cycleTicks() >> 15;
                     case D_PICKED -> farm.picked();
@@ -148,6 +149,9 @@ public class FarmMenu extends AbstractContainerMenu {
 
     /** A data pack farm whose data pack is gone: it keeps what it holds and does nothing. */
     public boolean missing() { return (data.get(D_FLAGS) & FLAG_MISSING) != 0; }
+
+    /** The settings turned this kind of farm off: it keeps what it holds and does nothing. */
+    public boolean turnedOff() { return (data.get(D_FLAGS) & FLAG_TURNED_OFF) != 0; }
 
     /** Which data pack farm this is (null for a farm of Nexium's own). */
     public @Nullable Identifier farmId() {

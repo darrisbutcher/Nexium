@@ -126,7 +126,10 @@ public final class Quests {
         return keys(player.getAttachedOrElse(DONE, List.of()));
     }
 
-    /** Whether a quest is open: every quest it needs, in its chapter or another, is done. A quest that needs nothing is open from the start. */
+    /**
+     * Whether a quest is open: every quest it needs, in its chapter or another, is done. A quest that needs nothing is open from the start.
+     * Ask it of a quest from {@link QuestBook#inPlay()}, whose needs skip the quests the settings left out.
+     */
     public static boolean isOpen(Quest quest, Set<String> done) {
         return done.containsAll(quest.needs());
     }
@@ -172,7 +175,8 @@ public final class Quests {
         if (!enabled) return finished;
         Set<String> done = done(player);
         Set<String> waiting = unclaimed(player);
-        List<Chapter> chapters = QuestBook.chapters();
+        // The book as played: no quest for something the settings turned off at the Farm Assembler
+        List<Chapter> chapters = QuestBook.inPlay();
         Set<Chapter> wasComplete = new java.util.HashSet<>();
         for (Chapter chapter : chapters) if (chapter.quests().stream().allMatch(q -> done.contains(q.key()))) wasComplete.add(chapter);
         // A quest can open one in an earlier chapter, so go over the book again until a pass finishes nothing

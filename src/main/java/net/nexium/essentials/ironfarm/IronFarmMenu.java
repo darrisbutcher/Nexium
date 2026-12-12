@@ -31,7 +31,7 @@ public class IronFarmMenu extends AbstractContainerMenu {
 
     private static final int FIRST_PLAYER_SLOT = IronFarmBlockEntity.SIZE;
     private static final int D_PROGRESS = 0, D_FLAGS = 1, D_GOLEM_TICKS = 2, D_OVERCLOCK = 3, D_OFF = 4, D_COUNT = 5;
-    private static final int FLAG_FULL = 1, FLAG_PAUSED = 4, FLAG_UNPOWERED = 8;
+    private static final int FLAG_FULL = 1, FLAG_PAUSED = 4, FLAG_UNPOWERED = 8, FLAG_TURNED_OFF = 16;
 
     private final Container container;
     private final ContainerData data;
@@ -74,7 +74,7 @@ public class IronFarmMenu extends AbstractContainerMenu {
                 return switch (index) {
                     case D_PROGRESS -> Math.round(farm.progressFraction() * 1000);
                     case D_FLAGS -> (farm.isFull() ? FLAG_FULL : 0) | (farm.isPaused() ? FLAG_PAUSED : 0)
-                            | (farm.isUnpowered() ? FLAG_UNPOWERED : 0);
+                            | (farm.isUnpowered() ? FLAG_UNPOWERED : 0) | (farm.isTurnedOff() ? FLAG_TURNED_OFF : 0);
                     case D_GOLEM_TICKS -> NexusConfig.get().ironFarmGolemTicks;
                     case D_OVERCLOCK -> farm.overclock();
                     case D_OFF -> farm.isOff() ? 1 : 0;
@@ -99,6 +99,8 @@ public class IronFarmMenu extends AbstractContainerMenu {
     public boolean paused() { return (data.get(D_FLAGS) & FLAG_PAUSED) != 0; }
     /** Waiting for Nexus Energy. */
     public boolean unpowered() { return (data.get(D_FLAGS) & FLAG_UNPOWERED) != 0; }
+    /** The settings turned the Iron Farm off: it keeps what it holds and does nothing. */
+    public boolean turnedOff() { return (data.get(D_FLAGS) & FLAG_TURNED_OFF) != 0; }
     public int golemTicks() { return Math.max(1, data.get(D_GOLEM_TICKS)); }
     /** The overclock level: 0 off, 1 is 2x, 2 is 4x, 3 is 8x, 4 is 16x, 5 is 32x. */
     public int overclock() { return Overclock.clamp(data.get(D_OVERCLOCK)); }

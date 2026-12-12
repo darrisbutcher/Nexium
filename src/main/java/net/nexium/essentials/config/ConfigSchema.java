@@ -9,13 +9,24 @@ import java.util.List;
  * this, so a limit is written once.
  */
 public final class ConfigSchema {
-    /** One setting. For a switch, min and max are unused; a block list (a negative min) is a list of block ids and tags, edited in its own screen. */
+    /**
+     * One setting. For a switch, min and max are unused. A list (a negative min) is edited in its own screen: a block list holds block ids and
+     * tags, the Farm Assembler's list the ids of what it no longer makes.
+     */
     public record Entry(String group, String field, boolean isSwitch, int min, int max, boolean clientSide) {
-        public boolean isBlockList() {
+        public boolean isList() {
             return min < 0;
         }
 
-        /** The block list's entries (live, so a change to it is a change to the config). */
+        public boolean isBlockList() {
+            return min == BLOCKS;
+        }
+
+        public boolean isAssemblerList() {
+            return min == ASSEMBLER;
+        }
+
+        /** The list's entries (live, so a change to it is a change to the config). */
         @SuppressWarnings("unchecked")
         public List<String> getList(NexusConfig config) {
             try {
@@ -25,6 +36,18 @@ public final class ConfigSchema {
                     reflect().set(config, list);
                 }
                 return list;
+            } catch (IllegalAccessException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+
+        /**
+         * Puts a new list in place of the old one. The settings screens change a list this way rather than in place, so a hosted world's
+         * server, which reads some lists while the game runs, never meets one half changed.
+         */
+        public void setList(NexusConfig config, List<String> list) {
+            try {
+                reflect().set(config, new java.util.ArrayList<>(list));
             } catch (IllegalAccessException e) {
                 throw new IllegalStateException(e);
             }
@@ -73,18 +96,15 @@ public final class ConfigSchema {
         /** Puts this setting back to the default. */
         public void reset(NexusConfig config) {
             NexusConfig defaults = new NexusConfig();
-            if (isBlockList()) {
-                List<String> list = getList(config);
-                List<String> original = new java.util.ArrayList<>(getList(defaults));
-                list.clear();
-                list.addAll(original);
+            if (isList()) {
+                setList(config, getList(defaults));
             } else if (isSwitch) setBoolean(config, getBoolean(defaults));
             else setInt(config, getInt(defaults));
         }
 
         public boolean isDefault(NexusConfig config) {
             NexusConfig defaults = new NexusConfig();
-            if (isBlockList()) return getList(config).equals(getList(defaults));
+            if (isList()) return getList(config).equals(getList(defaults));
             return isSwitch ? getBoolean(config) == getBoolean(defaults) : getInt(config) == getInt(defaults);
         }
 
@@ -145,6 +165,7 @@ public final class ConfigSchema {
         number("farms", "machineEnergyMultiplier", 1, 100),
         bool("farms", "teamRebornEnergy"),
         number("farms", "librarianVillagers", 1, 54),
+        assembler("farms", "assemblerDisabled"),
         number("farms", "ironFarmGolemTicks", 1, 24000),
         number("farms", "villagerBreederTicks", 1, 1000000),
         number("farms", "piglinBarterTicks", 1, 1000000),
@@ -191,9 +212,16 @@ public final class ConfigSchema {
         return new Entry(group, field, false, min, max, false);
     }
 
+    private static final int BLOCKS = -1, ASSEMBLER = -2;
+
     /** A list of block ids and tags, edited in its own screen. */
     private static Entry blocks(String group, String field) {
-        return new Entry(group, field, false, -1, -1, false);
+        return new Entry(group, field, false, BLOCKS, BLOCKS, false);
+    }
+
+    /** The Farm Assembler's list of what it no longer makes, edited in its own screen. */
+    private static Entry assembler(String group, String field) {
+        return new Entry(group, field, false, ASSEMBLER, ASSEMBLER, false);
     }
 
     private static Entry number(String group, String field, int min, int max, boolean clientSide) {

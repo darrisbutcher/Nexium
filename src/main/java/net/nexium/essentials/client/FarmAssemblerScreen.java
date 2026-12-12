@@ -122,6 +122,11 @@ public class FarmAssemblerScreen extends AbstractContainerScreen<FarmAssemblerMe
         // What it can make
         int lx = leftPos + LIST_X, ly = topPos + LIST_Y;
         List<Buildable> all = Buildable.all();
+        if (all.isEmpty()) {
+            // The settings turned everything off: say so, and there is nothing to pick, fill or build
+            nothingToMake(g, lx, ly);
+            return;
+        }
         keepChosenInView();
         int shown = Math.min(all.size(), VISIBLE_ROWS);
         int rowW = rowWidth();
@@ -187,9 +192,26 @@ public class FarmAssemblerScreen extends AbstractContainerScreen<FarmAssemblerMe
         }
     }
 
+    /** What the screen shows when the settings turned off everything the Assembler makes. */
+    private void nothingToMake(GuiGraphicsExtractor g, int lx, int ly) {
+        g.fill(lx, ly, lx + LIST_W, ly + VISIBLE_ROWS * LIST_ROW + 2, OUTLINE);
+        g.fill(lx + 1, ly + 1, lx + LIST_W - 1, ly + VISIBLE_ROWS * LIST_ROW + 1, WELL);
+        int y = ly + 6;
+        for (var line : font.split(Component.translatable("screen.nexium.assembler.all_off"), LIST_W - 8)) {
+            g.text(font, line, lx + 4, y, MUTED, false);
+            y += 10;
+        }
+        int ry = topPos + HEADER_Y + 4;
+        for (var line : font.split(Component.translatable("screen.nexium.assembler.all_off2"), RIGHT_W)) {
+            g.text(font, line, leftPos + RIGHT_X, ry, DIM, false);
+            ry += 10;
+        }
+    }
+
     @Override
     protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         super.extractTooltip(g, mouseX, mouseY);
+        if (Buildable.all().isEmpty()) return;
         Buildable chosen = menu.target();
         int lx = leftPos + LIST_X, ly = topPos + LIST_Y;
         List<Buildable> all = Buildable.all();
@@ -254,7 +276,7 @@ public class FarmAssemblerScreen extends AbstractContainerScreen<FarmAssemblerMe
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && minecraft != null && minecraft.gameMode != null) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && minecraft != null && minecraft.gameMode != null && !Buildable.all().isEmpty()) {
             double mx = event.x(), my = event.y();
             int lx = leftPos + LIST_X, ly = topPos + LIST_Y;
             Buildable chosen = menu.target();

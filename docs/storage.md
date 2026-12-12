@@ -162,10 +162,10 @@ place it or right-click it to outline those chunks for a minute.
   the three. Tier 1: 4 items every half second, 100 mB/tick, 2,500 NE/tick. An **Advanced Conduit Upgrade** (`R I R / I P I / R I R`:
   redstone, iron nuggets, an ender pearl; makes 4) makes a conduit Tier 2 (16 items every half second, 2000 mB/tick, 50,000 NE/tick) two
   ways: right-click it on a placed conduit, or put it in the middle of a crafting grid with **8 Conduits** around it (`C C C / C U C / C C C`) to
-  make 8 separate **Advanced Conduits**, which place as Tier 2 (and are what a Tier 2 conduit drops when broken). **Tier 3, the Nexium Conduit** moves
+  make 8 separate **Advanced Conduits**, which place as Tier 2 (gold hub and plates; they are what a Tier 2 conduit drops when broken). **Tier 3, the Nexium Conduit** moves
   64 items every half second, 40,000 mB/tick and 1,000,000 NE/tick: a **Nexium Conduit Upgrade** (`N U N / U E U / N U N`: Nexium ingots, Advanced
   Conduit Upgrades, an Eye of Ender; makes 2) raises a placed Tier 2 conduit (it says so if the conduit is still Tier 1), or sits in the middle of a
-  crafting grid with **8 Advanced Conduits** around it (`A A A / A U A / A A A`) to make 8 **Nexium Conduits**, which place as Tier 3 (gold hub and plates).
+  crafting grid with **8 Advanced Conduits** around it (`A A A / A U A / A A A`) to make 8 **Nexium Conduits**, which place as Tier 3 (emerald hub and plates).
 * Every side has one or more **insert** colours and one or more **extract** colours; what a side extracts goes to insert sides
   of any of its extract colours. In the side's settings the **In** and **Out** rows are grids of the 16 colours: click one to switch
   it on or off (at least one stays on in each). A side has one filter, shared by all its colours. The **Net** button adds the storage network as one more channel (see Simple network).

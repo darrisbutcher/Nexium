@@ -85,6 +85,14 @@ public final class NexusConfig {
     /** How many villagers (spawn eggs or Captured Mobs) the Farm Assembler takes to make a Master Librarian. */
     public int librarianVillagers = 12;
 
+    // --- Farm Assembler
+    /**
+     * What the Farm Assembler no longer makes, by its id there: {@code gem}, {@code iron_farm}, {@code xp_farm}, {@code hostile_switch},
+     * {@code librarian}, {@code diamond_aiot}, a data pack farm's {@code pack:name} (see {@code AssemblyTarget}). A farm of that kind that is
+     * already placed does nothing, a Hostile Mob Switch keeps nothing away, and the quests that ask for one are left out. Empty by default.
+     */
+    public List<String> assemblerDisabled = new ArrayList<>();
+
     // --- Other mods' energy
     /** Nexus Energy blocks, Batteries and the Energy Conduit trade energy with mods that use Team Reborn Energy, 1 NE for 1 E. Only matters when that mod is installed. */
     public boolean teamRebornEnergy = true;
@@ -327,6 +335,8 @@ public final class NexusConfig {
     }
 
     private void clamp() {
-        for (ConfigSchema.Entry e : ConfigSchema.ENTRIES) if (!e.isSwitch() && !e.isBlockList()) e.setInt(this, e.getInt(this));
+        for (ConfigSchema.Entry e : ConfigSchema.ENTRIES) if (!e.isSwitch() && !e.isList()) e.setInt(this, e.getInt(this));
+        // The Farm Assembler's list is kept tidy: trimmed lower case ids, each once
+        assemblerDisabled = new ArrayList<>(net.nexium.essentials.assembler.TurnedOff.normal(assemblerDisabled));
     }
 }

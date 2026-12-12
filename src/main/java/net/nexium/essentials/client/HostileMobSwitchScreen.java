@@ -34,6 +34,12 @@ public class HostileMobSwitchScreen extends BaseScreen<HostileMobSwitchMenu> {
 
     private void updateLabel() {
         toggle.setMessage(Component.translatable(menu.blocking() ? "screen.nexium.hostile_switch.allow" : "screen.nexium.hostile_switch.block"));
+        toggle.active = !turnedOff();
+    }
+
+    /** Whether the server's settings turned the Hostile Mob Switch off, so no switch does anything. */
+    private static boolean turnedOff() {
+        return net.nexium.essentials.assembler.TurnedOff.hostileSwitchOff();
     }
 
     @Override
@@ -47,9 +53,14 @@ public class HostileMobSwitchScreen extends BaseScreen<HostileMobSwitchMenu> {
         return new int[]{leftPos + WIDTH / 2, topPos + 36 + 10};
     }
 
-    /** Whether the screen shows hostile spawning as switched off (for tests). */
+    /** Whether the screen shows hostile spawning as switched off (for tests). A switch turned off in the settings never does. */
     public boolean showsBlocking() {
-        return menu.blocking();
+        return menu.blocking() && !turnedOff();
+    }
+
+    /** Whether its button can be pressed: not while the settings have the switch turned off (for tests). */
+    public boolean buttonActive() {
+        return toggle.active;
     }
 
     /** Only the title: there is no inventory here. */
@@ -60,9 +71,10 @@ public class HostileMobSwitchScreen extends BaseScreen<HostileMobSwitchMenu> {
 
     @Override
     protected void renderExtraBg(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        boolean blocking = menu.blocking();
-        g.text(font, Component.translatable(blocking ? "screen.nexium.hostile_switch.blocked" : "screen.nexium.hostile_switch.spawning"),
-                leftPos + 8, topPos + 22, blocking ? GOOD : BAD, false);
+        boolean blocking = menu.blocking() && !turnedOff();
+        Component status = Component.translatable(turnedOff() ? "screen.nexium.hostile_switch.turned_off"
+                : blocking ? "screen.nexium.hostile_switch.blocked" : "screen.nexium.hostile_switch.spawning");
+        g.text(font, font.plainSubstrByWidth(status.getString(), WIDTH - 16), leftPos + 8, topPos + 22, blocking ? GOOD : BAD, false);
         List<FormattedCharSequence> help = font.split(Component.translatable("screen.nexium.hostile_switch.help"), WIDTH - 16);
         int y = topPos + 64;
         for (FormattedCharSequence line : help) {

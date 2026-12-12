@@ -87,6 +87,21 @@ public enum AssemblyTarget implements Buildable {
         return name().toLowerCase(Locale.ROOT);
     }
 
+    /** The target that makes farms of this kind (not the Custom Farm: each data pack farm is a target of its own). */
+    public static AssemblyTarget of(FarmKind kind) {
+        for (AssemblyTarget target : values()) if (target.kind == kind) return target;
+        throw new IllegalArgumentException("no Farm Assembler target makes " + kind);
+    }
+
+    /**
+     * What it makes, when only the Assembler makes it: a farm or the Hostile Mob Switch. Null for the AIOTs, which have recipes of their
+     * own, and for the Master Librarian, which is a villager.
+     */
+    public net.minecraft.world.item.@Nullable Item onlyMadeHere() {
+        if (tier != null || this == LIBRARIAN) return null;
+        return icon().getItem();
+    }
+
     /** What it needs, in the order the screen lists them; the filler block, if any, comes last. */
     @Override
     public List<Requirement> requirements() {

@@ -18,6 +18,7 @@ nothing you typed is lost; fix it there and copy it back.
 | `magnetMaxRange` | `16` | Largest magnet range, 4 to 64 blocks |
 | `magnetPullsXp` | `true` | Magnets pull experience orbs too |
 | `librarianVillagers` | `12` | How many villagers the Master Librarian takes at the Farm Assembler, 1 to 54 |
+| `assemblerDisabled` | `[]` | What the Farm Assembler no longer makes, by id (`"gem"`, `"hostile_switch"`, `"diamond_aiot"`, a data-pack farm's `"namespace:name"`), edited in the settings screen: placed farms of that kind and Hostile Mob Switches stop working, and their quests leave the book. See [Farms: turning things off](farms.md#farm-assembler) |
 | `elytraProtectionEnchantments` | `true` | Elytra accept all four protection enchantments |
 | `netheriteArmorCalmsPiglins` | `true` | Netherite armor keeps piglins calm |
 | `bedrockBreakerSeconds` | `300` | How long the elixir lasts |

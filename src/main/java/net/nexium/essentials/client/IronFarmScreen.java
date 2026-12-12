@@ -55,7 +55,10 @@ public class IronFarmScreen extends AbstractContainerScreen<IronFarmMenu> {
         g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXT, false);
         Component status;
         int colour;
-        if (menu.paused()) {
+        if (menu.turnedOff()) {
+            status = Component.translatable("screen.nexium.turned_off");
+            colour = FULL;
+        } else if (menu.paused()) {
             status = Component.translatable("screen.nexium.iron_farm_paused");
             colour = FULL;
         } else if (menu.full()) {
@@ -89,7 +92,7 @@ public class IronFarmScreen extends AbstractContainerScreen<IronFarmMenu> {
         g.fill(barX - 1, barY - 1, barX + BAR_W + 1, barY + BAR_H + 1, SLOT_DARK);
         g.fill(barX, barY, barX + BAR_W, barY + BAR_H, SLOT_FILL);
         int filled = Math.round(menu.progress() * BAR_W);
-        if (filled > 0) g.fill(barX, barY, barX + filled, barY + BAR_H, menu.full() || menu.paused() || menu.unpowered() ? FULL : IRON);
+        if (filled > 0) g.fill(barX, barY, barX + filled, barY + BAR_H, menu.full() || menu.paused() || menu.unpowered() || menu.turnedOff() ? FULL : IRON);
     }
 
     @Override
