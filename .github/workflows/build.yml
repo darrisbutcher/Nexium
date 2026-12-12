@@ -43,8 +43,11 @@ jobs:
     # Opens a real game client on a virtual display (Xvfb) and runs the client tests in src/gametest: the terminal
     # grid, the trinket and wings slots, the magnet on the Key Binds screen, and barrels keeping their items through
     # save and quit. Their screenshots are kept as an artifact.
-    # There is no GPU: Minecraft can't get an OpenGL window from Xvfb ("Couldn't find matching GLX visual"), so it
-    # falls back to Vulkan, which Mesa's software driver (lavapipe, in mesa-vulkan-drivers) provides.
+    # There is no GPU, so Mesa's software drivers draw everything. Xvfb starts without GLX: its GLX gives Minecraft
+    # no window ("Couldn't find matching GLX visual"), while without it SDL opens the window through EGL
+    # (libegl-mesa0) and the game draws with OpenGL on llvmpipe, as it does in local runs. Mesa's Vulkan driver
+    # (lavapipe, in mesa-vulkan-drivers) stays installed as the game's fallback. It is not the first choice because
+    # Mesa 26.2.4's lavapipe now and then crashed the game on its first frame in a world.
     # The client tests are split over five jobs that run side by side: job i runs every fifth test starting at i
     # (see ShardedClientTests), so together they run each test once in about a fifth of the time.
     runs-on: ubuntu-latest
@@ -62,20 +65,30 @@ jobs:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@v4
-      - name: Install a virtual display and software Vulkan
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb mesa-vulkan-drivers libvulkan1
+      - name: Install a virtual display and software OpenGL and Vulkan
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libegl1 libegl-mesa0 mesa-vulkan-drivers libvulkan1
       - name: Run the client tests
         # If the client can't create a window it waits forever, so stop well before the job's limit
         timeout-minutes: 15
-        run: xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest --no-daemon
+        run: xvfb-run -a -s "-screen 0 1920x1080x24 -extension GLX" ./gradlew runClientGameTest --no-daemon
+      - name: Check the client drew with OpenGL
+        # Says which renderer the game used, and warns if it fell back to Vulkan (see the note at the top of this job)
+        if: always()
+        run: |
+          grep -h "Using graphics backend" build/run/clientGameTest/logs/latest.log || true
+          grep -q "Using graphics backend OpenGL" build/run/clientGameTest/logs/latest.log ||
+            echo "::warning::The client tests did not draw with OpenGL, so they fell back to Vulkan (lavapipe)"
       - name: Keep the screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: client-test-screenshots-${{ matrix.shard }}
+          # hs_err_pid*.log is the JVM's report when the game crashes in native code (the graphics driver, for
+          # example): it holds the native and Java stacks of the crash, which the log stops short of.
           path: |
             build/run/clientGameTest/screenshots
             build/run/clientGameTest/logs
+            build/run/clientGameTest/hs_err_pid*.log
           if-no-files-found: ignore
 
   release:
