@@ -77,10 +77,12 @@ public final class NexusConfig {
     /** An anvil never says "Too Expensive!": any job can be done, for its full cost in levels. False keeps vanilla's limit of 40. */
     public boolean anvilNoCostLimit = true;
 
-    // --- Master Librarian
-    /** How many villagers (spawn eggs or Captured Mobs) the Farm Assembler takes to make a Master Librarian. */
+    // --- Machines
     /** Scales what every machine costs to run (farms, Iron and Experience Farms, Freezer, Nexus Furnace, Autocrafter); see MachineEnergy. */
     public int machineEnergyMultiplier = 5;
+
+    // --- Master Librarian
+    /** How many villagers (spawn eggs or Captured Mobs) the Farm Assembler takes to make a Master Librarian. */
     public int librarianVillagers = 12;
 
     // --- Other mods' energy
@@ -92,9 +94,9 @@ public final class NexusConfig {
     public int ironFarmGolemTicks = 150;
 
     // --- Other one-block farms (made at the Farm Assembler, like the Iron Farm)
-    /** Ticks between baby villagers (needs 3 bread, or 12 carrots, potatoes or beetroot, each). 12000 is 10 minutes. */
+    /** Ticks between villagers: a grown villager with no job each time. 12000 is 10 minutes. */
     public int villagerBreederTicks = 12000;
-    /** Ticks per barter (1 gold ingot each), like a real piglin's 6 seconds. */
+    /** Ticks per barter (the piglin barter loot, now and then an Ancient Debris), like a real piglin's 6 seconds. */
     public int piglinBarterTicks = 120;
     /** Ticks between kills: gold nuggets and the rare gold ingot, as if Looting V (no player needed). */
     public int zombifiedPiglinTicks = 80;
@@ -118,19 +120,19 @@ public final class NexusConfig {
     public int oceanFarmTicks = 200;
     /** Ticks between kills: a small slime. */
     public int slimeFarmTicks = 200;
-    /** Ticks per cycle: the drops of the animals its feed brings (1 feed item a cycle). */
+    /** Ticks per cycle: the drops of a cow, a sheep, a chicken (and an egg), a pig and a rabbit. */
     public int livestockFarmTicks = 400;
-    /** Ticks per cycle: all four crops. Bone meal halves it. */
+    /** Ticks per cycle: 3 each of wheat, carrots, potatoes and beetroot, with seeds. */
     public int cropFarmTicks = 400;
-    /** Ticks per cycle: melons, pumpkins, cactus or kelp. */
+    /** Ticks per cycle: melon slices, pumpkins, cactus and kelp, all at once. */
     public int gourdFarmTicks = 400;
     /** Ticks per cycle of the Generator (everything picked in its Outputs menu, at 50 NE/t for each pick). */
     public int generatorFarmTicks = 200;
     /** Ticks per cycle: honeycomb and 2 bottles of honey. */
     public int beeFarmTicks = 400;
-    /** Ticks per cycle: moss blocks, carpet and a little azalea (a bone meal lasts 3 cycles). */
+    /** Ticks per cycle: moss and pale moss (blocks and carpet), pale hanging moss, resin clumps and a little azalea. */
     public int mossFarmTicks = 400;
-    /** Ticks per cycle: one ochre, one verdant and one pearlescent froglight. */
+    /** Ticks per cycle: 5 each of ochre, verdant and pearlescent froglights. */
     public int froglightFarmTicks = 400;
 
     /** Ticks per cycle: 8 logs of the chosen tree, or chorus fruit. */
@@ -258,17 +260,11 @@ public final class NexusConfig {
         return BuiltInRegistries.BLOCK.containsKey(id) ? id.toString() : null;
     }
 
-    /** Carries a changed default over once for a file written by an older version (a fresh file already has the new defaults). */
+    /**
+     * Stamps the file with this version, so a default changed later can be carried over once for a file written before it. The changes from
+     * older versions (the vein limit, the Villager Breeder, the Freezer's ice) are no longer carried over: an old file keeps its numbers.
+     */
     public static void migrate(NexusConfig instance, boolean fromFile) {
-        // 1.6.0 raised the vein limit from 64 to 256: a file written before that, still on 64, moves up once
-        if (fromFile && instance.configVersion == null && instance.aiotVeinMaxBlocks == 64) instance.aiotVeinMaxBlocks = 256;
-        // 1.18.0 cut the Villager Breeder from 20 minutes to 10: a file still on the old 24000 moves down once
-        if (fromFile && (instance.configVersion == null || instance.configVersion < 3) && instance.villagerBreederTicks == 24000) instance.villagerBreederTicks = 12000;
-        // 1.22.1 halved the Freezer's packed ice (900 to 450) and blue ice (1800 to 900): a file still on the old numbers moves down once
-        if (fromFile && (instance.configVersion == null || instance.configVersion < 4)) {
-            if (instance.freezerPackedIceTicks == 900) instance.freezerPackedIceTicks = 450;
-            if (instance.freezerBlueIceTicks == 1800) instance.freezerBlueIceTicks = 900;
-        }
         instance.configVersion = VERSION;
     }
 
@@ -281,7 +277,7 @@ public final class NexusConfig {
     }
 
     /**
-     * Reads the settings in {@code file}, tidies them (older versions' defaults carried over, numbers held to their limits) and writes
+     * Reads the settings in {@code file}, tidies them (numbers held to their limits) and writes
      * them back. A file that can't be read, say after a typo, is not thrown away: it is moved aside to {@code <name>.broken-<time>}
      * before the defaults are written in its place, so what the player had typed is still there to fix.
      */

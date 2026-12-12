@@ -21,13 +21,10 @@ import net.nexium.Nexium;
 import net.nexium.aiot.AiotItem;
 import net.nexium.aiot.AiotTier;
 import net.nexium.aiot.module.ModuleItem;
-import net.nexium.aiot.module.RetiredModuleItem;
 import net.nexium.aiot.module.ModuleType;
 import net.nexium.barrel.BarrelTier;
 import net.nexium.barrel.BarrelUpgradeItem;
 import net.nexium.conduit.ConduitItem;
-import net.nexium.conduit.LegacyConduitItem;
-import net.nexium.conduit.ConduitType;
 import net.nexium.conduit.ConduitWrenchItem;
 import net.nexium.dimension.DimensionalLinkCardItem;
 import net.nexium.filter.FilterItem;
@@ -70,7 +67,7 @@ public final class ModItems {
     }
 
     public static final UpgradeItem VOID_UPGRADE = register("void_upgrade", p -> new UpgradeItem(p, UpgradeItem.Kind.VOID), new Item.Properties());
-    /** The Drawer Key. Its id is still lock_upgrade: the Lock Upgrade of older worlds is this item now. */
+    /** The Drawer Key (its id, lock_upgrade, is from when it was an upgrade). */
     public static final net.nexium.upgrade.DrawerKeyItem DRAWER_KEY = register("lock_upgrade", net.nexium.upgrade.DrawerKeyItem::new, new Item.Properties());
     /** The Padlock: puts an owner and team lock on a block, one Padlock for each (see {@link net.nexium.lock.Locks}). */
     public static final net.nexium.lock.PadlockItem PADLOCK = register("padlock", net.nexium.lock.PadlockItem::new, new Item.Properties().stacksTo(16));
@@ -94,13 +91,6 @@ public final class ModItems {
     /** Makes a placed Tier 2 conduit Tier 3. */
     public static final net.nexium.conduit.ConduitUpgradeItem NEXIUM_CONDUIT_UPGRADE = register("nexium_conduit_upgrade",
             p -> new net.nexium.conduit.ConduitUpgradeItem(p, 3), new Item.Properties().fireResistant());
-    // The six conduits from before the Conduit became one item: not in the creative tab, converted when carried
-    public static final LegacyConduitItem ITEM_CONDUIT = legacy("item_conduit", ConduitType.ITEM, 1);
-    public static final LegacyConduitItem ENDER_ITEM_CONDUIT = legacy("ender_item_conduit", ConduitType.ITEM, 2);
-    public static final LegacyConduitItem FLUID_CONDUIT = legacy("fluid_conduit", ConduitType.FLUID, 1);
-    public static final LegacyConduitItem ENDER_FLUID_CONDUIT = legacy("ender_fluid_conduit", ConduitType.FLUID, 2);
-    public static final LegacyConduitItem ENERGY_CONDUIT = legacy("energy_conduit", ConduitType.ENERGY, 1);
-    public static final LegacyConduitItem ENDER_ENERGY_CONDUIT = legacy("ender_energy_conduit", ConduitType.ENERGY, 2);
     public static final ConduitWrenchItem CONDUIT_WRENCH = register("conduit_wrench", ConduitWrenchItem::new, new Item.Properties().stacksTo(1));
     /** Shows everything on a conduit's network in a window; changes nothing. */
     public static final net.nexium.conduit.ConduitScannerItem CONDUIT_SCANNER = register("conduit_scanner", net.nexium.conduit.ConduitScannerItem::new, new Item.Properties().stacksTo(1));
@@ -160,25 +150,6 @@ public final class ModItems {
             BUILDERS.put(tier, register(tier.id() + "_builder", p -> new net.nexium.builder.BuilderItem(p, tier),
                     net.nexium.builder.BuilderItem.properties(tier)));
         }
-    }
-
-    /**
-     * What is left of the Vein Mining Module: vein mining needs no module now. Kept under its old id so AIOTs and
-     * containers that still hold one load as before; it can't be crafted and isn't in the creative tab.
-     */
-    public static final RetiredModuleItem RETIRED_VEIN_MINING_MODULE = register("vein_mining_module", p -> new RetiredModuleItem(p, net.minecraft.world.item.Items.LAPIS_LAZULI),
-            new Item.Properties().stacksTo(1));
-
-    /**
-     * What is left of the 3x3 Mining Module: 3x3 mining is built into every AIOT now. Kept under its old id like the Vein Mining
-     * Module; an AIOT that still holds one keeps its 3x3 setting and tunnel length and hands the module back as its materials.
-     */
-    public static final RetiredModuleItem RETIRED_AREA_MINING_MODULE = register("area_mining_module", p -> new RetiredModuleItem(p, net.minecraft.world.item.Items.REDSTONE),
-            new Item.Properties().stacksTo(1));
-
-    static {
-        TAB_ORDER.remove(RETIRED_VEIN_MINING_MODULE);
-        TAB_ORDER.remove(RETIRED_AREA_MINING_MODULE);
     }
 
     // Nexium: the tier above netherite (see NexiumMaterials). Everything Nexium survives fire and lava.
@@ -292,21 +263,6 @@ public final class ModItems {
         TAB_ORDER.addAll(0, blockItems);
         TAB_ORDER.remove(GUIDE);
         TAB_ORDER.add(0, GUIDE); // the guide comes first
-    }
-
-    private static LegacyConduitItem legacy(String name, ConduitType type, int tier) {
-        LegacyConduitItem item = register(name, p -> new LegacyConduitItem(p, type, tier), new Item.Properties());
-        TAB_ORDER.remove(item);
-        return item;
-    }
-
-    /** The old per-type conduit item, for naming a conduit that has only some of the three types. */
-    public static LegacyConduitItem conduitFor(ConduitType type, int tier) {
-        return switch (type) {
-            case ITEM -> tier >= 2 ? ENDER_ITEM_CONDUIT : ITEM_CONDUIT;
-            case FLUID -> tier >= 2 ? ENDER_FLUID_CONDUIT : FLUID_CONDUIT;
-            case ENERGY -> tier >= 2 ? ENDER_ENERGY_CONDUIT : ENERGY_CONDUIT;
-        };
     }
 
     private static <T extends Item> T register(String name, Function<Item.Properties, T> factory, Item.Properties props) {

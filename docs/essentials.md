@@ -55,8 +55,6 @@ vanilla. Endermen never pick up blocks.
   to 8 per sweep, takes no more than the Backpack holds, and does nothing in the Nether (light can't stop spawns
   there) or in adventure or spectator mode. It works while the Backpack's screen is open too: the torches on the screen are the
   ones placed.
-* **Torch Stack Module** (retired): every stackable item stacks to **1,024** in the Backpack's slots now, with no module. The item
-  stays in the game so a Backpack that holds one still loads, but it does nothing, has no recipe and no longer fits a slot.
 * **Feeding Module** (4 bread around a golden carrot, with copper nuggets in the corners): eats for you. Once a second it
   checks how much of your hunger bar is missing and eats the food in the Backpack that restores the most without any of it
   being wasted. It never eats foods with side effects (rotten flesh, pufferfish, golden apples, chorus fruit and the like),
@@ -236,12 +234,13 @@ An anvil never says **Too Expensive!**: any job can be done, for its **full cost
 ## Enchanted Grindstone
 Craft it from a **Grindstone, a Book and Lapis Lazuli** (shapeless: anywhere in the crafting grid). It is a grindstone to look at
 (same shape, same ways of being placed, with a violet wheel) but its menu does something else: it **pulls enchantments off an item
-one at a time, each onto a book of its own**, for free.
+one at a time, each onto a book of its own**, for experience levels.
 
 * Right-click it. Put an enchanted tool, armor piece or **enchanted book** in the top slot and plain **Books** in the Book slot. The
   list shows every enchantment on the item (curses in red); **click one** and it comes off onto a new Enchanted Book that holds just
   that enchantment, using up one Book. The item keeps its wear, its name and every other enchantment.
-* It costs no experience and gives none back. Curses come off like any other enchantment. A book that already holds a single
+* Each pull costs **as many experience levels as the enchantment's level** (Sharpness V: 5 levels, Mending: 1); a row you cannot pay for
+  is dim, and its tip says what it costs. Creative mode pulls for free. Curses come off like any other enchantment. A book that already holds a single
   enchantment has nothing to separate. An AIOT's inactive Silk Touch or Fortune is listed and taken off like the rest.
 * A list longer than five scrolls with the mouse wheel. If your inventory is full the new book drops at your feet; closing the screen
   gives back what is in the slots. The plain Grindstone is unchanged: it still wipes enchantments for experience.

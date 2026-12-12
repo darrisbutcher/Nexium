@@ -12,7 +12,6 @@
     "nexium:dimensional_input",
     "nexium:dimensional_output",
     "nexium:conduit_bundle",
-    "nexium:import_export_bus",
     "nexium:level_emitter",
     "nexium:elevator",
     "nexium:lava_spring",

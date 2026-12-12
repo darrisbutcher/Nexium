@@ -49,11 +49,17 @@ public class OverclockGameTest {
         h.assertValueEqual(Overclock.next(3), 4, "after 8x comes 16x");
         h.assertValueEqual(Overclock.next(5), 0, "after 32x comes off");
         h.assertValueEqual(Overclock.previous(0), 5, "before off comes 32x");
+        long[] draws = {100, 250, 600, 1_400, 3_200, 7_200};
+        for (int level = 0; level < Overclock.LEVELS; level++) {
+            h.assertValueEqual(Overclock.drawPerTick(100, level), draws[level], "a 100 NE/t machine draws " + draws[level] + " at level " + level);
+        }
+        h.assertValueEqual(Overclock.energyFor(3, 50, 1), 88L, "a part of an NE is rounded up (87.5 for one tick of work at 8x)");
+        h.assertValueEqual(Overclock.energyFor(3, 50, 2), 175L, "once for the lot, so nothing is lost over more ticks");
         h.succeed();
     }
 
     @GameTest
-    public void anOverclockedFarmWorksFasterAndUsesProportionallyMoreEnergy(GameTestHelper h) {
+    public void anOverclockedFarmWorksFasterAndEachStepCostsAQuarterMore(GameTestHelper h) {
         FarmBlockEntity f = farm(h, FarmKind.SUGAR_CANE);
         int perTick = FarmKind.SUGAR_CANE.energyPerTick();
         for (int level = 0; level < Overclock.LEVELS; level++) {
@@ -64,13 +70,13 @@ public class OverclockGameTest {
             long before = f.energy().stored();
             tick(h, f, 3);
             h.assertValueEqual(f.progress(), 3 * mult, "3 ticks at " + mult + "x");
-            h.assertValueEqual(before - f.energy().stored(), 3L * mult * perTick, "and " + mult + "x the energy a tick");
+            h.assertValueEqual(before - f.energy().stored(), 3L * Overclock.drawPerTick(perTick, level), "and " + Overclock.drawPerTick(perTick, level) + " NE a tick at " + mult + "x");
         }
         h.succeed();
     }
 
     @GameTest
-    public void aCycleCostsTheSameEnergyAtAnySpeedAndTakesLessTime(GameTestHelper h) {
+    public void aCycleCostsAQuarterMoreEachStepAndTakesLessTime(GameTestHelper h) {
         FarmKind kind = FarmKind.ZOMBIFIED_PIGLIN;
         int cycle = kind.cycleTicks();
         long perCycle = (long) cycle * kind.energyPerTick();
@@ -87,8 +93,8 @@ public class OverclockGameTest {
             }
             tick(h, f, 1);
             h.assertValueEqual(f.progress(), ticks * mult - cycle, "finished after " + ticks + " ticks at level " + level + ", what is past the end counts for the next");
-            h.assertValueEqual(before - f.energy().stored(), (long) ticks * mult * kind.energyPerTick(), "and paid for the work it did at level " + level);
-            if (cycle % mult == 0) h.assertValueEqual(before - f.energy().stored(), perCycle, "for the same energy as a cycle at normal speed, at level " + level);
+            h.assertValueEqual(before - f.energy().stored(), (long) ticks * Overclock.drawPerTick(kind.energyPerTick(), level), "and paid for the work it did at level " + level);
+            if (cycle % mult == 0) h.assertValueEqual(before - f.energy().stored(), perCycle * (4 + level) / 4, "a cycle costs a quarter more for each step, at level " + level);
         }
         h.succeed();
     }
@@ -108,11 +114,12 @@ public class OverclockGameTest {
     public void shortOfEnergyItRunsAsFastAsItCanPayFor(GameTestHelper h) {
         FarmBlockEntity f = farm(h, FarmKind.SUGAR_CANE);
         long perTick = FarmKind.SUGAR_CANE.energyPerTick();
+        long half = Overclock.energyFor(3, perTick, 1) / 2;
         f.setOverclock(3);
-        f.energy().set(perTick * 2 + perTick / 2);
+        f.energy().set(Overclock.energyFor(3, perTick, 2) + half);
         tick(h, f, 1);
         h.assertValueEqual(f.progress(), 2, "two and a half ticks' worth of energy pays for 2 ticks of work, not 8");
-        h.assertValueEqual(f.energy().stored(), perTick / 2, "and 2 ticks' worth is used");
+        h.assertValueEqual(f.energy().stored(), half, "and 2 ticks' worth is used");
         h.assertTrue(!f.isUnpowered(), "it still ran");
         tick(h, f, 1);
         h.assertValueEqual(f.progress(), 2, "half a tick's worth pays for nothing");
@@ -126,12 +133,12 @@ public class OverclockGameTest {
         long normal = FarmKind.SUGAR_CANE.energyPerTick() * 200L;
         h.assertValueEqual(f.energy().capacity(), normal, "ten seconds of work when off");
         f.setOverclock(1);
-        h.assertValueEqual(f.energy().capacity(), normal * 2, "twice that at 2x");
+        h.assertValueEqual(f.energy().capacity(), normal * 5 / 2, "ten seconds of what it draws at 2x");
         f.setOverclock(3);
-        h.assertValueEqual(f.energy().capacity(), normal * 8, "eight times at 8x");
+        h.assertValueEqual(f.energy().capacity(), Overclock.drawPerTick(FarmKind.SUGAR_CANE.energyPerTick(), 3) * 200L, "and at 8x");
         f.setOverclock(5);
-        h.assertValueEqual(f.energy().capacity(), normal * 32, "thirty-two times at 32x");
-        h.assertValueEqual(f.energy().insert(normal * 100, false), normal * 32, "and it fills to that");
+        h.assertValueEqual(f.energy().capacity(), normal * 72, "72 times at 32x");
+        h.assertValueEqual(f.energy().insert(normal * 100, false), normal * 72, "and it fills to that");
         f.setOverclock(0);
         h.assertValueEqual(f.energy().capacity(), normal, "back to normal");
         h.assertValueEqual(f.energy().stored(), normal, "what was stored is cut to fit");
@@ -150,7 +157,7 @@ public class OverclockGameTest {
         loaded.setLevel(h.getLevel());
         loaded.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, h.getLevel().registryAccess(), out.buildResult()));
         h.assertValueEqual(loaded.overclock(), 2, "the level is saved");
-        h.assertValueEqual(loaded.energy().capacity(), normal * 4, "with its bigger buffer");
+        h.assertValueEqual(loaded.energy().capacity(), normal * 6, "with its bigger buffer");
         h.assertValueEqual(loaded.energy().stored(), normal * 3, "and what it held, which is more than a normal buffer");
 
         Integer kept = f.collectComponents().get(ModComponents.OVERCLOCK);
@@ -161,7 +168,7 @@ public class OverclockGameTest {
         FarmBlockEntity placed = h.getBlockEntity(POS.east(), FarmBlockEntity.class);
         placed.applyComponentsFromItemStack(item);
         h.assertValueEqual(placed.overclock(), 2, "and comes back when placed");
-        h.assertValueEqual(placed.energy().capacity(), normal * 4, "with the bigger buffer");
+        h.assertValueEqual(placed.energy().capacity(), normal * 6, "with the bigger buffer");
         h.setBlock(POS.west(), ModBlocks.FARMS.get(FarmKind.SUGAR_CANE));
         h.assertTrue(h.getBlockEntity(POS.west(), FarmBlockEntity.class).collectComponents().get(ModComponents.OVERCLOCK) == null,
                 "a farm that is not overclocked leaves its item plain, so it stacks");
@@ -189,7 +196,7 @@ public class OverclockGameTest {
         IronFarmBlockEntity f = h.getBlockEntity(POS, IronFarmBlockEntity.class);
         int golem = net.nexium.essentials.config.NexusConfig.get().ironFarmGolemTicks;
         f.setOverclock(2); // 4x
-        h.assertValueEqual(f.energy().capacity(), IronFarmBlockEntity.energyPerTick() * 200L * 4, "a 4x buffer");
+        h.assertValueEqual(f.energy().capacity(), IronFarmBlockEntity.energyPerTick() * 200L * 6, "a 4x buffer (six times the NE/t)");
         f.energy().set(f.energy().capacity());
         long before = f.energy().stored();
         int ticks = (golem + 3) / 4; // 4 ticks of work a tick, so a golem takes this many
@@ -197,7 +204,7 @@ public class OverclockGameTest {
         int iron = 0;
         for (int i = 0; i < IronFarmBlockEntity.OUTPUT_SLOTS; i++) if (f.getItem(i).is(Items.IRON_INGOT)) iron += f.getItem(i).getCount();
         h.assertTrue(iron >= 3 && iron <= 5, "a golem in a quarter of the time, got " + iron);
-        h.assertValueEqual(before - f.energy().stored(), ticks * 4L * IronFarmBlockEntity.energyPerTick(), "for 4x the energy a tick");
+        h.assertValueEqual(before - f.energy().stored(), ticks * 6L * IronFarmBlockEntity.energyPerTick(), "for 6x the energy a tick");
 
         ServerPlayer player = h.makeMockServerPlayerInLevel();
         IronFarmMenu menu = new IronFarmMenu(1, player.getInventory(), f);
@@ -212,11 +219,11 @@ public class OverclockGameTest {
         h.setBlock(POS, ModBlocks.XP_FARM);
         XpFarmBlockEntity f = h.getBlockEntity(POS, XpFarmBlockEntity.class);
         f.setOverclock(3);
-        h.assertValueEqual(f.energy().capacity(), XpFarmBlockEntity.energyPerTick() * 200L * 8, "an 8x buffer");
+        h.assertValueEqual(f.energy().capacity(), XpFarmBlockEntity.energyPerTick() * 200L * 14, "an 8x buffer (14 times the NE/t)");
         f.energy().set(f.energy().capacity());
         XpFarmBlockEntity.serverTick(h.getLevel(), f.getBlockPos(), f.getBlockState(), f);
         h.assertValueEqual(f.experience(), (long) XpFarmBlockEntity.XP_PER_TICK * 8, "8 ticks of experience in one");
-        h.assertValueEqual(f.energy().capacity() - f.energy().stored(), XpFarmBlockEntity.energyPerTick() * 8L, "for 8 ticks of energy");
+        h.assertValueEqual(f.energy().capacity() - f.energy().stored(), XpFarmBlockEntity.energyPerTick() * 14L, "for 14 ticks of energy");
 
         ServerPlayer player = h.makeMockServerPlayerInLevel();
         XpFarmMenu menu = new XpFarmMenu(1, player.getInventory(), f);
@@ -257,26 +264,13 @@ public class OverclockGameTest {
         h.assertValueEqual(new net.nexium.essentials.config.NexusConfig().freezerPackedIceTicks, 450, "packed ice: 22.5 seconds");
         h.assertValueEqual(new net.nexium.essentials.config.NexusConfig().freezerBlueIceTicks, 900, "blue ice: 45 seconds");
         h.assertValueEqual(new net.nexium.essentials.config.NexusConfig().freezerIceTicks, 100, "ice is as it was");
-        // A file written by an older version moves down once, only if it is still on the old numbers
+        // A file written by an older version keeps the numbers it has
         var old = new net.nexium.essentials.config.NexusConfig();
         old.configVersion = 3;
         old.freezerPackedIceTicks = 900;
-        old.freezerBlueIceTicks = 1800;
         net.nexium.essentials.config.NexusConfig.migrate(old, true);
-        h.assertValueEqual(old.freezerPackedIceTicks, 450, "an old packed ice time is halved");
-        h.assertValueEqual(old.freezerBlueIceTicks, 900, "and an old blue ice time");
-        var custom = new net.nexium.essentials.config.NexusConfig();
-        custom.configVersion = 3;
-        custom.freezerPackedIceTicks = 1000;
-        custom.freezerBlueIceTicks = 2000;
-        net.nexium.essentials.config.NexusConfig.migrate(custom, true);
-        h.assertValueEqual(custom.freezerPackedIceTicks, 1000, "a time the owner chose stays");
-        h.assertValueEqual(custom.freezerBlueIceTicks, 2000, "and the other");
-        var current = new net.nexium.essentials.config.NexusConfig();
-        current.configVersion = 4;
-        current.freezerPackedIceTicks = 900;
-        net.nexium.essentials.config.NexusConfig.migrate(current, true);
-        h.assertValueEqual(current.freezerPackedIceTicks, 900, "a file already on this version is left alone, so 900 can be chosen again");
+        h.assertValueEqual(old.freezerPackedIceTicks, 900, "an old file's packed ice time stays as it was");
+        h.assertValueEqual(old.configVersion, 4, "and the file is stamped with this version");
         h.succeed();
     }
 
@@ -285,14 +279,14 @@ public class OverclockGameTest {
         var f = freezer(h);
         long perTick = net.nexium.freezer.FreezerBlockEntity.energyPerTick();
         f.setOverclock(3); // 8x
-        h.assertValueEqual(f.energy().capacity(), perTick * 200 * 8, "an 8x buffer");
+        h.assertValueEqual(f.energy().capacity(), perTick * 200 * 14, "an 8x buffer (14 times the NE/t)");
         f.energy().set(f.energy().capacity());
         long before = f.energy().stored();
         long waterBefore = f.water();
         tick(h, f, 12);
         h.assertValueEqual(f.progress(), 96, "12 ticks at 8x");
         h.assertValueEqual(ice(f), 0, "not an ice yet");
-        h.assertValueEqual(before - f.energy().stored(), 12L * 8 * perTick, "8x the energy a tick");
+        h.assertValueEqual(before - f.energy().stored(), 12L * 14 * perTick, "14x the energy a tick");
         tick(h, f, 1);
         h.assertValueEqual(ice(f), 1, "the thirteenth tick makes it: 100 ticks of work in 13");
         h.assertValueEqual(f.progress(), 4, "and the 4 ticks past the end count towards the next");
@@ -305,7 +299,7 @@ public class OverclockGameTest {
         var f = freezer(h);
         long perTick = net.nexium.freezer.FreezerBlockEntity.energyPerTick();
         f.setOverclock(3);
-        f.energy().set(perTick * 2 + perTick / 2);
+        f.energy().set(Overclock.energyFor(3, perTick, 2) + Overclock.energyFor(3, perTick, 1) / 2);
         tick(h, f, 1);
         h.assertValueEqual(f.progress(), 2, "two and a half ticks' worth of energy pays for 2 ticks of work");
 

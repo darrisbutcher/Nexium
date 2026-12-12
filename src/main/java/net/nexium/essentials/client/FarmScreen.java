@@ -7,8 +7,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
-import net.nexium.essentials.farm.FarmBlockEntity;
 import net.nexium.essentials.farm.FarmKind;
 import net.nexium.essentials.farm.FarmMenu;
 import net.nexium.essentials.farm.Overclock;
@@ -17,8 +15,8 @@ import net.nexium.essentials.ironfarm.IronFarmItem;
 import java.util.List;
 
 /**
- * The screen of every {@link FarmKind} farm, drawn with plain rectangles like the Iron Farm's: the input slot (when the
- * kind has one), a bar towards the next cycle, what it is doing, and the output.
+ * The screen of every {@link FarmKind} farm, drawn with plain rectangles like the Iron Farm's: the battery cell slot, a bar
+ * towards the next cycle, what it is doing, and the output.
  */
 public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
     private static final int OUTLINE = 0xFF000000, BODY = 0xFF535353, HIGHLIGHT = 0xFF6B6B6B, SHADOW = 0xFF262626;
@@ -124,8 +122,6 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
             status = Component.translatable("screen.nexium.farm_full");
         } else if (menu.unpowered()) {
             status = Component.translatable("screen.nexium.no_power", net.nexium.energy.MachineEnergy.grouped(menu.shownEnergyPerTick()));
-        } else if (menu.starved()) {
-            status = Component.translatable("screen.nexium." + menu.kind().lang("needs"));
         } else {
             // Overclocked, the same work takes that many times fewer ticks
             int left = Math.round((1.0F - menu.progress()) * menu.cycleTicks() / Overclock.multiplier(menu.overclock()));
@@ -149,14 +145,6 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
             if (s.isActive()) slot(g, leftPos + s.x, topPos + s.y);
         }
 
-        // A faded item shows what the input slot is for
-        FarmKind kind = menu.kind();
-        if (kind.hasInput() && menu.slots.get(FarmBlockEntity.INPUT_SLOT).getItem().isEmpty()) {
-            int ix = leftPos + FarmMenu.INPUT_X, iy = topPos + FarmMenu.INPUT_Y;
-            g.fakeItem(new ItemStack(kind.inputIcon()), ix, iy);
-            g.fill(ix, iy, ix + 16, iy + 16, 0xB0333333);
-        }
-
         // The battery cell slot: a faded cell shows what it is for
         if (menu.slots.getLast().getItem().isEmpty()) net.nexium.client.MachineCellUi.hint(g, leftPos + FarmMenu.CELL_X, topPos + FarmMenu.CELL_Y);
 
@@ -166,13 +154,12 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
         g.fill(barX - 1, barY - 1, barX + barW + 1, barY + BAR_H + 1, SLOT_DARK);
         g.fill(barX, barY, barX + barW, barY + BAR_H, SLOT_FILL);
         int filled = Math.round(menu.progress() * barW);
-        if (filled > 0) g.fill(barX, barY, barX + filled, barY + BAR_H, menu.full() || menu.paused() || menu.starved() || menu.unpowered() || menu.nothingPicked() || menu.missing() ? BLOCKED : WORKING);
+        if (filled > 0) g.fill(barX, barY, barX + filled, barY + BAR_H, menu.full() || menu.paused() || menu.unpowered() || menu.nothingPicked() || menu.missing() ? BLOCKED : WORKING);
     }
 
     @Override
     protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         super.extractTooltip(g, mouseX, mouseY);
-        FarmKind kind = menu.kind();
         int barX = BAR_X;
         int barW = BAR_W;
         if (hoveredSlot != null && hoveredSlot == menu.slots.getLast() && !hoveredSlot.hasItem()) {
@@ -183,15 +170,7 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
                     menu.makes().copy().withStyle(ChatFormatting.GRAY),
                     Component.translatable("tooltip.nexium.farm_every", IronFarmItem.time(Math.max(1, menu.cycleTicks() / Overclock.multiplier(menu.overclock())))).withStyle(ChatFormatting.GRAY)
             ), mouseX, mouseY);
-        } else if (kind.hasInput() && hoveredSlot != null && hoveredSlot.index == FarmBlockEntity.INPUT_SLOT && !hoveredSlot.hasItem()) {
-            net.nexium.client.Tooltips.show(g, font, List.of(
-                    Component.translatable("tooltip.nexium." + kind.lang("input")).withStyle(ChatFormatting.GOLD)
-            ), mouseX, mouseY);
         }
-    }
-
-    private FarmKind kind0() {
-        return menu.kind();
     }
 
     private static void slot(GuiGraphicsExtractor g, int x, int y) {

@@ -29,8 +29,6 @@ public class FilterItem extends Item implements FilterHolder {
         this.advanced = advanced;
     }
 
-    public boolean isAdvanced() { return advanced; }
-
     public FilterData data(ItemStack stack) {
         FilterData d = stack.get(ModComponents.FILTER);
         return d != null ? d : FilterData.empty(advanced);

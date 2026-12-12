@@ -9,7 +9,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractCraftingMenu;
 import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.inventory.ResultSlot;
@@ -128,7 +127,7 @@ public class BackpackMenu extends AbstractCraftingMenu {
             addCustomSlot(new Slot(modules, i, MODULE_X, MODULE_Y + i * MODULE_ROW) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return stack.getItem() instanceof BackpackModuleItem module && !module.type().retired() && !hasOtherOfType(module, getContainerSlot());
+                    return stack.getItem() instanceof BackpackModuleItem module && !hasOtherOfType(module, getContainerSlot());
                 }
 
                 @Override

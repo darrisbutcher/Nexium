@@ -1,8 +1,6 @@
 package net.nexium.gametest;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
-import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
@@ -15,14 +13,12 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.nexium.conduit.ConduitBundleBlockEntity;
 import net.nexium.conduit.ConduitType;
 import net.nexium.conduit.SideConfig;
-import net.nexium.network.NetworkBusBlock;
 import net.nexium.network.StorageNetwork;
 import net.nexium.registry.ModBlocks;
 import net.nexium.registry.ModItems;
 
 /**
- * A conduit side can use the storage network as one more channel (it did the work of the Import/Export Bus, which is retired), and a side
- * inserts on several colours like it extracts on several.
+ * A conduit side can use the storage network as one more channel, and a side inserts on several colours like it extracts on several.
  */
 public class ConduitNetworkChannelGameTest {
     private static final BlockPos TERMINAL = new BlockPos(1, 1, 1), CONDUIT = new BlockPos(1, 1, 2), DRIVE = new BlockPos(2, 1, 1), CHEST = new BlockPos(1, 1, 3);
@@ -161,21 +157,6 @@ public class ConduitNetworkChannelGameTest {
                 if (chest.getItem(i).is(Items.IRON_INGOT)) iron += chest.getItem(i).getCount();
             }
             h.assertTrue(gold == 6 && iron == 0, "only the filtered item moved: gold " + gold + ", iron " + iron);
-        });
-    }
-
-    @GameTest(maxTicks = 100)
-    public void aRetiredBusTurnsIntoAConduitWithItsSettings(GameTestHelper h) {
-        BlockPos bus = new BlockPos(1, 1, 1);
-        h.setBlock(bus.west(), Blocks.CHEST);
-        h.setBlock(bus, ModBlocks.NETWORK_BUS.defaultBlockState().setValue(NetworkBusBlock.FACING, Direction.WEST).setValue(NetworkBusBlock.EXPORT, true));
-        h.succeedWhen(() -> {
-            ConduitBundleBlockEntity conduit = h.getBlockEntity(bus, ConduitBundleBlockEntity.class);
-            h.assertTrue(conduit.has(ConduitType.ITEM) && conduit.has(ConduitType.FLUID) && conduit.has(ConduitType.ENERGY), "it is a conduit with an item, a fluid and an energy conduit");
-            h.assertTrue(conduit.config(ConduitType.ENERGY, Direction.WEST).mode == SideConfig.Mode.BOTH, "whose energy side feeds the machine");
-            SideConfig items = conduit.config(ConduitType.ITEM, Direction.WEST), fluids = conduit.config(ConduitType.FLUID, Direction.WEST);
-            h.assertTrue(items.network && items.mode == SideConfig.Mode.INSERT, "an Export Bus is an inserting side on the network");
-            h.assertTrue(fluids.network && fluids.mode == SideConfig.Mode.INSERT, "for fluids too when it had no filter");
         });
     }
 

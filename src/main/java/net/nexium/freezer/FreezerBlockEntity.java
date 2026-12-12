@@ -59,7 +59,6 @@ public class FreezerBlockEntity extends BaseContainerBlockEntity implements Worl
     private boolean full, dry;
     /** No energy for this tick's work (not saved; worked out again every tick). */
     private boolean unpowered;
-    /** Nexus Energy the Freezer uses each tick it works. */
     /** The base NE a tick it uses; what it really uses is {@link #energyPerTick()}, which the machine energy multiplier scales. */
     public static final int BASE_ENERGY_PER_TICK = 20;
 
@@ -141,7 +140,7 @@ public class FreezerBlockEntity extends BaseContainerBlockEntity implements Worl
             // ... and as many as the water in the tank lasts for
             while (run > 1 && tank.amount < cost * (progress + run) / ticks - cost * progress / ticks) run--;
             take = cost * (progress + run) / ticks - cost * progress / ticks;
-            energy.use((long) energyPerTick() * run);
+            energy.use(net.nexium.essentials.farm.Overclock.energyFor(overclock, energyPerTick(), run));
             tank.amount -= take;
             if (tank.amount == 0) tank.variant = FluidVariant.blank();
             progress += run;

@@ -279,7 +279,7 @@
     },
     {
       "id": "fluids",
-      "icon": "nexium:fluid_conduit",
+      "icon": "nexium:iron_fluid_tank",
       "quests": [
         {
           "id": "tank",

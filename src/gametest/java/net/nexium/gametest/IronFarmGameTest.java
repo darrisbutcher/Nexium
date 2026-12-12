@@ -3,37 +3,19 @@ package net.nexium.gametest;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.HopperBlock;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
-import net.minecraft.world.level.block.state.properties.ChestType;
-import net.nexium.essentials.capture.CapturedMob;
-import net.nexium.essentials.capture.MobCapture;
 import net.nexium.essentials.config.NexusConfig;
 import net.nexium.essentials.ironfarm.IronFarmBlockEntity;
-import net.nexium.essentials.ironfarm.IronFarmMenu;
-import net.nexium.essentials.ironfarm.IronFarmRecipe;
 import net.nexium.essentials.ironfarm.IronFarmTimers;
 import net.nexium.essentials.registry.ModBlocks;
 import net.nexium.essentials.registry.ModComponents;
 import net.nexium.essentials.registry.ModItems;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 public class IronFarmGameTest {
     private static final BlockPos FARM = new BlockPos(4, 2, 4);
@@ -93,7 +75,7 @@ public class IronFarmGameTest {
             h.assertValueEqual(farm.getSlotsForFace(side).length, 0, "no slots on " + side);
         }
         h.assertTrue(farm.canTakeItemThroughFace(0, iron, Direction.DOWN), "takes from below");
-                h.assertTrue(!farm.canPlaceItemThroughFace(IronFarmBlockEntity.BREAD_SLOT, new ItemStack(Items.BREAD), Direction.UP), "nothing goes in by hopper");
+                h.assertTrue(!farm.canPlaceItemThroughFace(0, new ItemStack(Items.BREAD), Direction.UP), "nothing goes in by hopper");
         h.succeed();
     }
 
@@ -118,15 +100,9 @@ public class IronFarmGameTest {
     @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 20)
     public void theIronFarmNeedsOnlyPower(GameTestHelper h) {
         IronFarmBlockEntity farm = farm(h);
-        h.assertTrue(!farm.canPlaceItem(IronFarmBlockEntity.BREAD_SLOT, new ItemStack(Items.BREAD)), "no bread goes in");
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
-        IronFarmMenu menu = new IronFarmMenu(1, player.getInventory(), farm);
-        h.assertTrue(!menu.getSlot(IronFarmBlockEntity.BREAD_SLOT).mayPlace(new ItemStack(Items.BREAD)), "the slot takes nothing");
-        h.assertTrue(!menu.getSlot(IronFarmBlockEntity.BREAD_SLOT).isActive(), "and isn't shown");
-        // Bread an older farm held is dropped, and the farm works at its one speed
-        farm.setItem(IronFarmBlockEntity.BREAD_SLOT, new ItemStack(Items.BREAD, 2));
+        h.assertTrue(!farm.canPlaceItem(0, new ItemStack(Items.BREAD)), "no bread goes in");
+        h.assertValueEqual(farm.getContainerSize(), IronFarmBlockEntity.OUTPUT_SLOTS, "it has only its output slots");
         tick(h, farm, perGolem());
-        h.assertTrue(farm.getItem(IronFarmBlockEntity.BREAD_SLOT).isEmpty(), "leftover bread is cleared out");
         int iron = count(farm, Items.IRON_INGOT);
         h.assertTrue(iron >= 3 && iron <= 5, "one golem per " + perGolem() + " ticks, got " + iron);
         h.succeed();
@@ -155,7 +131,7 @@ public class IronFarmGameTest {
     @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 20)
     public void timersStayInTheDroppedItem(GameTestHelper h) {
         IronFarmBlockEntity farm = farm(h);
-        farm.setTimers(new IronFarmTimers(40, 0, 0, 0));
+        farm.setTimers(new IronFarmTimers(40));
         IronFarmTimers kept = farm.collectComponents().get(ModComponents.IRON_FARM_TIMERS);
         h.assertTrue(kept != null && kept.progress() == 40, "the progress goes into the item");
 

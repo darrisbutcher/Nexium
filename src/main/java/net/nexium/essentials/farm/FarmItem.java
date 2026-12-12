@@ -40,7 +40,6 @@ public class FarmItem extends BlockItem {
         FarmDefinition definition = definition(stack);
         tooltip.accept((definition != null ? definition.makes().copy() : Component.translatable("tooltip.nexium." + kind.lang("makes"))).withStyle(ChatFormatting.GRAY));
         tooltip.accept(Component.translatable("tooltip.nexium.farm_every", IronFarmItem.time(definition != null ? definition.cycleTicks() : kind.cycleTicks())).withStyle(ChatFormatting.GRAY));
-        if (kind.hasInput()) tooltip.accept(Component.translatable("tooltip.nexium." + kind.lang("input")).withStyle(ChatFormatting.GOLD));
         tooltip.accept(Component.translatable("tooltip.nexium.farm_hopper").withStyle(ChatFormatting.DARK_GRAY));
         tooltip.accept(Component.translatable("tooltip.nexium.iron_farm_redstone").withStyle(ChatFormatting.DARK_GRAY));
     }

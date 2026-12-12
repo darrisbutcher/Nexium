@@ -16,15 +16,14 @@ import net.nexium.essentials.registry.ModMenus;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The farm screen: the 27 output slots (take only), the input slot for the kinds that have one, and the player
- * inventory. The cycle length travels in 15-bit halves because a menu data slot is 16 bits.
+ * The farm screen: the 27 output slots (take only), the battery cell slot and the player inventory. The cycle length
+ * travels in 15-bit halves because a menu data slot is 16 bits.
  */
 public class FarmMenu extends AbstractContainerMenu {
     public static final int WIDTH = 176, HEIGHT = 194;
     /** Switches the machine off or on. */
     public static final int BTN_SWITCH = 9;
-    public static final int INPUT_X = 8, INPUT_Y = 20;
-    /** The slot for a battery cell (backup power), where the input slot used to be. */
+    /** The slot for a battery cell (backup power). */
     public static final int CELL_X = 8, CELL_Y = 20;
     public static final int OUTPUT_TOP = 44;
     public static final int INVENTORY_TOP = 112;
@@ -38,7 +37,7 @@ public class FarmMenu extends AbstractContainerMenu {
     private static final int FIRST_PLAYER_SLOT = FarmBlockEntity.SIZE;
     /** The data pack farm (its place in {@link FarmData#farmIds()}, plus one; 0 for none) and its base energy a tick, which is two data slots like the cycle. */
     private static final int D_PROGRESS = 0, D_FLAGS = 1, D_CYCLE = 2, D_PICKED = 4, D_OVERCLOCK = 5, D_OFF = 6, D_FARM = 7, D_ENERGY = 8, D_COUNT = 10;
-    private static final int FLAG_FULL = 1, FLAG_PAUSED = 2, FLAG_STARVED = 4, FLAG_UNPOWERED = 8, FLAG_NOTHING = 16, FLAG_MISSING = 32;
+    private static final int FLAG_FULL = 1, FLAG_PAUSED = 2, FLAG_UNPOWERED = 8, FLAG_NOTHING = 16, FLAG_MISSING = 32;
 
     private final Container container;
     private final ContainerData data;
@@ -73,17 +72,6 @@ public class FarmMenu extends AbstractContainerMenu {
                 }
             });
         }
-        addSlot(new Slot(container, FarmBlockEntity.INPUT_SLOT, INPUT_X, INPUT_Y) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {
-                return kind.acceptsInput(stack);
-            }
-
-            @Override
-            public boolean isActive() {
-                return kind.hasInput();
-            }
-        });
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, INVENTORY_TOP + shift + row * 18));
@@ -97,7 +85,7 @@ public class FarmMenu extends AbstractContainerMenu {
             public int get(int index) {
                 return switch (index) {
                     case D_PROGRESS -> Math.round(farm.progressFraction() * 1000);
-                    case D_FLAGS -> (farm.isFull() ? FLAG_FULL : 0) | (farm.isPaused() ? FLAG_PAUSED : 0) | (farm.isStarved() ? FLAG_STARVED : 0)
+                    case D_FLAGS -> (farm.isFull() ? FLAG_FULL : 0) | (farm.isPaused() ? FLAG_PAUSED : 0)
                             | (farm.isUnpowered() ? FLAG_UNPOWERED : 0) | (farm.isNothingPicked() ? FLAG_NOTHING : 0) | (farm.isMissing() ? FLAG_MISSING : 0);
                     case D_CYCLE -> farm.cycleTicks() & 0x7FFF;
                     case D_CYCLE + 1 -> farm.cycleTicks() >> 15;
@@ -134,7 +122,6 @@ public class FarmMenu extends AbstractContainerMenu {
     public float progress() { return data.get(D_PROGRESS) / 1000.0F; }
     public boolean full() { return (data.get(D_FLAGS) & FLAG_FULL) != 0; }
     public boolean paused() { return (data.get(D_FLAGS) & FLAG_PAUSED) != 0; }
-    public boolean starved() { return (data.get(D_FLAGS) & FLAG_STARVED) != 0; }
     /** Waiting for Nexus Energy. */
     public boolean unpowered() { return (data.get(D_FLAGS) & FLAG_UNPOWERED) != 0; }
     /** The server's cycle length in ticks, which can differ from this client's config. */
@@ -225,7 +212,7 @@ public class FarmMenu extends AbstractContainerMenu {
         container.stopOpen(player);
     }
 
-    /** Shift-click: output goes to the inventory; input from the inventory goes to the input slot. */
+    /** Shift-click: output goes to the inventory; a battery cell from the inventory goes to the cell slot. */
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = slots.get(index);
@@ -239,8 +226,6 @@ public class FarmMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(stack, FIRST_PLAYER_SLOT, cell, true)) return ItemStack.EMPTY;
         } else if (stack.getItem() instanceof net.nexium.energy.BatteryCellItem) {
             if (!moveItemStackTo(stack, cell, cell + 1, false)) return ItemStack.EMPTY;
-        } else if (kind.acceptsInput(stack)) {
-            if (!moveItemStackTo(stack, FarmBlockEntity.INPUT_SLOT, FarmBlockEntity.INPUT_SLOT + 1, false)) return ItemStack.EMPTY;
         } else {
             return ItemStack.EMPTY;
         }

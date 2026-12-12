@@ -40,15 +40,10 @@ public final class ModTab {
         return Group.STORAGE;
     }
 
-    /** Items that are no longer made and are only still there to be converted (the Import/Export Bus became a conduit side). */
-    private static boolean retired(Item item) {
-        return "import_export_bus".equals(BuiltInRegistries.ITEM.getKey(item).getPath());
-    }
-
     /** Every item the tabs show, in the order they were registered (the Nexium items first, then the Essentials items). */
     private static List<Item> items(Group group) {
         List<Item> out = new ArrayList<>();
-        for (Item item : ModItems.TAB_ORDER) if (groupOf(item) == group && !retired(item)) out.add(item);
+        for (Item item : ModItems.TAB_ORDER) if (groupOf(item) == group) out.add(item);
         for (Item item : net.nexium.essentials.registry.ModItems.TAB_ORDER) if (groupOf(item) == group) out.add(item);
         return out;
     }

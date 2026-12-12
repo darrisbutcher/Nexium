@@ -44,8 +44,6 @@ public class DrawerBlockEntity extends SyncedBlockEntity implements Upgradeable,
     private boolean dirty;
     /** Locked with a Drawer Key: each slot stays reserved for its item. */
     private boolean locked;
-    /** Keys an older save held as Lock Upgrades, to hand back (not saved). */
-    private int keysToReturn;
 
     public DrawerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.DRAWER, pos, state);
@@ -56,7 +54,6 @@ public class DrawerBlockEntity extends SyncedBlockEntity implements Upgradeable,
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, DrawerBlockEntity be) {
-        if (be.keysToReturn > 0) be.returnKeys(level, pos);
         if (be.dirty && level.getGameTime() % 4 == 0) {
             be.dirty = false;
             be.sync();
@@ -95,20 +92,6 @@ public class DrawerBlockEntity extends SyncedBlockEntity implements Upgradeable,
         contentsChanged();
     }
 
-    @Override
-    public void restoreLegacyLock(int keys) {
-        locked = true;
-        keysToReturn += keys;
-        for (DrawerSlot s : slots) if (s.locked.isBlank()) s.locked = s.variant;
-    }
-
-    /** Hands back the keys an older save held as Lock Upgrades: dropped just above the drawer. */
-    private void returnKeys(Level level, BlockPos pos) {
-        net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
-                new ItemStack(net.nexium.registry.ModItems.DRAWER_KEY, keysToReturn));
-        keysToReturn = 0;
-        setChanged();
-    }
 
     private static int maxStack(ItemVariant variant) {
         return variant.isBlank() ? 64 : variant.toStack().getMaxStackSize();
@@ -273,10 +256,7 @@ public class DrawerBlockEntity extends SyncedBlockEntity implements Upgradeable,
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         locked = input.getBooleanOr("locked", false);
-        input.read("upgrades", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(list -> {
-            int keys = Upgradeable.loadSaved(list, upgrades);
-            if (keys > 0) restoreLegacyLock(keys);
-        });
+        input.read("upgrades", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(list -> Upgradeable.loadSaved(list, upgrades));
         multiplier = capacityMultiplier();
         input.read("slots", SlotData.CODEC.listOf()).ifPresent(this::loadSlots);
         if (locked) for (DrawerSlot s : slots) if (s.locked.isBlank()) s.locked = s.variant;

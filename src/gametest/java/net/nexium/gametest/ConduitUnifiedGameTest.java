@@ -3,7 +3,6 @@ package net.nexium.gametest;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,8 +22,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The Conduit is one item that carries items, fluids and energy; the Advanced Conduit Upgrade makes it Tier 2; the six old conduit items
- * convert to them when carried; breaking a conduit gives one Conduit (and an upgrade for Tier 2).
+ * The Conduit is one item that carries items, fluids and energy; the Advanced Conduit Upgrade makes it Tier 2; breaking a conduit gives
+ * one Conduit (and an upgrade for Tier 2).
  */
 public class ConduitUnifiedGameTest {
     private static ItemStack craft(GameTestHelper h, String pattern, Map<Character, Item> key) {
@@ -108,13 +107,6 @@ public class ConduitUnifiedGameTest {
         h.assertTrue(ModItems.NEXIUM_CONDUIT.fill(be), "it fills a new conduit");
         for (ConduitType t : ConduitType.VALUES) h.assertValueEqual(be.tier(t), 3, t + " is Tier 3 straight away");
         h.assertValueEqual(ModItems.NEXIUM_CONDUIT.tier(), 3, "it is the Tier 3 item");
-        // On a conduit from before (only an item conduit, Tier 2) it adds what is missing, all at Tier 3
-        BlockPos other = new BlockPos(3, 1, 1);
-        h.setBlock(other, ModBlocks.CONDUIT_BUNDLE);
-        ConduitBundleBlockEntity old = h.getBlockEntity(other, ConduitBundleBlockEntity.class);
-        old.addConduit(ConduitType.ITEM, 2);
-        h.assertTrue(ModItems.NEXIUM_CONDUIT.fill(old), "it fills an old one");
-        for (ConduitType t : ConduitType.VALUES) h.assertValueEqual(old.tier(t), 3, t + " on the old one is Tier 3");
         h.succeed();
     }
 
@@ -189,57 +181,6 @@ public class ConduitUnifiedGameTest {
         for (ItemEntity e : h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(abs).inflate(2))) {
             if (e.getItem().is(item)) n += e.getItem().getCount();
         }
-        return n;
-    }
-
-    @GameTest
-    public void aConduitFromBeforeGetsOnlyWhatItLacks(GameTestHelper h) {
-        BlockPos pos = new BlockPos(1, 1, 1);
-        h.setBlock(pos, ModBlocks.CONDUIT_BUNDLE);
-        ConduitBundleBlockEntity be = h.getBlockEntity(pos, ConduitBundleBlockEntity.class);
-        be.addConduit(ConduitType.ITEM, 2);
-        ConduitItem.complete(be);
-        h.assertValueEqual(be.tier(ConduitType.ITEM), 2, "the Tier 2 item conduit keeps its tier");
-        h.assertValueEqual(be.tier(ConduitType.FLUID), 1, "fluid is added");
-        h.assertValueEqual(be.tier(ConduitType.ENERGY), 1, "and energy");
-        h.succeed();
-    }
-
-    @GameTest
-    public void oldConduitItemsTurnIntoTheNewOnes(GameTestHelper h) {
-        var player = h.makeMockServerPlayerInLevel();
-        player.getInventory().clearContent();
-        ItemStack ender = new ItemStack(ModItems.ENDER_FLUID_CONDUIT, 3);
-        player.getInventory().setItem(0, ender);
-        ender.getItem().inventoryTick(ender, h.getLevel(), player, EquipmentSlot.MAINHAND);
-        int conduits = 0, upgrades = 0, old = 0;
-        for (ItemStack s : player.getInventory().getNonEquipmentItems()) {
-            if (s.is(ModItems.CONDUIT)) conduits += s.getCount();
-            else if (s.is(ModItems.ADVANCED_CONDUIT_UPGRADE)) upgrades += s.getCount();
-            else if (s.is(ModItems.ENDER_FLUID_CONDUIT)) old += s.getCount();
-        }
-        h.assertValueEqual(conduits, 0, "no plain Conduits for Tier 2 ones");
-        h.assertValueEqual(upgrades, 0, "and no upgrades");
-        h.assertValueEqual(advancedCount(player), 3, "but three Advanced Conduits");
-        h.assertValueEqual(old, 0, "and none of the old item left");
-
-        ItemStack plain = new ItemStack(ModItems.ITEM_CONDUIT, 2);
-        player.getInventory().clearContent();
-        player.getInventory().setItem(0, plain);
-        plain.getItem().inventoryTick(plain, h.getLevel(), player, EquipmentSlot.MAINHAND);
-        int gotConduits = 0, gotUpgrades = 0;
-        for (ItemStack s : player.getInventory().getNonEquipmentItems()) {
-            if (s.is(ModItems.CONDUIT)) gotConduits += s.getCount();
-            if (s.is(ModItems.ADVANCED_CONDUIT_UPGRADE)) gotUpgrades += s.getCount();
-        }
-        h.assertValueEqual(gotConduits, 2, "a Tier 1 old conduit gives a Conduit");
-        h.assertValueEqual(gotUpgrades, 0, "and no upgrade");
-        h.succeed();
-    }
-
-    private static int advancedCount(net.minecraft.world.entity.player.Player player) {
-        int n = 0;
-        for (ItemStack s : player.getInventory().getNonEquipmentItems()) if (s.is(ModItems.ADVANCED_CONDUIT)) n += s.getCount();
         return n;
     }
 

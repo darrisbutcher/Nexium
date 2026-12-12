@@ -69,7 +69,6 @@ public class DimensionalInputBlockEntity extends LinkedBlockEntity {
     public Storage<ItemVariant> getItemStorage() { return storage; }
     public Storage<FluidVariant> getFluidStorage() { return fluidView; }
     public long fluidAmount() { return fluidBuffer.amount; }
-    public FluidVariant fluidVariant() { return fluidBuffer.variant; }
     public SimpleContainer buffer() { return buffer; }
     public SimpleContainer upgradeSlot() { return upgradeSlot; }
     public int onlineOutputs() { return onlineOutputs; }

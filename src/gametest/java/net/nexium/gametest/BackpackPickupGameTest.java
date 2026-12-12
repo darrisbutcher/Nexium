@@ -33,7 +33,6 @@ import net.nexium.essentials.backpack.BackpackModuleType;
 import net.nexium.essentials.backpack.BackpackModules;
 import net.nexium.essentials.backpack.BackpackPickup;
 import net.nexium.essentials.backpack.Backpacks;
-import net.nexium.essentials.config.NexusConfig;
 import net.nexium.essentials.registry.ModItems;
 import net.nexium.essentials.slots.ExtraSlots;
 import net.nexium.filter.FilterData;
@@ -183,6 +182,21 @@ public class BackpackPickupGameTest {
         item2.playerTouch(plain);
         h.assertValueEqual(inInventory(plain, Items.COBBLESTONE), 12, "without a Magnet it is a normal pickup");
         h.assertValueEqual(inBackpack(plain, Items.COBBLESTONE), 0, "into the inventory");
+        h.succeed();
+    }
+
+    @GameTest(environment = EssentialsEnvironment.ID)
+    public void theMagnetNeverPutsABackpackInTheBackpack(GameTestHelper h) {
+        ServerPlayer player = wearing(h, backpackOf(module(BackpackModuleType.MAGNET)));
+        ItemEntity near = drop(h, player, new ItemStack(ModItems.BACKPACK), 3);
+        BackpackPickup.pull(player);
+        h.assertFalse(near.isRemoved(), "the Magnet leaves a Backpack lying on the ground");
+        h.assertValueEqual(inBackpack(player, ModItems.BACKPACK), 0, "it is not in the worn Backpack");
+
+        ItemEntity under = drop(h, player, new ItemStack(ModItems.BACKPACK), 0);
+        under.playerTouch(player);
+        h.assertValueEqual(inBackpack(player, ModItems.BACKPACK), 0, "walking over one does not put it in the Backpack either");
+        h.assertValueEqual(inInventory(player, ModItems.BACKPACK), 1, "it is a normal pickup, into the inventory");
         h.succeed();
     }
 
@@ -519,7 +533,7 @@ public class BackpackPickupGameTest {
         BackpackMenu menu = new BackpackMenu(1, player.getInventory(), Backpacks.EQUIPPED);
         for (BackpackModuleType type : List.of(BackpackModuleType.MAGNET, BackpackModuleType.SORT, BackpackModuleType.VOID)) {
             h.assertTrue(menu.getSlot(0).mayPlace(module(type)), type + " fits a module slot");
-            h.assertTrue(!type.retired() && !type.alwaysOn(), type + " is current and has a switch");
+            h.assertTrue(!type.alwaysOn(), type + " has a switch");
         }
         h.assertTrue(BackpackModuleType.MAGNET.filtered() && BackpackModuleType.VOID.filtered() && !BackpackModuleType.SORT.filtered(), "the Magnet and the Void have filters, the Sort module has not");
         h.assertValueEqual(BackpackModules.SLOTS, 6, "the Backpack still has six module slots, though there are nine modules now");

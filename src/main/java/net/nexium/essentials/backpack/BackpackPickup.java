@@ -114,6 +114,8 @@ public final class BackpackPickup {
         ItemStack backpack = Backpacks.activeFor(player, BackpackModuleType.MAGNET);
         if (backpack.isEmpty() || !pickable(player, item)) return false;
         ItemStack stack = item.getItem();
+        // A Backpack never goes inside a Backpack (the screen refuses it too): it is left for the normal pickup
+        if (stack.getItem() instanceof BackpackItem) return false;
         if (!BackpackModuleItem.lets(BackpackModules.find(backpack, BackpackModuleType.MAGNET), stack)) return false;
         NonNullList<ItemStack> slots = Backpacks.read(player, backpack);
         ItemStack left = BackpackContents.insert(slots, stack.copy(), BackpackContents.stackLimit(backpack));

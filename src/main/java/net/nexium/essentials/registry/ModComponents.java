@@ -36,10 +36,6 @@ public final class ModComponents {
     public static final DataComponentType<Integer> FARM_PROGRESS = register("farm_progress",
             b -> b.persistent(ExtraCodecs.POSITIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
-    /** The one mode a Generator or Tree Farm was on before it had an Outputs menu. Read from old items and no longer written. */
-    public static final DataComponentType<Integer> FARM_MODE = register("farm_mode",
-            b -> b.persistent(ExtraCodecs.POSITIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT));
-
     /** Which outputs of a farm are picked (a bit mask over its Outputs menu), kept in the dropped item when they are not the kind's default. */
     public static final DataComponentType<Integer> FARM_OUTPUTS = register("farm_outputs",
             b -> b.persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT));

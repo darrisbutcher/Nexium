@@ -93,8 +93,8 @@ public class BackpackSortGameTest {
         ServerPlayer player = player(h);
         player.getInventory().setItem(9, new ItemStack(Items.STONE));
         player.getInventory().setItem(10, new ItemStack(Items.APPLE));
-        ItemStack module = new ItemStack(ModItems.BACKPACK_MODULES.get(BackpackModuleType.TORCH_STACK));
-        BackpackMenu menu = openWorn(player, backpackWith(BackpackModuleType.TORCH_STACK));
+        ItemStack module = new ItemStack(ModItems.BACKPACK_MODULES.get(BackpackModuleType.STACKING));
+        BackpackMenu menu = openWorn(player, backpackWith(BackpackModuleType.STACKING));
         menu.getSlot(FIRST + 7).set(new ItemStack(Items.COAL, 2));
         menu.getSlot(FIRST + 3).set(new ItemStack(Items.BREAD));
         InventorySorter.sort(player, 1, false);

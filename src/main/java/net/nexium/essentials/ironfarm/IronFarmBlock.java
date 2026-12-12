@@ -22,7 +22,7 @@ import net.nexium.essentials.registry.ModBlockEntities;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Iron Farm block. Right-click it for the bread slot and the output; hoppers below it take the iron.
+ * The Iron Farm block. Right-click it for its screen and the output; hoppers below it take the iron.
  * A redstone signal pauses it (like a dispenser, the signal is kept in {@link #POWERED}).
  */
 public class IronFarmBlock extends BaseEntityBlock {

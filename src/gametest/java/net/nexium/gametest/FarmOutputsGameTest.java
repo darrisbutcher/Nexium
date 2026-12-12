@@ -160,7 +160,7 @@ public class FarmOutputsGameTest {
         h.assertValueEqual(gen.energyPerTick(), 90 * multiplier, "all eight: seven picks and obsidian's two");
         h.assertValueEqual(gen.energy().capacity(), 90L * multiplier * FarmBlockEntity.ENERGY_TICKS, "the buffer holds ten seconds of that");
         gen.setOverclock(2);
-        h.assertValueEqual(gen.energy().capacity(), 90L * multiplier * FarmBlockEntity.ENERGY_TICKS * 4, "and four times that at x4");
+        h.assertValueEqual(gen.energy().capacity(), 90L * multiplier * FarmBlockEntity.ENERGY_TICKS * 6, "and six times that at x4 (each step costs a quarter more)");
         gen.setOverclock(0);
         gen.setPicked(1);
         h.assertValueEqual(gen.energy().capacity(), 10L * multiplier * FarmBlockEntity.ENERGY_TICKS, "back to one pick, the buffer shrinks");
@@ -360,28 +360,6 @@ public class FarmOutputsGameTest {
             placed.applyComponentsFromItemStack(dropped);
             h.assertValueEqual(placed.picked(), picks, kind + " has them again when it is placed");
         }
-        h.succeed();
-    }
-
-    @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 20)
-    public void anOlderFarmsModeBecomesItsOnePick(GameTestHelper h) {
-        FarmBlockEntity gen = farm(h, FarmKind.GENERATOR);
-        FarmBlockEntity obsidian = reloaded(h, gen, out -> out.putInt("mode", 6));
-        h.assertValueEqual(obsidian.picked(), 1 << 6, "a Generator saved on its seventh mode is on obsidian");
-        h.assertValueEqual(obsidian.energyPerTick(), 20 * MachineEnergy.multiplier(), "which costs its two picks");
-        FarmBlockEntity trees = farm(h, FarmKind.TREE);
-        h.assertValueEqual(reloaded(h, trees, out -> out.putInt("mode", 7)).picked(), 1 << 7, "a Tree Farm saved on its eighth mode is on cherry");
-        h.assertValueEqual(reloaded(h, trees, out -> out.putInt("mode", 40)).picked(), 1 << Math.floorMod(40, 13), "a mode that is out of range wraps as it used to");
-        h.assertValueEqual(reloaded(h, gen, out -> { out.putInt("mode", 3); out.putInt("outputs", 5); }).picked(), 5, "the new picks win over an old mode");
-        FarmBlockEntity crop = farm(h, FarmKind.CROP);
-        h.assertValueEqual(reloaded(h, crop, out -> out.putInt("mode", 3)).picked(), FarmKind.CROP.allPicked(), "a farm that keeps what it makes ignores a mode");
-
-        ItemStack item = new ItemStack(ModItems.FARMS.get(FarmKind.GENERATOR));
-        item.set(ModComponents.FARM_MODE, 7);
-        h.setBlock(FARM.east(), ModBlocks.FARMS.get(FarmKind.GENERATOR));
-        FarmBlockEntity placed = h.getBlockEntity(FARM.east(), FarmBlockEntity.class);
-        placed.applyComponentsFromItemStack(item);
-        h.assertValueEqual(placed.picked(), 1 << 7, "an old Generator item on its eighth mode is placed on dirt");
         h.succeed();
     }
 

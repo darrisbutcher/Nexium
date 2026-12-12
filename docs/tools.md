@@ -48,9 +48,7 @@
 * **Nexus Link**: sneak + right-click a Crafting Terminal with the module (or an AIOT that has one) to link it. Drops
   go into that terminal's network in any dimension; what the network can't take drops as usual. **Shulker boxes (any colour) and
   ender chests are never taken**: they drop where they were, in a single swing and in a vein or 3x3 alike.
-* **3x3 mining** (no module: built into every AIOT, off until switched on; the old **3x3 Mining Module** is retired, and one still
-  in an AIOT keeps its setting for that AIOT and comes back as its materials, 4 iron ingots, 4 redstone and a diamond, when the tool menu
-  is opened): mines the 3x3 around the block, facing you. Press **X** (rebind under Controls > Key Binds >
+* **3x3 mining** (no module: built into every AIOT, off until switched on): mines the 3x3 around the block, facing you. Press **X** (rebind under Controls > Key Binds >
   Nexium), or use the tool menu button, to switch it on or off for the AIOT in your hand. With a **tunnel length** set in the tool menu it digs that
   many 3x3 layers going away from you, one swing, with the same rules for every block. Only blocks the AIOT is made for, at most about twice as
   hard as the block you mined, and never blocks with contents such as chests.
@@ -58,16 +56,13 @@
   kind touching it, up to the size set in an AIOT's tool menu (any other tool or a bare hand takes up to `aiotVeinMaxBlocks`).
   Grasses, ferns, bushes, dead bushes, azaleas and leaf litter (the `#nexium:vein_plants` tag) count as one kind, so a mixed
   patch clears in one swing, and cost no durability. Blocks with contents (chests, hoppers, furnaces, conduits, drawers, machines) are vein
-  mined too and drop what they hold as usual (the 3x3 module still leaves them alone), and the tool
+  mined too and drop what they hold as usual (3x3 mining still leaves them alone), and the tool
   must be right for the block (obsidian needs a diamond-grade pickaxe or AIOT; a bare hand takes only what it can break, such as
   dirt, sand or logs). Other tools and AIOTs pay 1 durability per block, and a tool that breaks stops the vein.
   **Hold the Vein Mine key** (**Left Control** by default; change it under Key Binds) while mining; without it, you mine one
   block. **Blacklist**: the `veinBlacklist` setting (Nexium Settings > All-in-one Tools > Vein mining blacklist, or `config/nexium.json`)
   lists blocks vein mining never takes, with any tool: block ids such as `minecraft:diamond_ore` or tags such as `#minecraft:logs`.
   The screen can add the block you last looked at. A data pack can also list blocks in `#nexium:vein_excluded` (empty by default).
-* **The old Vein Mining Module** is retired. It stays in the game only so that AIOTs and chests that hold one still load:
-  it can't be crafted, right-clicking it gives back its materials (4 iron ingots, 4 lapis lazuli and a diamond), and so
-  does opening the tool menu of an AIOT that still has one installed.
 * With an AIOT in hand, a **faint pale green outline** shows the blocks your next swing would take along with the one you
   look at (the rest of a vein while the key is held, the 3x3 or the tunnel). Sneaking mines one block, so nothing is
   outlined. It uses the same rules as the mining, and shows for 20 seconds after you switch to an AIOT or press the 3x3
@@ -141,8 +136,8 @@ is placed as one and uses two slabs.
   * The **Iron Jetpack** (`IRI / IBI / FHF`: iron nuggets, a redstone block, a blast furnace, two firework rockets and a hopper) makes **short
     hops**: hold jump in the air to rise, let go to drop. It has **no hover**, and only 30 ticks of thrust (a second and a half; setting
     *Iron Jetpack hop*) between one landing and the next. It stays ready while you fall, so the end of a hop does not hurt.
-  * The **Diamond Jetpack** is the full flight: jump in the air to take off; then jump rises, letting go **hovers** and sneaking sinks. It is an
-    Iron Jetpack and a Diamond Block at a smithing table. Jetpacks made before there were tiers (`nexium:jetpack`) are Diamond Jetpacks and fly as they did.
+  * The **Diamond Jetpack** is the full flight: jump in the air to take off; then jump rises, letting go **hovers** and sneaking sinks. Let go of
+    the movement keys and it **stops where you are**, with no glide. It is an Iron Jetpack and a Diamond Block at a smithing table.
   * The **Nexium Jetpack** flies like the Diamond one, twice as fast (setting *Nexium Jetpack speed*, 200%): a Diamond Jetpack and a Nexium Block at a
     smithing table. Like every Nexium item it survives fire and lava.
   * A smithing upgrade keeps the cell inside (and its charge), the enchantments and the settings.

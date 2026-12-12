@@ -27,7 +27,7 @@ import java.util.List;
  * inventory. Its screen lists the enchantments on the item; clicking one is a menu button click whose id is that
  * enchantment's registry number, so it names the same enchantment however the two sides' lists have moved on. The click takes
  * the enchantment off the item, uses up one Book and gives the player a new Enchanted Book that holds just that enchantment.
- * It costs nothing.
+ * It costs as many experience levels as the enchantment's level (Sharpness V: 5); creative mode pulls for free.
  */
 public class EnchantedGrindstoneMenu extends AbstractContainerMenu {
     // Layout, shared with the screen
@@ -95,6 +95,16 @@ public class EnchantedGrindstoneMenu extends AbstractContainerMenu {
         return container.getItem(INPUT_SLOT);
     }
 
+    /** The experience levels pulling this enchantment costs: its level (at least 1). */
+    public static int cost(EnchantmentPulling.Entry entry) {
+        return Math.max(1, entry.level());
+    }
+
+    /** Whether this player has the levels to pull this enchantment (creative mode always does). */
+    public static boolean canAfford(Player player, EnchantmentPulling.Entry entry) {
+        return player.hasInfiniteMaterials() || player.experienceLevel >= cost(entry);
+    }
+
     /** The button id that pulls this enchantment: its registry number. */
     public int buttonFor(Holder<Enchantment> enchantment) {
         return registry().getId(enchantment.value());
@@ -108,9 +118,13 @@ public class EnchantedGrindstoneMenu extends AbstractContainerMenu {
     public boolean clickMenuButton(Player player, int id) {
         Enchantment enchantment = registry().byId(id);
         if (enchantment == null || !hasBook()) return false;
-        EnchantmentPulling.Pulled pulled = EnchantmentPulling.pull(container.getItem(INPUT_SLOT), registry().wrapAsHolder(enchantment));
+        Holder<Enchantment> holder = registry().wrapAsHolder(enchantment);
+        EnchantmentPulling.Entry entry = EnchantmentPulling.find(container.getItem(INPUT_SLOT), holder);
+        if (entry == null || !canAfford(player, entry)) return false;
+        EnchantmentPulling.Pulled pulled = EnchantmentPulling.pull(container.getItem(INPUT_SLOT), holder);
         if (pulled == null) return false;
 
+        if (!player.hasInfiniteMaterials()) player.giveExperienceLevels(-cost(entry));
         container.setItem(INPUT_SLOT, pulled.source());
         container.removeItem(BOOK_SLOT, 1);
         player.getInventory().placeItemBackInInventory(pulled.book(), Prediction.SERVER_ONLY);

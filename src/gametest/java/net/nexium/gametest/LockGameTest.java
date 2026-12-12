@@ -506,6 +506,31 @@ public class LockGameTest {
         });
     }
 
+    @GameTest
+    public void strangersCannotPutAHopperOrARailAgainstAPadlockedChest(GameTestHelper h) {
+        run(h, () -> {
+            BlockPos chest = new BlockPos(2, 1, 2);
+            for (int x = 0; x <= 6; x++) for (int z = 0; z <= 6; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+            h.setBlock(chest, Blocks.CHEST);
+            ServerPlayer owner = player(h), stranger = player(h);
+            padlock(h, owner, chest, new ItemStack(ModItems.PADLOCK));
+            h.assertTrue(lockAt(h, chest) != null, "the chest is padlocked");
+
+            BlockPos west = new BlockPos(1, 1, 2), east = new BlockPos(3, 1, 2), north = new BlockPos(2, 1, 1), far = new BlockPos(5, 1, 2);
+            h.assertTrue(click(h, stranger, west.below(), new ItemStack(Items.HOPPER)) == InteractionResult.FAIL, "a stranger's hopper against the chest is refused");
+            h.assertTrue(h.getBlockState(west).isAir(), "nothing was placed");
+            h.assertTrue(click(h, stranger, east.below(), new ItemStack(Items.RAIL)) == InteractionResult.FAIL, "so is a rail, for a hopper minecart");
+            h.assertTrue(click(h, stranger, east.below(), new ItemStack(Items.POWERED_RAIL)) == InteractionResult.FAIL, "and any other rail");
+            h.assertTrue(h.getBlockState(east).isAir(), "nothing was placed");
+            h.assertFalse(Protection.canPlace(stranger, h.getLevel(), h.absolutePos(west), Blocks.HOPPER), "asking says the same");
+
+            h.assertTrue(click(h, stranger, far.below(), new ItemStack(Items.HOPPER)).consumesAction() && h.getBlockState(far).is(Blocks.HOPPER), "a hopper away from it is placed");
+            h.assertTrue(click(h, owner, west.below(), new ItemStack(Items.HOPPER)).consumesAction() && h.getBlockState(west).is(Blocks.HOPPER), "the owner puts a hopper against their own chest");
+            h.assertTrue(click(h, owner, north.below(), new ItemStack(Items.RAIL)).consumesAction() && h.getBlockState(north).is(Blocks.RAIL), "and a rail");
+            h.succeed();
+        });
+    }
+
     // ---------------------------------------------------------------- remote ways in
 
     @GameTest

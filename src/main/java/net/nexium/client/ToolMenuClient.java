@@ -40,7 +40,7 @@ public final class ToolMenuClient {
     public static final KeyMapping STEP_TUNNEL = new KeyMapping("key.nexium.step_tunnel",
             InputConstants.KEY_Z, NexiumEssentialsClient.CATEGORY);
 
-    /** Press with an AIOT in hand to switch its 3x3 Mining Module on or off. */
+    /** Press with an AIOT in hand to switch its 3x3 mining on or off. */
     public static final KeyMapping TOGGLE_AREA = new KeyMapping("key.nexium.toggle_area",
             InputConstants.KEY_X, NexiumEssentialsClient.CATEGORY);
 
