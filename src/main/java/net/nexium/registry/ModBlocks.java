@@ -26,7 +26,6 @@ import net.nexium.freezer.FreezerBlock;
 import net.nexium.fluid.FluidIntakeBlock;
 import net.nexium.fluid.FluidSpringBlock;
 import net.nexium.network.FilteredConnectorBlock;
-import net.nexium.network.LevelEmitterBlock;
 import net.nexium.network.StorageConnectorBlock;
 import net.nexium.network.TerminalBlock;
 
@@ -91,7 +90,6 @@ public final class ModBlocks {
 
     public static final StorageConnectorBlock STORAGE_CONNECTOR = register("storage_connector", StorageConnectorBlock::new, metal(), true);
     public static final FilteredConnectorBlock FILTERED_CONNECTOR = register("filtered_connector", FilteredConnectorBlock::new, metal(), true);
-    public static final LevelEmitterBlock LEVEL_EMITTER = register("level_emitter", LevelEmitterBlock::new, metal(), true);
     /** Autocrafting: holds patterns and carries them out on Nexus Energy; part of a storage network. */
     public static final net.nexium.autocraft.AutocrafterBlock AUTOCRAFTER = register("autocrafter", net.nexium.autocraft.AutocrafterBlock::new, metal(), true);
     /** Writes crafting and processing patterns. */

@@ -15,9 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Every Nexium tooltip wraps to the one width, {@code Tooltips.MAX_WIDTH}. A screen that showed its own lines with its own number (the
- * Backpack's trash hint was 160, the grindstone's 150, the conduit scanner's 230) made some tooltips wider than others, and one that
- * showed its lines without wrapping let a long line run off the screen. So screens show component tooltips through
- * {@code Tooltips.show}, and split text for {@code setTooltipForNextFrame} with {@code Tooltips.split}, never with a number of their own.
+ * Backpack's trash hint was 160, the grindstone's 150) made some tooltips wider than others, and one that showed its lines without
+ * wrapping let a long line run off the screen. So screens show component tooltips through {@code Tooltips.show}, and split text for
+ * {@code setTooltipForNextFrame} with {@code Tooltips.split}, never with a number of their own.
  * (Buttons' tooltips wrap by themselves, to the same 170.)
  */
 class TooltipWidthsTest {

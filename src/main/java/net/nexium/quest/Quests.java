@@ -39,7 +39,7 @@ public final class Quests {
 
     /** Items that make no sense as a gift. */
     private static final java.util.Set<String> NOT_REWARDS = java.util.Set.of("guide", "captured_mob", "spent_fuel_rod", "pattern",
-            "conduit_scanner", "level_emitter", "redstone_fuel_rod", "diamond_nugget", "drawer_key",
+            "redstone_fuel_rod", "diamond_nugget", "drawer_key",
             // Every farm a data pack adds is this block: with no farm in it, it does nothing
             "custom_farm");
     /** Parts of a name that keep an item out of the rewards: the disks and their parts, barrels, every upgrade, builders, filters and connectors. */

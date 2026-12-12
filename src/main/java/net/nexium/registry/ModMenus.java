@@ -15,7 +15,6 @@ import net.nexium.dimension.DimensionalMenu;
 import net.nexium.filter.FilterMenu;
 import net.nexium.freezer.FreezerMenu;
 import net.nexium.network.ConnectorMenu;
-import net.nexium.network.LevelEmitterMenu;
 import net.nexium.terminal.TerminalMenu;
 import net.nexium.upgrade.UpgradeMenu;
 
@@ -24,8 +23,6 @@ public final class ModMenus {
             new ExtendedMenuType<>(UpgradeMenu::new, BlockPos.STREAM_CODEC));
     public static final ExtendedMenuType<ConnectorMenu, BlockPos> CONNECTOR = register("connector",
             new ExtendedMenuType<>(ConnectorMenu::new, BlockPos.STREAM_CODEC));
-    public static final ExtendedMenuType<LevelEmitterMenu, BlockPos> LEVEL_EMITTER = register("level_emitter",
-            new ExtendedMenuType<>(LevelEmitterMenu::new, BlockPos.STREAM_CODEC));
     public static final ExtendedMenuType<BarrelMenu, Integer> BARREL = register("barrel",
             new ExtendedMenuType<>(BarrelMenu::new, ByteBufCodecs.VAR_INT));
     public static final ExtendedMenuType<TerminalMenu, Boolean> TERMINAL = register("terminal",

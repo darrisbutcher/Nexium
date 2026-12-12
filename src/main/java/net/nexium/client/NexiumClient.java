@@ -24,7 +24,6 @@ import net.nexium.client.render.LinkLabelRenderer;
 import net.nexium.client.screen.ConduitConfigScreen;
 import net.nexium.client.screen.BarrelScreen;
 import net.nexium.client.screen.ConnectorScreen;
-import net.nexium.client.screen.LevelEmitterScreen;
 import net.nexium.client.screen.CraftingTerminalScreen;
 import net.nexium.client.screen.DimensionalScreen;
 import net.nexium.client.screen.FilterScreen;
@@ -49,7 +48,6 @@ public class NexiumClient implements ClientModInitializer {
         MenuScreens.register(ModMenus.AUTOCRAFTER, net.nexium.client.screen.AutocrafterScreen::new);
         MenuScreens.register(ModMenus.PATTERN_ENCODER, net.nexium.client.screen.PatternEncoderScreen::new);
         MenuScreens.register(ModMenus.BARREL, BarrelScreen::new);
-        MenuScreens.register(ModMenus.LEVEL_EMITTER, LevelEmitterScreen::new);
         MenuScreens.<TerminalMenu, AbstractContainerScreen<TerminalMenu>>register(ModMenus.TERMINAL, CraftingTerminalScreen::new);
         // Terminals show as many rows as fit the window
         TerminalMenu.clientRows = crafting -> TerminalMenu.rowsFor(crafting,
@@ -108,7 +106,6 @@ public class NexiumClient implements ClientModInitializer {
         NexiumEssentialsClient.init();
         ToolMenuClient.init();
         AiotPreview.init();
-        ScannerOutline.init();
         DiagonalPreview.init();
         net.nexium.essentials.client.FreeCamera.init();
         net.nexium.essentials.client.Zoom.init();
@@ -135,11 +132,6 @@ public class NexiumClient implements ClientModInitializer {
             var client = context.client();
             if (payload.open()) client.gui.setScreen(new net.nexium.client.screen.PowerMeterScreen(payload));
             else if (client.gui.screen() instanceof net.nexium.client.screen.PowerMeterScreen screen) screen.update(payload);
-        });
-        ClientPlayNetworking.registerGlobalReceiver(net.nexium.conduit.ScanReportPayload.TYPE, (payload, context) -> {
-            var client = context.client();
-            if (payload.open()) client.gui.setScreen(new net.nexium.client.screen.ConduitScannerScreen(payload));
-            else if (client.gui.screen() instanceof net.nexium.client.screen.ConduitScannerScreen screen) screen.update(payload);
         });
         // On a server of its own, screens show the server's machine costs (in single player the game's own setting is the server's)
         ClientPlayNetworking.registerGlobalReceiver(net.nexium.energy.MachineEnergy.Payload.TYPE, (payload, context) ->

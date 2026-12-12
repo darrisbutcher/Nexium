@@ -3,6 +3,14 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.39.3
+
+**Removed**
+
+* **The Conduit Scanner and the Level Emitter are gone**, with their recipes, Codex pages and quests (Storage's "Watch the level" and
+  Fluids' "Where does it go?"), and the Level Emitter's advancement. In a world from before, placed Level Emitters disappear, and so do
+  both items wherever they are kept. Searching the Codex for "Channels" or "Conduit network" now opens the Conduits page.
+
 ## 1.39.2
 
 **Changes**

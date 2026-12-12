@@ -38,7 +38,6 @@ import net.nexium.essentials.ironfarm.IronFarmTimers;
 import net.nexium.fluid.FluidDrawerBlockEntity;
 import net.nexium.fluid.FluidIntakeBlockEntity;
 import net.nexium.network.ConnectorBlockEntity;
-import net.nexium.network.LevelEmitterBlockEntity;
 import net.nexium.registry.ModBlocks;
 import net.nexium.registry.ModComponents;
 import net.nexium.registry.ModItems;
@@ -192,11 +191,6 @@ public class SaveLoadGameTest {
 
         // Its cluster is rebuilt from the drawers around it when it loads, so it keeps nothing of its own
         cases.add(new Case("Drawer Controller", ModBlocks.DRAWER_CONTROLLER, List.of()));
-
-        cases.add(new Case("Level Emitter", ModBlocks.LEVEL_EMITTER, List.of(
-                part(LevelEmitterBlockEntity.class, "item", be -> be.setItem(new ItemStack(Items.DIAMOND))),
-                part(LevelEmitterBlockEntity.class, "amount", be -> be.setAmount(42)),
-                part(LevelEmitterBlockEntity.class, "at least / fewer than", LevelEmitterBlockEntity::toggleBelow))));
 
         cases.add(new Case("Fluid Intake", ModBlocks.FLUID_INTAKE, List.of(
                 part(FluidIntakeBlockEntity.class, "filter", be -> be.setFilter(FluidVariant.of(Fluids.WATER))),

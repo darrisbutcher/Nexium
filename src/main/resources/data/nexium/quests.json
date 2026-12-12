@@ -58,13 +58,6 @@
           "goal": "get",
           "item": "nexium:trash_can",
           "count": 1
-        },
-        {
-          "id": "emitter",
-          "needs": ["terminal"],
-          "goal": "get",
-          "item": "nexium:level_emitter",
-          "count": 1
         }
       ]
     },
@@ -335,13 +328,6 @@
           "needs": ["tank", "storage.drawer"],
           "goal": "get",
           "item": "nexium:fluid_drawer_1x1",
-          "count": 1
-        },
-        {
-          "id": "scanner",
-          "needs": ["storage.bus"],
-          "goal": "get",
-          "item": "nexium:conduit_scanner",
           "count": 1
         },
         {

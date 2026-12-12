@@ -228,7 +228,7 @@ public class QuestGameTest {
     public void someItemsAreNeverRewards(GameTestHelper h) {
         var paths = Quests.rewardPool().stream().map(i -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i).getPath()).toList();
         for (String path : paths) {
-            for (String part : List.of("disk", "_part", "barrel", "upgrade", "builder", "filter", "connector", "scanner", "emitter", "fuel_rod", "diamond_nugget", "drawer_key")) {
+            for (String part : List.of("disk", "_part", "barrel", "upgrade", "builder", "filter", "connector", "fuel_rod", "diamond_nugget", "drawer_key")) {
                 h.assertTrue(!path.contains(part), path + " is not a reward item");
             }
         }
