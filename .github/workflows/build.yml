@@ -43,11 +43,12 @@ jobs:
     # Opens a real game client on a virtual display (Xvfb) and runs the client tests in src/gametest: the terminal
     # grid, the trinket and wings slots, the magnet on the Key Binds screen, and barrels keeping their items through
     # save and quit. Their screenshots are kept as an artifact.
-    # There is no GPU, so Mesa's software drivers draw everything. Xvfb starts without GLX: its GLX gives Minecraft
-    # no window ("Couldn't find matching GLX visual"), while without it SDL opens the window through EGL
-    # (libegl-mesa0) and the game draws with OpenGL on llvmpipe, as it does in local runs. Mesa's Vulkan driver
-    # (lavapipe, in mesa-vulkan-drivers) stays installed as the game's fallback. It is not the first choice because
-    # Mesa 26.2.4's lavapipe now and then crashed the game on its first frame in a world.
+    # There is no GPU, so Mesa's software drivers draw everything. The game's display is the Xvfb started below:
+    # build.gradle stops Loom from opening one of its own, as it otherwise does wherever CI is set. This Xvfb starts
+    # without GLX, so SDL opens the window through EGL (libegl-mesa0) and the game draws with OpenGL on llvmpipe.
+    # (Loom's display had GLX, and there the game got no OpenGL window: "Couldn't find matching GLX visual".)
+    # Mesa's Vulkan driver (lavapipe, in mesa-vulkan-drivers) stays installed as the game's fallback. It is not the
+    # first choice because Mesa 26.2.4's lavapipe now and then crashed the game on its first frame in a world.
     # The client tests are split over five jobs that run side by side: job i runs every fifth test starting at i
     # (see ShardedClientTests), so together they run each test once in about a fifth of the time.
     runs-on: ubuntu-latest

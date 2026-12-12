@@ -50,6 +50,13 @@ fabricApi {
     }
 }
 
+// Where the CI environment variable is set, Loom starts the client tests inside an X display of its own, which takes
+// no settings. The CI workflow starts the display the tests need itself (see .github/workflows/build.yml), so Loom
+// mustn't open a second one in front of it. Run locally, the command in CLAUDE.md starts the display.
+tasks.named('runClientGameTest') {
+    useXvfb.set(false)
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
