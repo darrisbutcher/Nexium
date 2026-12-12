@@ -22,7 +22,7 @@ public class TabletPowerGameTest {
 
     private static ServerPlayer player(GameTestHelper h) {
         @SuppressWarnings("removal")
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
         return player;
@@ -110,7 +110,7 @@ public class TabletPowerGameTest {
 
     @net.fabricmc.fabric.api.gametest.v1.GameTest
     public void aChangeOfChargeDoesNotRestartTheHandAnimation(net.minecraft.gametest.framework.GameTestHelper h) {
-        var player = h.makeMockServerPlayerInLevel();
+        var player = TestPlayers.inLevel(h);
         var before = new net.minecraft.world.item.ItemStack(net.nexium.registry.ModItems.CRAFTING_TABLET);
         var after = before.copy();
         net.nexium.energy.ItemEnergy.setCell(after, new net.minecraft.world.item.ItemStack(net.nexium.registry.ModItems.IRON_CELL));

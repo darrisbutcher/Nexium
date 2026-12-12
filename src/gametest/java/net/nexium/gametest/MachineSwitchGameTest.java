@@ -83,7 +83,7 @@ public class MachineSwitchGameTest {
     @GameTest
     public void theChargingStationStopsChargingWhenOff(GameTestHelper h) {
         @SuppressWarnings("removal")
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         BlockPos at = new BlockPos(2, 2, 2);
         h.setBlock(at, net.nexium.registry.ModBlocks.CHARGING_STATION);
         var station = h.getBlockEntity(at, net.nexium.energy.ChargingStationBlockEntity.class);
@@ -107,7 +107,7 @@ public class MachineSwitchGameTest {
     @GameTest
     public void everyMenuHasTheSwitchButton(GameTestHelper h) {
         @SuppressWarnings("removal")
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         h.setBlock(POS, net.nexium.essentials.registry.ModBlocks.FARMS.get(FarmKind.SUGAR_CANE));
         FarmBlockEntity farm = h.getBlockEntity(POS, FarmBlockEntity.class);
         FarmMenu farmMenu = new FarmMenu(1, player.getInventory(), farm);

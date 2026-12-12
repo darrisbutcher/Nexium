@@ -282,7 +282,7 @@ public class EnergyGameTest {
     public void aCreativePlayerWithEmptyHandsOpensTheNexusFurnace(GameTestHelper h) {
         BlockPos pos = new BlockPos(2, 2, 2);
         h.setBlock(pos, ModBlocks.NEXUS_FURNACE);
-        var player = h.makeMockServerPlayerInLevel();
+        var player = TestPlayers.inLevel(h);
         player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
         var abs = h.absolutePos(pos);
         var result = player.gameMode.useItemOn(player, h.getLevel(), player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,

@@ -27,7 +27,7 @@ public class UpgradeGameTest {
         h.assertTrue(!be.tryInstall(new ItemStack(ModItems.DRAWER_KEY)), "it does not install");
         h.assertTrue(be.tryInstall(new ItemStack(ModItems.IRON_UPGRADE)), "iron installs");
         h.assertTrue(be.getUpgrades().get(0).is(ModItems.IRON_UPGRADE), "iron in the first slot");
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         UpgradeMenu menu = new UpgradeMenu(1, player.getInventory(), be, be);
         h.assertValueEqual(menu.slots.size(), 5 + 36, "the screen has the five slots and the inventory, no lock slot");
         h.assertTrue(!menu.getSlot(0).mayPlace(new ItemStack(ModItems.DRAWER_KEY)), "no slot takes the key");

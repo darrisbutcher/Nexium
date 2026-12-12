@@ -40,7 +40,7 @@ public class UsabilityGameTest {
 
     /** Joining gives the guide; tests want empty hands. */
     private static ServerPlayer emptyHandedPlayer(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         return player;
     }

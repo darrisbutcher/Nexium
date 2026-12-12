@@ -247,7 +247,7 @@ public class FeaturesGameTest {
         while (be.slot(0).getAmount() < be.slot(0).capacity()) be.insertFromHand(0, new ItemStack(Items.COBBLESTONE, 64));
         h.assertFalse(be.canRemoveUpgrade(0), "a full drawer keeps its upgrades");
 
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.setPos(net.minecraft.world.phys.Vec3.atCenterOf(h.absolutePos(pos.above())));
         ItemStack held = new ItemStack(ModItems.NETHERITE_UPGRADE, 2);
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, held);
@@ -278,7 +278,7 @@ public class FeaturesGameTest {
         while (be.slot(0).getAmount() < be.slot(0).capacity()) be.insertFromHand(0, new ItemStack(Items.COBBLESTONE, 64));
         h.assertFalse(be.canRemoveUpgrade(0), "the drawer is full");
 
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         player.setPos(net.minecraft.world.phys.Vec3.atCenterOf(h.absolutePos(pos.above())));
         net.nexium.upgrade.UpgradeMenu menu = new net.nexium.upgrade.UpgradeMenu(0, player.getInventory(), be, be);
@@ -320,7 +320,7 @@ public class FeaturesGameTest {
         h.setBlock(terminal, ModBlocks.CRAFTING_TERMINAL);
         h.setBlock(new BlockPos(2, 1, 1), ModBlocks.STORAGE_CONNECTOR);
         h.setBlock(new BlockPos(3, 1, 1), Blocks.CHEST);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         player.setPos(net.minecraft.world.phys.Vec3.atCenterOf(h.absolutePos(terminal.above())));
         TerminalMenu menu = new TerminalMenu(1, player.getInventory(), true, h.getLevel(), h.absolutePos(terminal), p -> true, null);
@@ -369,7 +369,7 @@ public class FeaturesGameTest {
                 h.assertValueEqual(storage.insert(v, 64, tx), 64L, stores[i] + " accepts 64 upgrades");
                 tx.commit();
             }
-            ServerPlayer player = h.makeMockServerPlayerInLevel();
+            ServerPlayer player = TestPlayers.inLevel(h);
             player.getInventory().clearContent();
             TerminalMenu menu = new TerminalMenu(1, player.getInventory(), true, h.getLevel(), h.absolutePos(terminal), p -> true, null);
             player.containerMenu = menu;

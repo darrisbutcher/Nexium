@@ -178,7 +178,7 @@ public class OverclockGameTest {
     @GameTest
     public void theButtonStepsTheSettingForwardAndBack(GameTestHelper h) {
         FarmBlockEntity f = farm(h, FarmKind.SUGAR_CANE);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         FarmMenu menu = new FarmMenu(1, player.getInventory(), f);
         for (int expected : new int[] {1, 2, 3, 4, 5, 0}) {
             h.assertTrue(menu.clickMenuButton(player, FarmMenu.BTN_OVERCLOCK), "the button works");
@@ -206,7 +206,7 @@ public class OverclockGameTest {
         h.assertTrue(iron >= 3 && iron <= 5, "a golem in a quarter of the time, got " + iron);
         h.assertValueEqual(before - f.energy().stored(), ticks * 6L * IronFarmBlockEntity.energyPerTick(), "for 6x the energy a tick");
 
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         IronFarmMenu menu = new IronFarmMenu(1, player.getInventory(), f);
         h.assertTrue(menu.clickMenuButton(player, IronFarmMenu.BTN_OVERCLOCK), "its button works");
         h.assertValueEqual(f.overclock(), 3, "2 steps on to 8x");
@@ -225,7 +225,7 @@ public class OverclockGameTest {
         h.assertValueEqual(f.experience(), (long) XpFarmBlockEntity.XP_PER_TICK * 8, "8 ticks of experience in one");
         h.assertValueEqual(f.energy().capacity() - f.energy().stored(), XpFarmBlockEntity.energyPerTick() * 14L, "for 14 ticks of energy");
 
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         XpFarmMenu menu = new XpFarmMenu(1, player.getInventory(), f);
         f.setOverclock(Overclock.MAX_LEVEL);
         h.assertTrue(menu.clickMenuButton(player, XpFarmMenu.BTN_OVERCLOCK), "its button works");
@@ -332,7 +332,7 @@ public class OverclockGameTest {
         h.assertTrue(freezer(h, POS.west()).collectComponents().get(ModComponents.OVERCLOCK) == null, "a Freezer that is not overclocked leaves its item plain");
 
         var g = freezer(h, POS.east());
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         var menu = new net.nexium.freezer.FreezerMenu(1, player.getInventory(), g);
         h.assertTrue(menu.clickMenuButton(player, net.nexium.freezer.FreezerMenu.BTN_OVERCLOCK), "its button works");
         h.assertValueEqual(g.overclock(), 1, "forward to 2x");

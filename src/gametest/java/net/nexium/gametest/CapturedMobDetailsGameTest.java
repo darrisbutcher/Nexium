@@ -150,7 +150,7 @@ public class CapturedMobDetailsGameTest {
     @SuppressWarnings("deprecation")
     @GameTest
     public void ownerAndGear(GameTestHelper h) {
-        var player = h.makeMockServerPlayerInLevel();
+        var player = TestPlayers.inLevel(h);
         CapturedMob wolf = capture(h, EntityTypes.WOLF, m -> ((Wolf) m).tame(player));
         UUID owner = player.getUUID();
         h.assertTrue(has(CapturedMobDetails.details(wolf, id -> id.equals(owner) ? "Steve" : null), "tooltip.nexium.captured_mob_tamed_by", "Steve"), "tamed by name");

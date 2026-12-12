@@ -145,7 +145,10 @@ public class PowerMeterGameTest {
         build(h);
         BlockPos batteryAt = new BlockPos(3, 2, 3), stationAt = new BlockPos(3, 2, 4);
         h.setBlock(batteryAt, ModBlocks.IRON_BATTERY);
-        h.getBlockEntity(batteryAt, net.nexium.energy.BatteryBlockEntity.class).energy().set(100_000);
+        // Kept charged, so the station takes power every tick. A Battery filled once empties into it in one tick, and a conduit
+        // changed anywhere (by another test) in that tick builds the meter's network again, which then never sees the station take any.
+        var battery = h.getBlockEntity(batteryAt, net.nexium.energy.BatteryBlockEntity.class);
+        h.onEachTick(() -> battery.energy().set(10_000));
         h.setBlock(stationAt, ModBlocks.CHARGING_STATION);
         h.getBlockEntity(stationAt, net.nexium.energy.ChargingStationBlockEntity.class).slots().setItem(0, new ItemStack(net.nexium.registry.ModItems.IRON_CELL));
         BlockPos meter = h.absolutePos(METER), station = h.absolutePos(stationAt);

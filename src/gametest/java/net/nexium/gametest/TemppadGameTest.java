@@ -44,7 +44,7 @@ public class TemppadGameTest {
 
     private static ServerPlayer player(GameTestHelper h) {
         @SuppressWarnings("removal")
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
         player.setPos(Vec3.atBottomCenterOf(h.absolutePos(HERE)));

@@ -80,8 +80,8 @@ public class ThermalTiersGameTest {
     @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 40)
     public void theButtonStepsThroughTheOutputs(GameTestHelper h) {
         ThermalGeneratorBlockEntity g = place(h, ModBlocks.THERMAL_GENERATOR, 0);
-        var menu = new net.nexium.energy.ThermalGeneratorMenu(0, h.makeMockServerPlayerInLevel().getInventory(), g);
-        var player = h.makeMockServerPlayerInLevel();
+        var menu = new net.nexium.energy.ThermalGeneratorMenu(0, TestPlayers.inLevel(h).getInventory(), g);
+        var player = TestPlayers.inLevel(h);
         h.assertValueEqual(g.throttle(), 4, "starts at full");
         menu.clickMenuButton(player, net.nexium.energy.ThermalGeneratorMenu.BTN_THROTTLE);
         h.assertValueEqual(g.throttle(), 0, "forward from full wraps to off");

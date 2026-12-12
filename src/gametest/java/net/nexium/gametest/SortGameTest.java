@@ -21,7 +21,7 @@ public class SortGameTest {
 
     @GameTest
     public void alphabeticalMergesAndOrders(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         SimpleContainer chest = new SimpleContainer(27);
         chest.setItem(0, new ItemStack(Items.STONE, 40));
         chest.setItem(5, new ItemStack(Items.APPLE, 3));
@@ -41,7 +41,7 @@ public class SortGameTest {
 
     @GameTest
     public void shulkersAndBundlesGoBottomRight(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         SimpleContainer chest = new SimpleContainer(27);
         chest.setItem(0, new ItemStack(Items.SHULKER_BOX));
         chest.setItem(1, new ItemStack(Items.BUNDLE));
@@ -58,7 +58,7 @@ public class SortGameTest {
 
     @GameTest
     public void playerSortNeverTouchesTheHotbar(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         player.getInventory().setItem(0, new ItemStack(Items.STONE, 5));
         player.getInventory().setItem(8, new ItemStack(Items.APPLE, 5));
@@ -82,7 +82,7 @@ public class SortGameTest {
 
     @GameTest
     public void sortingTheContainerLeavesThePlayerAlone(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         player.getInventory().setItem(9, new ItemStack(Items.STONE));
         player.getInventory().setItem(10, new ItemStack(Items.APPLE));
@@ -99,7 +99,7 @@ public class SortGameTest {
 
     @GameTest
     public void regionsFollowTheCursor(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         ChestMenu menu = ChestMenu.threeRows(1, player.getInventory(), new SimpleContainer(27));
         // A three-row chest: container slots at y 18..71, inventory rows at y 85..138, hotbar at y 143
         h.assertTrue(InventorySorter.regionAt(menu, 8 + 4 * 18 + 17, 30) == Region.CONTAINER, "gap inside the chest area");

@@ -40,7 +40,7 @@ public class ModuleGameTest {
 
     /** A survival player (so mining drops things) holding a diamond AIOT with these modules installed and on. */
     private static ServerPlayer miner(GameTestHelper h, ModuleType... types) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
         ItemStack aiot = new ItemStack(ModItems.AIOTS.get(AiotTier.DIAMOND));
@@ -468,7 +468,7 @@ public class ModuleGameTest {
     @GameTest
     public void nexusLinkModuleLinksToATerminal(GameTestHelper h) {
         h.setBlock(TERMINAL, ModBlocks.CRAFTING_TERMINAL);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         player.setItemInHand(InteractionHand.MAIN_HAND, module(ModuleType.NEXUS_LINK));
         player.setShiftKeyDown(true);
@@ -681,7 +681,7 @@ public class ModuleGameTest {
         }
         // Obsidian needs a diamond-grade tool to drop anything, so a stone AIOT takes one block only
         for (int x = 1; x <= 3; x++) h.setBlock(new BlockPos(x, 1, 9), Blocks.OBSIDIAN);
-        ServerPlayer weak = h.makeMockServerPlayerInLevel();
+        ServerPlayer weak = TestPlayers.inLevel(h);
         weak.setGameMode(GameType.SURVIVAL);
         weak.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.AIOTS.get(AiotTier.STONE)));
         VeinKey.set(weak, true);

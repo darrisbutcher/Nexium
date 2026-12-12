@@ -23,7 +23,7 @@ public class ElevatorGameTest {
     }
 
     private static ServerPlayer rider(GameTestHelper h, BlockPos at) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.setGameMode(GameType.SURVIVAL);
         player.snapTo(at.getX() + 0.5, at.getY() + 0.25, at.getZ() + 0.5, 0.0F, 0.0F);
         return player;

@@ -114,7 +114,7 @@ public class XpFarmGameTest {
     @GameTest
     public void collectAllGivesEveryPointBanked(GameTestHelper h) {
         XpFarmBlockEntity f = farm(h);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         int before = player.totalExperience;
         f.addExperience(1_234);
         h.assertValueEqual(f.takeAll(player), 1_234L, "all of it");
@@ -127,7 +127,7 @@ public class XpFarmGameTest {
     @GameTest
     public void theLevelButtonsGiveExactlyTheLevels(GameTestHelper h) {
         XpFarmBlockEntity f = farm(h);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.giveExperienceLevels(-player.experienceLevel);
         player.giveExperiencePoints(-player.totalExperience);
         f.addExperience(100_000);
@@ -207,7 +207,7 @@ public class XpFarmGameTest {
     }
 
     private static ServerPlayer blank(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         ExtraSlots.of(player).clearContent();
         player.giveExperienceLevels(-player.experienceLevel);

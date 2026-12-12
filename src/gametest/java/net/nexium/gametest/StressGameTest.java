@@ -188,7 +188,7 @@ public class StressGameTest {
     public void twentyPlayersWithRestockingFeedingAndCompacting(GameTestHelper h) {
         List<ServerPlayer> players = new ArrayList<>();
         for (int p = 0; p < 20; p++) {
-            ServerPlayer player = h.makeMockServerPlayerInLevel();
+            ServerPlayer player = TestPlayers.inLevel(h);
             player.setGameMode(GameType.SURVIVAL);
             player.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 2, 2))));
             ItemStack backpack = new ItemStack(ModItems.BACKPACK);

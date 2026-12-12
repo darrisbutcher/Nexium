@@ -45,7 +45,7 @@ public class TerminalGameTest {
     }
 
     private static ServerPlayer player(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         return player;
     }
@@ -274,7 +274,7 @@ public class TerminalGameTest {
         h.setBlock(t, ModBlocks.CRAFTING_TERMINAL);
         h.setBlock(c, ModBlocks.STORAGE_CONNECTOR);
         h.setBlock(chest, Blocks.CHEST);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         TerminalMenu menu = new TerminalMenu(1, player.getInventory(), true, h.getLevel(), h.absolutePos(t), p -> true, null);
         player.containerMenu = menu;

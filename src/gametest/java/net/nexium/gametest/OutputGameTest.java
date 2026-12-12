@@ -59,7 +59,7 @@ public class OutputGameTest {
         h.setBlock(OUT.east(), Blocks.CHEST);
         h.setBlock(OUT.west(), Blocks.CHEST);
         DimensionalOutputBlockEntity out = h.getBlockEntity(OUT, DimensionalOutputBlockEntity.class);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         DimensionalMenu menu = new DimensionalMenu(1, player.getInventory(), out);
         menu.clickMenuButton(player, Direction.EAST.get3DDataValue()); // the screen's "E" button
         h.assertTrue(!out.isSideEnabled(Direction.EAST), "east turned off");

@@ -83,7 +83,7 @@ public class FluidTankGameTest {
 
     @GameTest
     public void theItemIsAFluidContainerLikeABucket(GameTestHelper h) {
-        var player = h.makeMockServerPlayerInLevel();
+        var player = TestPlayers.inLevel(h);
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
         player.getInventory().setItem(0, new ItemStack(ModItems.IRON_FLUID_TANK));
@@ -101,7 +101,7 @@ public class FluidTankGameTest {
 
     @GameTest
     public void aHeldTankScoopsASourceAndPoursABucket(GameTestHelper h) {
-        var player = h.makeMockServerPlayerInLevel();
+        var player = TestPlayers.inLevel(h);
         player.setGameMode(GameType.SURVIVAL);
         ItemStack stack = new ItemStack(ModItems.IRON_FLUID_TANK);
         BlockPos water = h.absolutePos(new BlockPos(1, 2, 1));
@@ -197,7 +197,7 @@ public class FluidTankGameTest {
             for (int n = 0; n < 4; n++) contents.accountStack(tank(fluid, 2 * FluidConstants.BUCKET));
             h.assertValueEqual(contents.canCraft(recipe, null), fluid.equals(LAVA), "four " + (fluid.equals(LAVA) ? "lava" : "water") + " tanks as the four lava buckets");
         }
-        var player = h.makeMockServerPlayerInLevel();
+        var player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         player.getInventory().setItem(3, tank(WATER, FluidConstants.BUCKET));
         player.getInventory().setItem(5, tank(LAVA, FluidConstants.BUCKET));

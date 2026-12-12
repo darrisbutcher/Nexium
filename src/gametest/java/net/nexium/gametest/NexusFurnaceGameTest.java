@@ -221,7 +221,7 @@ public class NexusFurnaceGameTest {
         for (int i = 0; i < 8; i++) f.setItem(i, new ItemStack(Items.RAW_IRON, 1));
         tick(h, f, NexusFurnaceBlockEntity.COOK_TICKS);
         h.assertValueEqual(f.experience(), 56.0, "raw iron gives 0.7 x 10 = 7 each, 56 for eight");
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         int before = player.totalExperience;
         int points = f.takeExperience(player);
         h.assertValueEqual(points, 56, "all 56 points handed over");
@@ -280,7 +280,7 @@ public class NexusFurnaceGameTest {
         for (int t = 0; t < 10 * NexusFurnaceBlockEntity.COOK_TICKS; t++) tick(h, f, 1);
         h.assertValueEqual(count(f, 8, 16, Items.IRON_INGOT), 10, "ten ingots");
         h.assertTrue(f.experience() == 70.0, "ten raw iron bank exactly 70 points: " + f.experience());
-        h.assertValueEqual(f.takeExperience(h.makeMockServerPlayerInLevel()), 70, "and 70 are handed over");
+        h.assertValueEqual(f.takeExperience(TestPlayers.inLevel(h)), 70, "and 70 are handed over");
         // A big bank is exact too: addExperience adds thousandths without drift
         NexusFurnaceBlockEntity big = furnace(h);
         for (int i = 0; i < 100_000; i++) big.addExperience(0.7);
@@ -294,7 +294,7 @@ public class NexusFurnaceGameTest {
         placed = 0;
         NexusFurnaceBlockEntity f = furnace(h);
         f.addExperience(123_456.789);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         var menu = new net.nexium.energy.NexusFurnaceMenu(1, player.getInventory(), f);
         h.assertValueEqual(menu.experience(), 123_456, "the menu's number is the whole points, not capped at 32,767");
         h.assertValueEqual(f.takeExperience(player), 123_456, "and Collect hands over exactly that");
@@ -328,7 +328,7 @@ public class NexusFurnaceGameTest {
     @GameTest
     public void collectedFurnaceExperienceMendsATool(GameTestHelper h) {
         NexusFurnaceBlockEntity f = furnace(h);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         ExtraSlots.of(player).clearContent();
         player.giveExperienceLevels(-player.experienceLevel);
@@ -351,7 +351,7 @@ public class NexusFurnaceGameTest {
     @GameTest
     public void furnaceExperienceWithNothingToMendIsAllLevels(GameTestHelper h) {
         NexusFurnaceBlockEntity f = furnace(h);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         ExtraSlots.of(player).clearContent();
         player.giveExperienceLevels(-player.experienceLevel);

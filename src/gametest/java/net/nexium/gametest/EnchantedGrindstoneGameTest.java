@@ -54,7 +54,7 @@ public class EnchantedGrindstoneGameTest {
     }
 
     private static ServerPlayer player(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
         player.setPos(Vec3.atBottomCenterOf(h.absolutePos(POS)));

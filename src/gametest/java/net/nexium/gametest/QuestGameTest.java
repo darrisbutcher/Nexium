@@ -95,7 +95,7 @@ public class QuestGameTest {
 
     @GameTest(maxTicks = 80)
     public void aQuestOpensOnceWhatItNeedsIsDone(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         h.assertTrue(Quests.done(player).isEmpty(), "nothing is done at the start");
         Quest connector = QuestBook.find("storage.connector"), terminal = QuestBook.find("storage.terminal"), bus = QuestBook.find("storage.bus"),
                 drive = QuestBook.find("storage.drive"), disk = QuestBook.find("digital.disk");
@@ -129,7 +129,7 @@ public class QuestGameTest {
 
     @GameTest(maxTicks = 40)
     public void rewardsAreRandomItemsFromTheMod(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         Chapter c = QuestBook.chapters().getFirst();
         Quest q = c.quests().getFirst();
         player.getInventory().clearContent();
@@ -156,7 +156,7 @@ public class QuestGameTest {
 
     @GameTest(maxTicks = 100)
     public void noRewardItemComesTwiceUntilTheyRunOutAndFarmsNeverRepeat(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(11);
         Set<Item> seen = new java.util.HashSet<>();
         Set<Item> farms = new java.util.HashSet<>();
@@ -184,12 +184,12 @@ public class QuestGameTest {
         h.assertTrue(top.contains(ModItems.NEXIUM_INGOT) && top.contains(ModItems.NEXIUM_BLOCK), "Nexium is among them");
         net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(13);
         // The first chapter never gives one, over many more rewards than there are items (the ordinary ones start over)
-        ServerPlayer early = h.makeMockServerPlayerInLevel();
+        ServerPlayer early = TestPlayers.inLevel(h);
         for (int r = 0; r < 1500; r++) {
             for (ItemStack s : Quests.rollFor(early, random, chapters.getFirst())) h.assertTrue(!top.contains(s.getItem()), s + " is a top item from the first chapter");
         }
         // The last chapter does
-        ServerPlayer late = h.makeMockServerPlayerInLevel();
+        ServerPlayer late = TestPlayers.inLevel(h);
         boolean gotOne = false;
         for (int r = 0; r < 1500 && !gotOne; r++) {
             for (ItemStack s : Quests.rollFor(late, random, chapters.getLast())) gotOne |= top.contains(s.getItem());
@@ -315,15 +315,15 @@ public class QuestGameTest {
             h.assertTrue(drawer.items().contains(d.asItem()), "every drawer counts, not " + d + " left out");
         }
         // Crafted: a poplar drawer, not the oak one the quest names
-        ServerPlayer crafted = h.makeMockServerPlayerInLevel();
+        ServerPlayer crafted = TestPlayers.inLevel(h);
         crafted.awardStat(Stats.ITEM_CRAFTED.get(ModBlocks.DRAWERS.get(DrawerWood.POPLAR)[0].asItem()));
         h.assertTrue(Quests.check(crafted).stream().anyMatch(q -> q.key().equals("storage.drawer")), "crafting a poplar drawer finishes the quest");
         // Held: a spruce 2x2 drawer
-        ServerPlayer held = h.makeMockServerPlayerInLevel();
+        ServerPlayer held = TestPlayers.inLevel(h);
         held.getInventory().add(new ItemStack(ModBlocks.DRAWERS.get(DrawerWood.SPRUCE)[2]));
         h.assertTrue(Quests.check(held).stream().anyMatch(q -> q.key().equals("storage.drawer")), "so does holding a spruce 2x2 drawer");
         // Anything else does not
-        ServerPlayer other = h.makeMockServerPlayerInLevel();
+        ServerPlayer other = TestPlayers.inLevel(h);
         other.awardStat(Stats.ITEM_CRAFTED.get(Items.STICK));
         other.getInventory().add(new ItemStack(Items.OAK_PLANKS, 8));
         h.assertTrue(Quests.check(other).isEmpty(), "a stick and planks are not a drawer");
@@ -336,7 +336,7 @@ public class QuestGameTest {
     @GameTest(maxTicks = 40)
     public void everyNexiumRecipeIsInTheRecipeBookFromTheStart(GameTestHelper h) {
         // The mock player joins the server like a real one, which unlocks them
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         List<RecipeHolder<?>> mine = h.getLevel().getServer().getRecipeManager().getLearnableRecipes().stream()
                 .filter(r -> r.id().identifier().getNamespace().equals("nexium")).toList();
         h.assertTrue(mine.size() > 300, "the mod has plenty of recipes: " + mine.size());

@@ -78,7 +78,7 @@ public class EssentialsGameTest {
     // ---------------------------------------------------------------- helpers
 
     private static ServerPlayer player(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         ExtraSlots.of(player).clearContent();
         player.setPos(Vec3.atBottomCenterOf(h.absolutePos(CENTER)));
@@ -671,7 +671,7 @@ public class EssentialsGameTest {
         wither.discard();
 
         Wolf wolf = h.spawn(EntityTypes.WOLF, CENTER.west());
-        wolf.tame(h.makeMockServerPlayerInLevel());
+        wolf.tame(TestPlayers.inLevel(h));
         h.assertTrue(sneakClick(h, player, wolf) == InteractionResult.PASS && wolf.isAlive(), "someone else's wolf can't be picked up");
         wolf.tame(player);
         h.assertTrue(sneakClick(h, player, wolf).consumesAction() && wolf.isRemoved(), "your own wolf can");
