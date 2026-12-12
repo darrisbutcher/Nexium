@@ -326,6 +326,8 @@ Any piece of netherite armor counts as gold armor: piglins stay neutral.
   ```
 * Gives **Bedrock Breaker** for 5 minutes: bedrock mines like obsidian with a diamond or netherite pickaxe, and drops
   nothing. Any bedrock can be broken, including the bottom layer above the void.
+* An AIOT's **3x3 mining** (and tunnel) takes bedrock too while it lasts: bedrock counts as obsidian, so mining bedrock with a Diamond AIOT
+  or better clears the bedrock around it. Vein mining leaves bedrock alone.
 
 ## Picking up mobs
 * **Sneak + right-click a mob with an empty hand** to pick it up. You get a Captured Mob item (a glinting spawn egg)

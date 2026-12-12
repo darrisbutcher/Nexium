@@ -14,9 +14,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.nexium.Nexium;
 import net.nexium.aiot.AiotItem;
+import net.nexium.essentials.bedrock.BedrockBreaking;
 import net.nexium.essentials.config.NexusConfig;
 import org.jspecify.annotations.Nullable;
 
@@ -36,7 +38,9 @@ import java.util.List;
  *   <li><b>3x3 mining</b>, for anything else the AIOT is made for: the 3x3 around it, facing the player (a wall when
  *       looking ahead, the floor or ceiling when looking down or up). Only blocks the AIOT is made for and no harder
  *       than about twice the mined block; never blocks with contents, such as chests. With a tunnel length set in the
- *       tool menu, the same 3x3 in each of that many layers going away from the player.</li>
+ *       tool menu, the same 3x3 in each of that many layers going away from the player. Under the Bedrock Breaker effect, bedrock
+ *       counts as obsidian (as hard, and only for an AIOT that can mine obsidian), so mining bedrock clears the bedrock around it;
+ *       vein mining still leaves bedrock alone.</li>
  * </ul>
  * With both on, holding the Vein Mine key vein mines; without it, the 3x3 module mines.
  */
@@ -99,7 +103,7 @@ public final class AiotMining {
         if (config.aiotVeinMining && veinKeyHeld && veinable(level, pos, state, tool)) {
             return vein(level, pos, state, aiot ? AiotModules.veinSize(tool) : config.aiotVeinMaxBlocks);
         }
-        if (aiot && config.aiotAreaMining && AiotModules.areaOn(tool) && tool.getDestroySpeed(state) > 1.0F) {
+        if (aiot && config.aiotAreaMining && AiotModules.areaOn(tool) && tool.getDestroySpeed(minedAs(player, state)) > 1.0F) {
             return area(level, player, pos, state, tool, AiotModules.tunnelLength(tool));
         }
         return List.of();
@@ -176,7 +180,7 @@ public final class AiotMining {
      */
     static List<BlockPos> area(Level level, Player player, BlockPos center, BlockState centerState, ItemStack tool, int layers) {
         Direction facing = Direction.orderedByNearest(player)[0];
-        float centerHardness = centerState.getDestroySpeed(level, center);
+        float centerHardness = hardness(level, player, center, centerState);
         List<BlockPos> found = new ArrayList<>();
         for (int layer = 0; layer < layers; layer++) {
             BlockPos middle = center.relative(facing, layer);
@@ -190,14 +194,27 @@ public final class AiotMining {
                     };
                     if (!level.hasChunkAt(pos)) continue;
                     BlockState state = level.getBlockState(pos);
-                    float hardness = state.getDestroySpeed(level, pos);
+                    BlockState as = minedAs(player, state);
+                    float hardness = hardness(level, player, pos, state);
                     if (state.isAir() || hardness < 0 || hardness > centerHardness * 2 + 0.5F) continue;
-                    if (state.hasBlockEntity() || tool.getDestroySpeed(state) <= 1.0F) continue;
+                    if (state.hasBlockEntity() || tool.getDestroySpeed(as) <= 1.0F) continue;
+                    // Bedrock needs a tool that can mine obsidian, as it does on its own
+                    if (as != state && !tool.isCorrectToolForDrops(as)) continue;
                     found.add(pos);
                 }
             }
         }
         return found;
+    }
+
+    /** The block a block is mined as: bedrock under the Bedrock Breaker effect is obsidian, anything else is itself. */
+    private static BlockState minedAs(Player player, BlockState state) {
+        return BedrockBreaking.applies(state, player) ? Blocks.OBSIDIAN.defaultBlockState() : state;
+    }
+
+    /** How hard a block is for the 3x3: bedrock under the Bedrock Breaker effect is as hard as obsidian. */
+    private static float hardness(Level level, Player player, BlockPos pos, BlockState state) {
+        return BedrockBreaking.applies(state, player) ? BedrockBreaking.HARDNESS : state.getDestroySpeed(level, pos);
     }
 
     private AiotMining() {}

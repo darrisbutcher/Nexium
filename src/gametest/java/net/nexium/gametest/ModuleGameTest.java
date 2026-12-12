@@ -7,6 +7,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import net.nexium.aiot.AiotTier;
 import net.nexium.aiot.ToolMenu;
 import net.nexium.aiot.ToolMenuMenu;
+import net.nexium.aiot.module.AiotMining;
 import net.nexium.aiot.module.AiotModules;
 import net.nexium.aiot.module.ModuleItem;
 import net.nexium.aiot.module.ModuleType;
@@ -226,6 +228,43 @@ public class ModuleGameTest {
         mine(h, player, center);
         h.assertBlockPresent(Blocks.AIR, center);
         h.assertBlockPresent(Blocks.STONE, new BlockPos(1, 2, 3));
+        h.succeed();
+    }
+
+    @GameTest
+    public void underTheBedrockBreakerThe3x3TakesBedrockLikeObsidian(GameTestHelper h) {
+        BlockPos center = new BlockPos(2, 2, 3), side = new BlockPos(1, 2, 3);
+        // A 3x3 wall of bedrock at z = 3, centred on (2, 2, 3)
+        for (int x = 1; x <= 3; x++) for (int y = 1; y <= 3; y++) h.setBlock(new BlockPos(x, y, 3), Blocks.BEDROCK);
+        ServerPlayer player = areaMiner(h);
+        VeinKey.set(player, false);
+        lookAt(h, player, center);
+        var bedrock = Blocks.BEDROCK.defaultBlockState();
+        h.assertTrue(AiotMining.extraBlocks(h.getLevel(), player, player.getMainHandItem(), h.absolutePos(center), bedrock, false).isEmpty(),
+                "without the effect the 3x3 takes no bedrock");
+        player.addEffect(new MobEffectInstance(net.nexium.essentials.registry.ModEffects.BEDROCK_BREAKER, 600));
+        h.assertValueEqual(AiotMining.extraBlocks(h.getLevel(), player, player.getMainHandItem(), h.absolutePos(center), bedrock, false).size(), 8,
+                "with it, mining bedrock takes the 8 bedrock blocks around");
+        // vein mining still leaves bedrock alone
+        h.assertTrue(AiotMining.extraBlocks(h.getLevel(), player, player.getMainHandItem(), h.absolutePos(center), bedrock, true).size() == 8,
+                "holding the Vein Mine key changes nothing: the 3x3 mines, not a vein");
+        // An Iron AIOT can't mine obsidian, so it takes no bedrock either
+        ItemStack iron = new ItemStack(ModItems.AIOTS.get(AiotTier.IRON));
+        AiotModules.toggleArea(iron);
+        h.assertTrue(AiotMining.extraBlocks(h.getLevel(), player, iron, h.absolutePos(center), bedrock, false).isEmpty(), "an Iron AIOT takes no bedrock");
+
+        int durability = player.getMainHandItem().getDamageValue();
+        mine(h, player, center);
+        for (int x = 1; x <= 3; x++) for (int y = 1; y <= 3; y++) h.assertBlockPresent(Blocks.AIR, new BlockPos(x, y, 3));
+        h.assertValueEqual(player.getMainHandItem().getDamageValue() - durability, 9, "1 durability per block (9 bedrock)");
+        h.assertValueEqual(itemsOnGround(h), 0, "bedrock drops nothing");
+
+        // Mining a softer block leaves the bedrock around it, as it leaves obsidian
+        for (int x = 1; x <= 3; x++) for (int y = 1; y <= 3; y++) h.setBlock(new BlockPos(x, y, 3), Blocks.BEDROCK);
+        h.setBlock(center, Blocks.DEEPSLATE);
+        mine(h, player, center);
+        h.assertBlockPresent(Blocks.AIR, center);
+        h.assertBlockPresent(Blocks.BEDROCK, side);
         h.succeed();
     }
 
