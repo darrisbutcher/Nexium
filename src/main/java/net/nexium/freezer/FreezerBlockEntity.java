@@ -141,7 +141,7 @@ public class FreezerBlockEntity extends BaseContainerBlockEntity implements Worl
             // ... and as many as the water in the tank lasts for
             while (run > 1 && tank.amount < cost * (progress + run) / ticks - cost * progress / ticks) run--;
             take = cost * (progress + run) / ticks - cost * progress / ticks;
-            energy.use((long) energyPerTick() * run);
+            energy.use(net.nexium.essentials.farm.Overclock.energyFor(overclock, energyPerTick(), run));
             tank.amount -= take;
             if (tank.amount == 0) tank.variant = FluidVariant.blank();
             progress += run;

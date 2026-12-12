@@ -145,7 +145,7 @@ public class XpFarmScreen extends AbstractContainerScreen<XpFarmMenu> {
         if (isHovering(BAR_X, ENERGY_Y, BAR_W, ENERGY_H, mouseX, mouseY)) {
             net.nexium.client.Tooltips.show(g, font, List.of(
                     Component.translatable("screen.nexium.xp_farm.energy", number(menu.energy()), number(energyCapacity())),
-                    Component.translatable("screen.nexium.xp_farm.energy.tip", net.nexium.energy.MachineEnergy.shown(XpFarmBlockEntity.BASE_ENERGY_PER_TICK) * Overclock.multiplier(menu.overclock()),
+                    Component.translatable("screen.nexium.xp_farm.energy.tip", net.nexium.energy.MachineEnergy.grouped(Overclock.drawPerTick(net.nexium.energy.MachineEnergy.shown(XpFarmBlockEntity.BASE_ENERGY_PER_TICK), menu.overclock())),
                             XpFarmBlockEntity.XP_PER_TICK * 20 * Overclock.multiplier(menu.overclock())).withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
         }
     }

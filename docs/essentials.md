@@ -236,12 +236,13 @@ An anvil never says **Too Expensive!**: any job can be done, for its **full cost
 ## Enchanted Grindstone
 Craft it from a **Grindstone, a Book and Lapis Lazuli** (shapeless: anywhere in the crafting grid). It is a grindstone to look at
 (same shape, same ways of being placed, with a violet wheel) but its menu does something else: it **pulls enchantments off an item
-one at a time, each onto a book of its own**, for free.
+one at a time, each onto a book of its own**, for experience levels.
 
 * Right-click it. Put an enchanted tool, armor piece or **enchanted book** in the top slot and plain **Books** in the Book slot. The
   list shows every enchantment on the item (curses in red); **click one** and it comes off onto a new Enchanted Book that holds just
   that enchantment, using up one Book. The item keeps its wear, its name and every other enchantment.
-* It costs no experience and gives none back. Curses come off like any other enchantment. A book that already holds a single
+* Each pull costs **as many experience levels as the enchantment's level** (Sharpness V: 5 levels, Mending: 1); a row you cannot pay for
+  is dim, and its tip says what it costs. Creative mode pulls for free. Curses come off like any other enchantment. A book that already holds a single
   enchantment has nothing to separate. An AIOT's inactive Silk Touch or Fortune is listed and taken off like the rest.
 * A list longer than five scrolls with the mouse wheel. If your inventory is full the new book drops at your feet; closing the screen
   gives back what is in the slots. The plain Grindstone is unchanged: it still wipes enchantments for experience.

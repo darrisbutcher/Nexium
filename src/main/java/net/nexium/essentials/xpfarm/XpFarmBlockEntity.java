@@ -113,7 +113,7 @@ public class XpFarmBlockEntity extends BlockEntity implements ExtendedMenuProvid
         unpowered = !full && !paused && run < 1;
         working = false;
         if (!full && !paused && !unpowered) {
-            energy.use((long) energyPerTick() * run);
+            energy.use(Overclock.energyFor(overclock, energyPerTick(), run));
             experience = Math.min(CAPACITY, experience + (long) XP_PER_TICK * run);
             full = experience >= CAPACITY;
             working = true;

@@ -15,7 +15,8 @@ not affected.
   dropped item.
 * **Overclock**: every one-block farm, the Iron Farm, the Experience Farm and the Freezer has an **OC** button at the top right of its screen.
   Click it to step through **off, x2, x4, x8, x16 and x32** (Shift-click goes back). At x4 the farm does 4 ticks of work a tick, so it cycles four
-  times as fast, and draws 4 times the NE/t, so **a cycle costs the same energy at any speed**. The buffer grows with the setting to
+  times as fast, and **each step up makes a tick of work cost a quarter more**: it draws **2.5, 6, 14, 32 or 72 times** the NE/t at x2, x4,
+  x8, x16 and x32, so a cycle at x32 costs 2.25 times what it does with overclock off. The buffer grows with the setting to
   keep holding ten seconds' worth. Short of energy it does not stop: it runs as fast as the energy it holds can pay for. The setting is
   saved with the farm and kept in the dropped item.
 
@@ -34,7 +35,8 @@ Generators give energy to the machines touching them; **Energy Conduits** carry 
   100 seconds (640,000 NE), holds 8 buckets and 320,000 NE. The **Nexium Thermal Generator** (`NDN / RAR / NDN`: Nexium ingots, diamond
   blocks, redstone blocks, an Advanced one in the middle) makes 1,280 NE/t, burns a bucket in 25 seconds (640,000 NE), holds 16 buckets and
   1,280,000 NE. The button beside the Inventory label sets the output: Off, 25%, 50%, 75% or 100% (shift-click goes back); lava burns
-  exactly as slowly as the output is turned down, and Off uses no lava.
+  exactly as slowly as the output is turned down, and Off uses no lava. An **Infinite Lava Source** beside a Fluid Intake gives a bucket every
+  25 seconds, so each one keeps one Nexium Thermal Generator (or four Advanced, or twenty Tier 1) running for good.
 * **Conduit**: Tier 1 moves 2,500 NE/t a side, Tier 2 (an Advanced Conduit Upgrade on it) 50,000 NE/t, Tier 3 (the Nexium Conduit) 1,000,000 NE/t. Touching conduits
   form one network with a **shared pool**: each segment holds 10,000 NE (Tier 1), 200,000 (Tier 2) or 4,000,000 (Tier 3), added together, so a
   long run keeps a reserve. Generators on its sides fill the pool and machines draw from it, highest priority first

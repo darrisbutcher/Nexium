@@ -373,7 +373,7 @@ public class FarmDataGameTest {
         farm.energy().set(perTick * 1000L);
         long before = farm.energy().stored();
         FarmBlockEntity.serverTick(h.getLevel(), farm.getBlockPos(), farm.getBlockState(), farm);
-        h.assertValueEqual(before - farm.energy().stored(), perTick * 4L, "overclocked x4 it works four ticks of it for four times the power");
+        h.assertValueEqual(before - farm.energy().stored(), net.nexium.essentials.farm.Overclock.drawPerTick(perTick, 2), "overclocked x4 it works four ticks of it for six times the power");
         h.succeed();
     }
 

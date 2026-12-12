@@ -20,8 +20,8 @@ import static net.nexium.essentials.grindstone.EnchantedGrindstoneMenu.*;
 
 /**
  * The Enchanted Grindstone: the item on the left, a plain Book under it, and a list of the enchantments on the item. Click one to
- * pull it onto a book of its own. A row is dim while there is no Book to use; with more enchantments than rows, the list scrolls
- * (mouse wheel).
+ * pull it onto a book of its own, for as many experience levels as the enchantment's level. A row is dim while there is no Book to
+ * use or not enough levels to pay for it; with more enchantments than rows, the list scrolls (mouse wheel).
  */
 public class EnchantedGrindstoneScreen extends BaseScreen<EnchantedGrindstoneMenu> {
     private static final int WELL = 0xFF18181E, ROW = 0xFF2A2A34, ROW_HOT = 0xFF464682, ROW_EDGE = 0xFF9696E6;
@@ -87,7 +87,7 @@ public class EnchantedGrindstoneScreen extends BaseScreen<EnchantedGrindstoneMen
             List<EnchantmentPulling.Entry> entries = menu.entries();
             for (int i = scroll; i < Math.min(entries.size(), scroll + VISIBLE_ROWS); i++) {
                 if (inside(event.x(), event.y(), leftPos + LIST_X + 1, rowTop(i), rowWidth(), ROW_H)) {
-                    if (menu.hasPullable()) {
+                    if (menu.hasPullable() && EnchantedGrindstoneMenu.canAfford(minecraft.player, entries.get(i))) {
                         minecraft.gameMode.handleInventoryButtonClick(menu.containerId, menu.buttonFor(entries.get(i).enchantment()));
                         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                     }
@@ -117,7 +117,8 @@ public class EnchantedGrindstoneScreen extends BaseScreen<EnchantedGrindstoneMen
         for (int i = scroll; i < Math.min(entries.size(), scroll + VISIBLE_ROWS); i++) {
             EnchantmentPulling.Entry e = entries.get(i);
             int ry = rowTop(i);
-            boolean hot = usable && inside(mouseX, mouseY, lx + 1, ry, rowW, ROW_H);
+            boolean rowUsable = usable && minecraft != null && EnchantedGrindstoneMenu.canAfford(minecraft.player, e);
+            boolean hot = rowUsable && inside(mouseX, mouseY, lx + 1, ry, rowW, ROW_H);
             if (hot) {
                 g.fill(lx + 1, ry, lx + 1 + rowW, ry + ROW_H, ROW_EDGE);
                 g.fill(lx + 2, ry + 1, lx + rowW, ry + ROW_H - 1, ROW_HOT);
@@ -126,11 +127,11 @@ public class EnchantedGrindstoneScreen extends BaseScreen<EnchantedGrindstoneMen
                 g.fill(lx + 1, ry + ROW_H - 1, lx + 1 + rowW, ry + ROW_H, WELL);
             }
             Enchantment enchantment = e.enchantment().value();
-            int colour = e.curse() ? (usable ? CURSE : CURSE_DIM) : (usable ? TEXT : DIM);
+            int colour = e.curse() ? (rowUsable ? CURSE : CURSE_DIM) : (rowUsable ? TEXT : DIM);
             String level = enchantment.getMaxLevel() == 1 ? "" : Component.translatableWithFallback("enchantment.level." + e.level(), String.valueOf(e.level())).getString();
             int levelW = level.isEmpty() ? 0 : font.width(level) + 4;
             g.text(font, font.plainSubstrByWidth(enchantment.description().getString(), rowW - 8 - levelW), lx + 4, ry + 3, colour, false);
-            if (!level.isEmpty()) g.text(font, level, lx + 1 + rowW - font.width(level) - 3, ry + 3, usable ? LEVEL : DIM, false);
+            if (!level.isEmpty()) g.text(font, level, lx + 1 + rowW - font.width(level) - 3, ry + 3, rowUsable ? LEVEL : DIM, false);
         }
         if (scrolls()) {
             int bx = lx + LIST_W - 4, top = ly + 1, height = VISIBLE_ROWS * ROW_H;
@@ -159,7 +160,13 @@ public class EnchantedGrindstoneScreen extends BaseScreen<EnchantedGrindstoneMen
         List<EnchantmentPulling.Entry> entries = menu.entries();
         for (int i = scroll; i < Math.min(entries.size(), scroll + VISIBLE_ROWS); i++) {
             if (inside(mouseX, mouseY, leftPos + LIST_X + 1, rowTop(i), rowWidth(), ROW_H)) {
-                Component tip = Component.translatable(menu.hasBook() ? "screen.nexium.grindstone.pull" : "screen.nexium.grindstone.need_book");
+                EnchantmentPulling.Entry e = entries.get(i);
+                int cost = EnchantedGrindstoneMenu.cost(e);
+                boolean creative = minecraft != null && minecraft.player.hasInfiniteMaterials();
+                Component tip = !menu.hasBook() ? Component.translatable("screen.nexium.grindstone.need_book")
+                        : creative ? Component.translatable("screen.nexium.grindstone.pull_free")
+                        : EnchantedGrindstoneMenu.canAfford(minecraft.player, e) ? Component.translatable("screen.nexium.grindstone.pull", cost)
+                        : Component.translatable("screen.nexium.grindstone.need_levels", cost, minecraft.player.experienceLevel);
                 g.setTooltipForNextFrame(font, net.nexium.client.Tooltips.split(font, tip), mouseX, mouseY);
                 return;
             }

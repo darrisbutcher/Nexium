@@ -160,7 +160,7 @@ public class FarmOutputsGameTest {
         h.assertValueEqual(gen.energyPerTick(), 90 * multiplier, "all eight: seven picks and obsidian's two");
         h.assertValueEqual(gen.energy().capacity(), 90L * multiplier * FarmBlockEntity.ENERGY_TICKS, "the buffer holds ten seconds of that");
         gen.setOverclock(2);
-        h.assertValueEqual(gen.energy().capacity(), 90L * multiplier * FarmBlockEntity.ENERGY_TICKS * 4, "and four times that at x4");
+        h.assertValueEqual(gen.energy().capacity(), 90L * multiplier * FarmBlockEntity.ENERGY_TICKS * 6, "and six times that at x4 (each step costs a quarter more)");
         gen.setOverclock(0);
         gen.setPicked(1);
         h.assertValueEqual(gen.energy().capacity(), 10L * multiplier * FarmBlockEntity.ENERGY_TICKS, "back to one pick, the buffer shrinks");

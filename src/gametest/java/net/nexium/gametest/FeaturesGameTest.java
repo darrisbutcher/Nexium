@@ -222,13 +222,35 @@ public class FeaturesGameTest {
         FluidIntakeBlockEntity be = h.getBlockEntity(pos, FluidIntakeBlockEntity.class);
         be.setFilter(FluidVariant.of(Fluids.LAVA));
         be.pullNow(h.getLevel());
-        h.assertTrue(be.bufferAmount() == 2 * FluidConstants.BUCKET, "two buckets taken a pull (8 a second, 4 pulls a second)");
+        h.assertTrue(be.bufferAmount() == FluidConstants.BUCKET, "the lava source gives one bucket");
         h.assertTrue(h.getBlockState(pos.west()).is(ModBlocks.LAVA_SPRING), "the lava source is never used up");
         h.assertTrue(h.getBlockState(pos.east()).is(Blocks.WATER), "water left alone by a lava filter");
         for (int i = 0; i < 20; i++) be.pullNow(h.getLevel());
-        h.assertTrue(be.bufferAmount() == 32 * FluidConstants.BUCKET, "lava keeps coming, up to the 32 buckets it holds");
+        h.assertTrue(be.bufferAmount() == FluidConstants.BUCKET, "and no more until its next bucket is ready");
+
+        // Other lava is still taken at full speed
+        h.setBlock(pos.north(), Blocks.LAVA);
         be.pullNow(h.getLevel());
-        h.assertTrue(be.bufferAmount() == 32 * FluidConstants.BUCKET, "and no more than that");
+        h.assertTrue(be.bufferAmount() == 2 * FluidConstants.BUCKET, "a lava source block next to it is taken at once");
+        h.assertTrue(h.getBlockState(pos.north()).isAir(), "and used up");
+        h.succeed();
+    }
+
+    @GameTest
+    public void theLavaSourceGivesABucketEveryTwentyFiveSeconds(GameTestHelper h) {
+        BlockPos pos = new BlockPos(2, 1, 2);
+        h.setBlock(pos, ModBlocks.LAVA_SPRING);
+        net.nexium.fluid.LavaSpringBlockEntity spring = h.getBlockEntity(pos, net.nexium.fluid.LavaSpringBlockEntity.class);
+        int every = net.nexium.fluid.LavaSpringBlockEntity.TICKS_PER_BUCKET;
+        h.assertValueEqual(every, 500, "a bucket every 25 seconds");
+        long t = 100_000L;
+        h.assertTrue(spring.take(t), "a new lava source has a bucket ready");
+        h.assertFalse(spring.take(t + every - 1), "the next is not ready a tick early");
+        h.assertTrue(spring.take(t + every + 3), "it is ready 25 seconds later (an intake looks every 5 ticks)");
+        h.assertFalse(spring.take(t + 2 * every - 1), "and the one after keeps to the beat, not to when it was taken");
+        h.assertTrue(spring.take(t + 2 * every), "on time");
+        h.assertTrue(spring.take(t + 20 * every), "left alone for a long while, it has one bucket");
+        h.assertFalse(spring.take(t + 20 * every + 1), "only one: it does not save up");
         h.succeed();
     }
 

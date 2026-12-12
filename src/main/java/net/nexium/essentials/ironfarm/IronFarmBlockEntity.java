@@ -127,7 +127,7 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
         int run = net.nexium.essentials.farm.Overclock.ticksOfWork(overclock, energy.stored(), energyPerTick());
         unpowered = run < 1;
         if (!full && !isPaused() && !unpowered) {
-            energy.use((long) energyPerTick() * run);
+            energy.use(net.nexium.essentials.farm.Overclock.energyFor(overclock, energyPerTick(), run));
             progress += run;
             int perGolem = config.ironFarmGolemTicks;
             while (progress >= perGolem && hasRoomForGolem()) {

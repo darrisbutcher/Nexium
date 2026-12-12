@@ -72,6 +72,7 @@ public class EnchantedGrindstoneClientTest implements FabricClientGameTest {
                 single.enchant(enchantment(server, Enchantments.PROTECTION), 4);
                 player.getInventory().setItem(3, single);
                 player.getInventory().setItem(4, new ItemStack(ModItems.ENCHANTED_GRINDSTONE));
+                player.setExperienceLevels(10);
                 player.snapTo(base[0].getX() + 0.5, base[0].getY(), base[0].getZ() + 0.5, 0.0F, 25.0F);
             });
             ctx.waitTicks(20);
@@ -126,6 +127,7 @@ public class EnchantedGrindstoneClientTest implements FabricClientGameTest {
             check(ctx.computeOnClient(mc -> menu(mc).inputStack().getDamageValue()) == 300, "and the sword kept its wear");
             check(ctx.computeOnClient(mc -> menu(mc).getSlot(EnchantedGrindstoneMenu.BOOK_SLOT).getItem().getCount()) == 2, "one Book was used up");
             check(bookWith(world, Enchantments.SHARPNESS, 5), "an Enchanted Book holding just Sharpness V is in the inventory");
+            check(ctx.computeOnClient(mc -> mc.player.experienceLevel) == 5, "for 5 of the player's 10 levels");
             RealMouse.moveTo(ctx, 4, 4);
             System.out.println("[nexus] enchanted grindstone, after pulling Sharpness: " + shot(ctx, "nexus_enchanted_grindstone_pulled"));
 

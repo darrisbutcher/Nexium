@@ -70,8 +70,9 @@ on). What is inside stays inside.
   block, or against a storage network that has a padlocked block in it, so no one can plug in beside the storage and take what is inside. A Storage
   Tablet or a Nexus Link pointed at a padlocked Terminal does nothing for them, and they cannot switch a padlocked machine from a Power Meter or use
   a padlocked Elevator.
-* A padlock does not stop hoppers, pipes and other mods' machines, pistons or explosions, and anyone who can reach an unlocked block can padlock it
-  first: for that, use a claim mod. Nexium asks the mods that guard blocks (claims, protected regions) before it harvests a crop, builds with
+* Nobody a padlock does not let can put a **hopper** or a **rail** (for a hopper minecart) against a padlocked block either. A padlock does not stop
+  hoppers and rails that were there before it, other mods' pipes and machines, pistons or explosions, and anyone who can reach an unlocked block
+  can padlock it first: for that, use a claim mod. Nexium asks the mods that guard blocks (claims, protected regions) before it harvests a crop, builds with
   the Construction Builder, places a torch with the Auto Torch module, scoops or pours fluid with a Fluid Tank, picks up a mob or takes an item
   from a drawer for you, and does nothing a claim says no to.
 * The `padlockOpsBypass` setting (on) lets server operators (permission level 2 and up) use, break and unlock any padlock.
@@ -179,7 +180,8 @@ place it or right-click it to outline those chunks for a minute.
   control, priority, round-robin, filter, speed upgrades). Right-click a conduit with a full block to give it a
   facade.
 * **Fluid Intake** pulls from the source blocks touching it, up to **8 buckets a second**, and holds **32 buckets**. An **Infinite Lava Source** (obsidian, lava buckets and an
-  eye of ender) next to it gives endless lava.
+  eye of ender) next to it gives a bucket of lava every **25 seconds**, forever: enough for one Nexium Thermal Generator. Intakes around one
+  source share its buckets.
 * **Basic Filter** (whitelist/blacklist) and **Advanced Filter** (by item tag). The Advanced Filter's **Tags** button opens
   a tag picker: search every item tag by name and tick any of them (up to 32), and its **Match** button adds
   **Smeltable** (anything a furnace, blast furnace or smoker takes) or **Furnace fuel**. Whitelist/blacklist applies to all of

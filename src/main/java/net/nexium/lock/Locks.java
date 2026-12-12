@@ -41,12 +41,13 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Padlocks: who may open, fill, empty and break a block. A padlock belongs to the player who put it on, and to the vanilla scoreboard team
  * that player is on: only they (and server operators, unless {@code padlockOpsBypass} is off) may use or break the block, and nobody else
- * may build Nexium network blocks, conduits or drawers against it or against a network it belongs to.
+ * may build Nexium network blocks, conduits or drawers against it or against a network it belongs to, or put a hopper or a rail (for a
+ * hopper minecart) against it.
  *
  * <p>What a padlock covers: the block itself; both halves of a double chest; and every drawer a padlocked Drawer Controller gathers (so one
- * padlock on the controller protects a whole wall, including drawers added later). What it does not cover: hoppers, pipes and other mods'
- * machines that move items on their own, pistons and explosions. Those are for a claim mod, which Nexium asks before it builds or breaks
- * ({@link Protection}).
+ * padlock on the controller protects a whole wall, including drawers added later). What it does not cover: hoppers and rails that were
+ * there first, other mods' pipes and machines that move items on their own, pistons and explosions. Those are for a claim mod, which Nexium
+ * asks before it builds or breaks ({@link Protection}).
  */
 public final class Locks {
     /** What a sneak + right-click with the Padlock came to. */
@@ -226,19 +227,27 @@ public final class Locks {
                 || block instanceof FluidIntakeBlock || block instanceof DimensionalOutputBlock || block instanceof FarmAssemblerBlock;
     }
 
+    /** Blocks that take items out of what they touch on their own: a hopper, and a rail (a hopper minecart on it empties what is above). */
+    public static boolean drains(Block block) {
+        return block instanceof net.minecraft.world.level.block.HopperBlock || block instanceof net.minecraft.world.level.block.BaseRailBlock;
+    }
+
     /**
      * Whether this player may put {@code block} at {@code place}: a block that joins networks and drawer walls is not let go against a padlocked
-     * block or a network with a padlock on it that is not theirs, where it could take what is inside. Returns the padlock in the way, or null.
+     * block or a network with a padlock on it that is not theirs, where it could take what is inside, and a hopper or a rail not against a
+     * padlocked block that is not theirs. Returns the padlock in the way, or null.
      */
     public static @Nullable Lock blockedBy(Player player, Level level, BlockPos place, Block block) {
-        if (!joins(block)) return null;
+        boolean joins = joins(block);
+        if (!joins && !drains(block)) return null;
         LockRegistry reg = registry(level);
         if (reg == null || reg.isEmpty()) return null;
         for (Direction side : Direction.values()) {
             BlockPos next = place.relative(side);
             Lock cover = covering(level, reg, next);
             if (cover != null && !allows(player, cover)) return cover;
-            if (!StorageNetwork.linksNetwork(level.getBlockState(next).getBlock())) continue;
+            // A hopper or rail reaches only the blocks it touches; a network block reaches the whole network
+            if (!joins || !StorageNetwork.linksNetwork(level.getBlockState(next).getBlock())) continue;
             StorageNetwork network = StorageNetwork.find(level, next);
             if (network == null) continue;
             for (BlockPos node : network.nodes()) {

@@ -207,7 +207,7 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
         starved = false;
         boostLeft = 0;
         if (!full && !isPaused() && !unpowered && !nothingPicked && !missing) {
-            energy.use((long) perTick * run);
+            energy.use(Overclock.energyFor(overclock, perTick, run));
             progress += run;
             if (progress >= cycleTicks()) {
                 // What went past the end of the cycle counts towards the next one

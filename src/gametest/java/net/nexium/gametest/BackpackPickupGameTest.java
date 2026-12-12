@@ -187,6 +187,21 @@ public class BackpackPickupGameTest {
     }
 
     @GameTest(environment = EssentialsEnvironment.ID)
+    public void theMagnetNeverPutsABackpackInTheBackpack(GameTestHelper h) {
+        ServerPlayer player = wearing(h, backpackOf(module(BackpackModuleType.MAGNET)));
+        ItemEntity near = drop(h, player, new ItemStack(ModItems.BACKPACK), 3);
+        BackpackPickup.pull(player);
+        h.assertFalse(near.isRemoved(), "the Magnet leaves a Backpack lying on the ground");
+        h.assertValueEqual(inBackpack(player, ModItems.BACKPACK), 0, "it is not in the worn Backpack");
+
+        ItemEntity under = drop(h, player, new ItemStack(ModItems.BACKPACK), 0);
+        under.playerTouch(player);
+        h.assertValueEqual(inBackpack(player, ModItems.BACKPACK), 0, "walking over one does not put it in the Backpack either");
+        h.assertValueEqual(inInventory(player, ModItems.BACKPACK), 1, "it is a normal pickup, into the inventory");
+        h.succeed();
+    }
+
+    @GameTest(environment = EssentialsEnvironment.ID)
     public void aFullBackpackLeavesTheRestToTheInventory(GameTestHelper h) {
         ItemStack backpack = backpackOf(module(BackpackModuleType.MAGNET));
         List<ItemStack> slots = new ArrayList<>();

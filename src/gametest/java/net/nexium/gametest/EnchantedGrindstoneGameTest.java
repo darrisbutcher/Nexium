@@ -41,7 +41,8 @@ import java.util.List;
 
 /**
  * The Enchanted Grindstone: it lists the enchantments on an item (tools and armor, enchanted books, an AIOT's inactive Silk Touch or
- * Fortune), and pulling one takes just that one off, onto a new Enchanted Book, using one Book up, for free. The item keeps its wear,
+ * Fortune), and pulling one takes just that one off, onto a new Enchanted Book, using one Book up, for as many experience levels as
+ * the enchantment's level (free in creative mode). The item keeps its wear,
  * name and other enchantments; curses can be pulled; an enchanted book left with none becomes a plain Book; one that holds a single enchantment has
  * nothing to separate.
  */
@@ -192,9 +193,9 @@ public class EnchantedGrindstoneGameTest {
     }
 
     @GameTest
-    public void aClickPullsOntoABookAndUsesOneBookForFree(GameTestHelper h) {
+    public void aClickPullsOntoABookAndUsesOneBookAndItsLevels(GameTestHelper h) {
         ServerPlayer player = player(h);
-        player.experienceLevel = 0;
+        player.setExperienceLevels(10);
         EnchantedGrindstoneMenu menu = menu(h, player);
         menu.getSlot(EnchantedGrindstoneMenu.INPUT_SLOT).set(sword(h));
         menu.getSlot(EnchantedGrindstoneMenu.BOOK_SLOT).set(new ItemStack(Items.BOOK, 3));
@@ -211,11 +212,29 @@ public class EnchantedGrindstoneGameTest {
             if (s.is(Items.ENCHANTED_BOOK) && stored(s).getLevel(enchantment(h, Enchantments.SHARPNESS)) == 5 && stored(s).size() == 1) holdsSharpness = true;
         }
         h.assertTrue(holdsSharpness, "holding just Sharpness V");
-        h.assertTrue(player.experienceLevel == 0 && player.totalExperience == 0, "it cost no experience");
+        h.assertValueEqual(player.experienceLevel, 5, "Sharpness V cost 5 levels");
 
         h.assertTrue(menu.clickMenuButton(player, menu.buttonFor(enchantment(h, Enchantments.VANISHING_CURSE))), "a curse can be pulled too");
         h.assertTrue(menu.getSlot(EnchantedGrindstoneMenu.BOOK_SLOT).getItem().getCount() == 1, "using another Book");
         h.assertTrue(count(player, Items.ENCHANTED_BOOK) == 2, "and giving another book");
+        h.assertValueEqual(player.experienceLevel, 4, "for 1 level");
+        h.succeed();
+    }
+
+    @GameTest
+    public void withoutTheLevelsAClickDoesNothingAndCreativeModeIsFree(GameTestHelper h) {
+        ServerPlayer player = player(h);
+        player.setExperienceLevels(2);
+        EnchantedGrindstoneMenu menu = menu(h, player);
+        menu.getSlot(EnchantedGrindstoneMenu.INPUT_SLOT).set(sword(h));
+        menu.getSlot(EnchantedGrindstoneMenu.BOOK_SLOT).set(new ItemStack(Items.BOOK, 3));
+        h.assertFalse(menu.clickMenuButton(player, menu.buttonFor(enchantment(h, Enchantments.UNBREAKING))), "Unbreaking III needs 3 levels: 2 is not enough");
+        h.assertTrue(menu.entries().size() == 3 && menu.getSlot(EnchantedGrindstoneMenu.BOOK_SLOT).getItem().getCount() == 3, "nothing changed");
+        h.assertValueEqual(player.experienceLevel, 2, "and no levels were taken");
+
+        player.setGameMode(GameType.CREATIVE);
+        h.assertTrue(menu.clickMenuButton(player, menu.buttonFor(enchantment(h, Enchantments.SHARPNESS))), "in creative mode it works");
+        h.assertValueEqual(player.experienceLevel, 2, "for free");
         h.succeed();
     }
 
