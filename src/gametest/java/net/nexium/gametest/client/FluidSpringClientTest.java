@@ -14,8 +14,8 @@ import net.nexium.registry.ModBlocks;
 
 /**
  * The Infinite Lava and Water Sources in a real game: both stand in the world beside a Fluid Intake (the water one a prismarine cage
- * around water in the biome's colour), their items show in the inventory, and the intake beside the water source fills with water.
- * Takes screenshots of each.
+ * around water in the biome's colour), their items show in the inventory, the intake beside the water source fills with water, and
+ * the Codex has its page. Takes screenshots of each.
  */
 public class FluidSpringClientTest implements FabricClientGameTest {
     @Override
@@ -70,6 +70,18 @@ public class FluidSpringClientTest implements FabricClientGameTest {
                 return intake.bufferVariant().equals(FluidVariant.of(Fluids.WATER)) ? intake.bufferAmount() : -1L;
             });
             check(water > 0, "the Fluid Intake beside the water source holds water: " + water);
+
+            // Its Codex page, with its recipe
+            ctx.runOnClient(mc -> net.nexium.guide.GuideBookItem.openScreen.run());
+            ctx.waitTicks(5);
+            ctx.runOnClient(mc -> ((net.nexium.client.guide.CodexScreen) mc.gui.screen()).open("water_source"));
+            ctx.waitTicks(5);
+            check(ctx.computeOnClient(mc -> "water_source".equals(((net.nexium.client.guide.CodexScreen) mc.gui.screen()).topic())),
+                    "the Codex has a page for the water source");
+            RealMouse.moveTo(ctx, 4, 4);
+            System.out.println("[nexus] the water source in the codex: " + shot(ctx, "nexus_springs_codex"));
+            ctx.setScreen(() -> null);
+            ctx.waitTicks(5);
         }
     }
 

@@ -280,7 +280,7 @@ A block that **turns hostile mob spawning off for the whole world**. Make it at 
 * Breaking a switch leaves the setting as it was, so keep one to turn it back. It drops with any tool.
 * If the settings turn the **Hostile Mob Switch off** at the Farm Assembler (`assemblerDisabled`, see
   [Farms: turning things off](farms.md#farm-assembler)), no switch keeps mobs away: they spawn as usual, the screen says
-  "Turned off in the settings: mobs spawn" and its button can't be pressed. What the switches were set to is kept, so turning it back on
+  "Off in the settings: mobs spawn" and its button can't be pressed. What the switches were set to is kept, so turning it back on
   in the settings brings it back as it was.
 
 ## Temppad

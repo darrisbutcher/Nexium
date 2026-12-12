@@ -3,7 +3,8 @@
   "textures": {
     "particle": "minecraft:block/prismarine",
     "frame": "minecraft:block/prismarine",
-    "water": "minecraft:block/water_still"
+    "water": "minecraft:block/water_still",
+    "core": "minecraft:block/white_concrete"
   },
   "elements": [
     {
@@ -387,6 +388,44 @@
         },
         "down": {
           "texture": "#frame"
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        1.5,
+        1.5
+      ],
+      "to": [
+        14.5,
+        14.5,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#core",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#core",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#core",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#core",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#core",
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#core",
+          "tintindex": 0
         }
       }
     },

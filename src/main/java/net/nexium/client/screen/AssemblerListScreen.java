@@ -26,7 +26,7 @@ import java.util.Set;
  * are made, and a world this game hosts picks them up within a second.
  */
 public class AssemblerListScreen extends Screen {
-    private static final int PAD = 8, ROW = 20, WIDTH = 280, BUTTON = 40, LIST_TOP = 72;
+    private static final int PAD = 8, ROW = 20, WIDTH = 280, BUTTON = 40, HELP_TOP = 38;
     private static final int PANEL = 0xD8101016, EDGE = 0xFF50505F, GOLD = 0xFFFFBE3C, TEXT = 0xFFE0E0E0, DIM = 0xFF8C8C98,
             ROW_ON = 0x30FFFFFF, ROW_OFF = 0x40FF5050;
 
@@ -38,7 +38,9 @@ public class AssemblerListScreen extends Screen {
     private final List<Line> lines = new ArrayList<>();
     private final List<Button> toggles = new ArrayList<>();
     private Button allOn;
-    private int firstRow, listLeft, listBottom;
+    private int firstRow, listLeft, listTop, listBottom;
+    /** The help text above the list, as wrapped to the panel; the list starts under its last line. */
+    private List<FormattedCharSequence> help = List.of();
 
     public AssemblerListScreen(Screen parent, Entry entry) {
         super(Component.translatable(entry.nameKey()));
@@ -79,6 +81,8 @@ public class AssemblerListScreen extends Screen {
     @Override
     protected void init() {
         listLeft = (width - WIDTH) / 2;
+        help = font.split(Component.translatable("screen.nexium.assemblerlist.help"), WIDTH);
+        listTop = HELP_TOP + help.size() * 10 + 6;
         listBottom = height - 34;
         int bottom = height - 28;
         allOn = addRenderableWidget(Button.builder(Component.translatable("screen.nexium.assemblerlist.all_on"), b -> setAll())
@@ -89,7 +93,7 @@ public class AssemblerListScreen extends Screen {
     }
 
     private int visibleRows() {
-        return Math.max(1, (listBottom - LIST_TOP) / ROW);
+        return Math.max(1, (listBottom - listTop) / ROW);
     }
 
     private List<String> off() {
@@ -124,7 +128,7 @@ public class AssemblerListScreen extends Screen {
             boolean shown = i >= firstRow && i < firstRow + visible;
             b.visible = shown;
             b.active = shown;
-            b.setPosition(listLeft + WIDTH - BUTTON - (scrolls() ? 6 : 0), LIST_TOP + (i - firstRow) * ROW + 2);
+            b.setPosition(listLeft + WIDTH - BUTTON - (scrolls() ? 6 : 0), listTop + (i - firstRow) * ROW + 2);
             boolean isOff = off.contains(lines.get(i).id());
             b.setMessage(Component.translatable(isOff ? "screen.nexium.config.off" : "screen.nexium.config.on")
                     .withStyle(isOff ? ChatFormatting.RED : ChatFormatting.GREEN));
@@ -195,15 +199,14 @@ public class AssemblerListScreen extends Screen {
         Set<String> off = Set.copyOf(off());
         long offCount = lines.stream().filter(l -> off.contains(l.id())).count();
         g.text(font, Component.translatable("screen.nexium.assemblerlist.count", offCount, lines.size()), listLeft, 26, TEXT, false);
-        List<FormattedCharSequence> help = font.split(Component.translatable("screen.nexium.assemblerlist.help"), WIDTH);
-        for (int i = 0; i < help.size() && i < 3; i++) g.text(font, help.get(i), listLeft, 38 + i * 10, DIM, false);
+        for (int i = 0; i < help.size(); i++) g.text(font, help.get(i), listLeft, HELP_TOP + i * 10, DIM, false);
 
         int visible = visibleRows();
         int rowRight = listLeft + WIDTH - BUTTON - 4 - (scrolls() ? 6 : 0);
         Line hovered = null;
         for (int i = firstRow; i < lines.size() && i < firstRow + visible; i++) {
             Line line = lines.get(i);
-            int y = LIST_TOP + (i - firstRow) * ROW;
+            int y = listTop + (i - firstRow) * ROW;
             boolean isOff = off.contains(line.id());
             g.fill(listLeft, y, rowRight, y + ROW - 2, isOff ? ROW_OFF : ROW_ON);
             if (line.target() != null) g.item(line.target().icon(), listLeft + 1, y + 1);
@@ -214,9 +217,9 @@ public class AssemblerListScreen extends Screen {
         }
         if (scrolls()) {
             int trackHeight = visible * ROW, thumb = Math.max(12, trackHeight * visible / lines.size());
-            int thumbY = LIST_TOP + (trackHeight - thumb) * firstRow / Math.max(1, lines.size() - visible);
+            int thumbY = listTop + (trackHeight - thumb) * firstRow / Math.max(1, lines.size() - visible);
             int x = listLeft + WIDTH - 3;
-            g.fill(x, LIST_TOP, x + 3, LIST_TOP + trackHeight, 0xFF2A2A36);
+            g.fill(x, listTop, x + 3, listTop + trackHeight, 0xFF2A2A36);
             g.fill(x, thumbY, x + 3, thumbY + thumb, 0xFF8C8CAA);
         }
         if (hovered != null) {

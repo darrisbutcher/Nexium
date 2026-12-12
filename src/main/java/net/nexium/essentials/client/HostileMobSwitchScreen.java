@@ -14,7 +14,7 @@ import java.util.List;
  * The Hostile Mob Switch: whether hostile mobs are spawning now, a button to flip it, and what it does. The setting is the world's.
  */
 public class HostileMobSwitchScreen extends BaseScreen<HostileMobSwitchMenu> {
-    private static final int WIDTH = 176, HEIGHT = 128;
+    private static final int WIDTH = 176, HEIGHT = 142;
     private static final int GOOD = 0xFF6EE66E, BAD = 0xFFFF8A5A, MUTED = 0xFFAAAAAA;
 
     private Button toggle;

@@ -7,7 +7,7 @@ Pull requests are squash merged, so each one is a single commit on `main`.
 
 **Changes**
 
-* **Turn off what the Farm Assembler makes.** A new setting, **Turned off at the Farm Assembler** (`assemblerDisabled`, on the
+* **Turn off what the Farm Assembler makes.** A new setting, **Turned off at the Assembler** (`assemblerDisabled`, on the
   One-block farms page of Nexium Settings), lists everything the Assembler makes (every farm, the Master Librarian, the Hostile Mob
   Switch, the AIOTs and the farms data packs add) with an On / Off button for each. What is turned off leaves the Assembler's list;
   placed farms of that kind stop working and say so on their screen, a turned-off Hostile Mob Switch keeps no mobs away, and their

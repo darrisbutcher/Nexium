@@ -33,7 +33,7 @@ crafting grid).
 * What each farm costs is **data**: a file in the mod for every one-block farm (`data/nexium/nexium_farms/<farm>.json`). A data pack can
   change a cost, or **add a farm** of its own, which the list shows after Nexium's own: see [Data packs: farms](datapacks.md).
 * **Turning things off**: anything on the list can be turned off in **Nexium Settings**, on the **One-block farms** page: **Turned off
-  at the Farm Assembler**, **Edit** opens a list of everything the Assembler makes (every farm, the Master Librarian, the Hostile Mob
+  at the Assembler**, **Edit** opens a list of everything the Assembler makes (every farm, the Master Librarian, the Hostile Mob
   Switch, the AIOTs and the farms data packs add), each with an **On / Off** button, and **Turn all on**. In the settings file it is
   `assemblerDisabled`, a list of ids (`"gem"`, `"iron_farm"`, `"hostile_switch"`, `"diamond_aiot"`, or a data-pack farm's
   `"namespace:name"`; hovering a line on that screen shows its id). A world picks a change up within a second, and on a server the
