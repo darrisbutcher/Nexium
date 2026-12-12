@@ -25,9 +25,9 @@ import java.util.Set;
 
 /**
  * The quest system on the server: which quests a player has finished (saved on the player, kept through death), checking
- * the goals once a second, and the rewards: a few random items from the mod for each quest. Nothing is locked: every chapter and
- * every quest is open from the start, in any order. Quests count what the player has already done (the game's own statistics, or
- * what they hold), so nothing has to be repeated. Recipes are never locked by any of this (every Nexium recipe is unlocked on joining, see {@link RecipeUnlock}).
+ * the goals once a second, and the rewards: a random item from the mod for each quest. A quest opens once every quest it needs is done
+ * (see {@link QuestBook}); every chapter can be looked at from the start. Quests count what the player has already done (the game's own
+ * statistics, or what they hold), so nothing has to be repeated: a quest whose item the player already has finishes as soon as it opens. Recipes are never locked by any of this (every Nexium recipe is unlocked on joining, see {@link RecipeUnlock}).
  */
 public final class Quests {
     private static final AttachmentType<List<String>> DONE = AttachmentRegistry.create(Nexium.id("quests_done"),
@@ -117,14 +117,8 @@ public final class Quests {
         });
     }
 
-    /** Quests that moved to another chapter keep what a player had done: the old key counts as the new one. */
-    private static final java.util.Map<String, String> MOVED = java.util.Map.of("storage.disk", "digital.disk", "storage.bigdisk", "digital.bigdisk",
-            "storage.filter", "digital.filter", "storage.tablet", "digital.tablet");
-
     private static Set<String> keys(List<String> saved) {
-        Set<String> out = new LinkedHashSet<>();
-        for (String key : saved) out.add(MOVED.getOrDefault(key, key));
-        return out;
+        return new LinkedHashSet<>(saved);
     }
 
     /** The keys of the quests this player has finished. */
@@ -132,16 +126,9 @@ public final class Quests {
         return keys(player.getAttachedOrElse(DONE, List.of()));
     }
 
-    /**
-     * Whether a quest is open: every chapter is open from the start, but the quests of a chapter go in order, so a quest opens when
-     * every quest before it in its chapter is done. (A quest finished before the quests were put in order stays finished.)
-     */
-    public static boolean isOpen(Chapter chapter, Quest quest, Set<String> done) {
-        for (Quest q : chapter.quests()) {
-            if (q == quest) return true;
-            if (!done.contains(q.key())) return false;
-        }
-        return true;
+    /** Whether a quest is open: every quest it needs, in its chapter or another, is done. A quest that needs nothing is open from the start. */
+    public static boolean isOpen(Quest quest, Set<String> done) {
+        return done.containsAll(quest.needs());
     }
 
     /** The keys of the finished quests whose reward waits to be collected. */
@@ -176,34 +163,37 @@ public final class Quests {
     }
 
     /**
-     * Finishes every quest whose goal is met, in any chapter, and returns the quests finished. The reward is not given: it waits
-     * in the quest book until the player claims it (see {@link #claim}).
+     * Finishes every open quest whose goal is met, in any chapter, and returns the quests finished. A quest that opens because of one
+     * finished here is checked too, in the same call, so a player who already has the items finishes a whole line at once. The reward is
+     * not given: it waits in the quest book until the player claims it (see {@link #claim}).
      */
     public static List<Quest> check(ServerPlayer player) {
         List<Quest> finished = new ArrayList<>();
         if (!enabled) return finished;
         Set<String> done = done(player);
         Set<String> waiting = unclaimed(player);
-        {
-            for (Chapter chapter : QuestBook.chapters()) {
-                boolean open = true;
-                boolean wasComplete = chapter.quests().stream().allMatch(q -> done.contains(q.key()));
+        List<Chapter> chapters = QuestBook.chapters();
+        Set<Chapter> wasComplete = new java.util.HashSet<>();
+        for (Chapter chapter : chapters) if (chapter.quests().stream().allMatch(q -> done.contains(q.key()))) wasComplete.add(chapter);
+        // A quest can open one in an earlier chapter, so go over the book again until a pass finishes nothing
+        boolean more = true;
+        while (more) {
+            more = false;
+            for (Chapter chapter : chapters) {
                 for (Quest q : chapter.quests()) {
-                    // A quest opens when the ones before it in its chapter are done: until then it waits, whatever the player already has
-                    if (done.contains(q.key())) continue;
-                    if (!open || progress(player, q) < q.count()) {
-                        open = false;
-                        continue;
-                    }
+                    // A quest waits until every quest it needs is done, whatever the player already has
+                    if (done.contains(q.key()) || !isOpen(q, done) || progress(player, q) < q.count()) continue;
                     done.add(q.key());
                     waiting.add(q.key());
                     finished.add(q);
+                    more = true;
                     player.sendSystemMessage(Component.translatable("quest.nexium.completed", Component.translatable(q.nameKey())));
                 }
-                boolean complete = chapter.quests().stream().allMatch(q -> done.contains(q.key()));
-                if (complete && !wasComplete) {
-                    player.sendSystemMessage(Component.translatable("quest.nexium.chapter_completed", Component.translatable(chapter.nameKey())));
-                }
+            }
+        }
+        for (Chapter chapter : chapters) {
+            if (!wasComplete.contains(chapter) && chapter.quests().stream().allMatch(q -> done.contains(q.key()))) {
+                player.sendSystemMessage(Component.translatable("quest.nexium.chapter_completed", Component.translatable(chapter.nameKey())));
             }
         }
         if (!finished.isEmpty()) {
