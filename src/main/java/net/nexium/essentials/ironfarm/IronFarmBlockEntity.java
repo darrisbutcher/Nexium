@@ -98,12 +98,19 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
 
     // ---------------------------------------------------------------- working
 
+    /** Whether the settings turned the Iron Farm off at the Farm Assembler (see {@link net.nexium.essentials.assembler.TurnedOff}). */
+    public boolean isTurnedOff() {
+        return net.nexium.essentials.assembler.TurnedOff.isOff(net.nexium.essentials.assembler.AssemblyTarget.IRON_FARM);
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, IronFarmBlockEntity farm) {
         if (farm.off) return;
         farm.work(level.getRandom());
     }
 
     private void work(RandomSource random) {
+        // Turned off in the settings: it keeps what it holds and does nothing
+        if (isTurnedOff()) return;
         cell.topUp(energy);
         NexusConfig config = NexusConfig.get();
         boolean wasFull = full;

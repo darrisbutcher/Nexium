@@ -109,7 +109,7 @@ public class ConnectorMachinesGameTest {
                     || block instanceof net.nexium.energy.ThermalGeneratorBlock || block instanceof net.nexium.energy.SolarPanelBlock
                     || block instanceof net.nexium.energy.RedstoneReactorBlock || block instanceof net.nexium.energy.BatteryBlock
                     || block instanceof net.nexium.freezer.FreezerBlock || block instanceof net.nexium.energy.PowerMeterBlock
-                    || block instanceof net.nexium.fluid.LavaSpringBlock;
+                    || block instanceof net.nexium.fluid.FluidSpringBlock;
             if (machine && !block.defaultBlockState().is(machines)) missing.add(BuiltInRegistries.BLOCK.getKey(block).toString());
         }
         h.assertTrue(missing.isEmpty(), "every machine is in #nexium:machines, missing: " + missing);

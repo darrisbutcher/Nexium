@@ -3,6 +3,28 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.39.2
+
+**Changes**
+
+* **Turn off what the Farm Assembler makes.** A new setting, **Turned off at the Assembler** (`assemblerDisabled`, on the
+  One-block farms page of Nexium Settings), lists everything the Assembler makes (every farm, the Master Librarian, the Hostile Mob
+  Switch, the AIOTs and the farms data packs add) with an On / Off button for each. What is turned off leaves the Assembler's list;
+  placed farms of that kind stop working and say so on their screen, a turned-off Hostile Mob Switch keeps no mobs away, and their
+  quests leave the quest book, the quests after them opening as if they were done (with no reward). AIOTs and Master Librarians
+  made before are kept. A world picks a change up within a second; on a server, the server's list counts.
+* **Infinite Water Source.** A prismarine cage around water (prismarine, water buckets and an eye of ender): next to a Fluid
+  Intake it gives a bucket of water every 10 seconds, forever, wherever it stands, the Nether included. It has a quest in World
+  Tweaks beside the lava one, and a Codex page.
+* **The Infinite Lava Source gives a bucket every 10 seconds** (it was 25): enough for two Nexium Thermal Generators and more.
+* **The Advanced and Nexium conduits swap colours.** The Advanced Conduit (Tier 2) is now gold, hub and plates, and the Nexium
+  Conduit (Tier 3) emerald, with their upgrade items to match.
+
+**Fixes**
+
+* The Codex no longer links a word inside the page's own name to another page, and "water" no longer links to the Sponges page.
+* The Hostile Mob Switch's screen is tall enough for its help text (its last line ran past the bottom).
+
 ## 1.39.1
 
 **Changes**

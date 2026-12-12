@@ -5,11 +5,13 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -19,6 +21,7 @@ import net.nexium.essentials.assembler.AssemblyTarget;
 import net.nexium.essentials.assembler.Buildable;
 import net.nexium.essentials.assembler.DataFarmTarget;
 import net.nexium.essentials.assembler.Requirement;
+import net.nexium.essentials.assembler.TurnedOff;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
@@ -175,9 +178,26 @@ public final class FarmData {
         return snapshot().farmIds();
     }
 
-    /** Everything the Farm Assembler makes: Nexium's own, then the farms data packs added. */
+    /** Everything the Farm Assembler makes: Nexium's own, then the farms data packs added, the ones the settings turned off too. */
     public static List<Buildable> buildables() {
         return snapshot().buildables();
+    }
+
+    /** {@link #shown()} as last worked out, with what it was worked out from. */
+    private record Shown(Snapshot snapshot, int version, List<Buildable> list) {}
+
+    private static volatile @Nullable Shown shown;
+
+    /** What the Farm Assembler lists: {@link #buildables()} less what the settings turned off (see {@link TurnedOff}). */
+    public static List<Buildable> shown() {
+        Snapshot snapshot = snapshot();
+        int version = TurnedOff.version();
+        Shown last = shown;
+        if (last == null || last.snapshot() != snapshot || last.version() != version) {
+            last = new Shown(snapshot, version, snapshot.buildables().stream().filter(b -> !TurnedOff.isOff(b)).toList());
+            shown = last;
+        }
+        return last.list();
     }
 
     public static @Nullable Buildable buildable(String id) {
@@ -227,12 +247,31 @@ public final class FarmData {
         }
     }
 
+    /** Sends a player every file in force and what the settings turned off at the Farm Assembler. */
+    public static void sendTo(ServerPlayer player) {
+        if (ServerPlayNetworking.canSend(player, FarmDataPayload.TYPE)) {
+            ServerPlayNetworking.send(player, new FarmDataPayload(files(), List.copyOf(TurnedOff.ids())));
+        }
+    }
+
+    /** The server sent this: its files and what it turned off at the Farm Assembler. */
+    public static void received(FarmDataPayload payload) {
+        received(payload.files());
+        TurnedOff.set(payload.off());
+    }
+
     public static void init() {
         ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(Nexium.id("farms"), new Listener());
-        ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> {
-            if (ServerPlayNetworking.canSend(player, FarmDataPayload.TYPE)) ServerPlayNetworking.send(player, new FarmDataPayload(files()));
+        ServerLifecycleEvents.SERVER_STARTING.register(TurnedOff::fromConfig);
+        ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> sendTo(player));
+        // A change in the settings counts within a second, and every player is told
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTickCount() % 20 == 0) TurnedOff.fromConfig(server);
         });
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> reset());
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            reset();
+            TurnedOff.set(List.of());
+        });
     }
 
     private FarmData() {}

@@ -555,7 +555,7 @@ public class FarmDataGameTest {
     @GameTest(environment = EssentialsEnvironment.ID)
     public void theFilesTravelToTheClientAndGiveItTheSameList(GameTestHelper h) {
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
-        FarmDataPayload.STREAM_CODEC.encode(buf, new FarmDataPayload(FarmData.files()));
+        FarmDataPayload.STREAM_CODEC.encode(buf, new FarmDataPayload(FarmData.files(), java.util.List.of()));
         FarmDataPayload read = FarmDataPayload.STREAM_CODEC.decode(buf);
         h.assertValueEqual(read.files().keySet(), FarmData.files().keySet(), "every file arrives");
         for (Map.Entry<Identifier, FarmDefinition> entry : FarmData.files().entrySet()) {

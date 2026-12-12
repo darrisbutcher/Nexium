@@ -46,9 +46,12 @@ public class HostileMobSwitch extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
-    /** Whether hostile spawning is switched off in this level's world. */
+    /**
+     * Whether hostile spawning is switched off in this level's world: the switch is on, and the settings have not turned the Hostile Mob
+     * Switch off at the Farm Assembler (then every switch does nothing, and keeps its setting for when it is turned back on).
+     */
     public static boolean blocking(ServerLevel level) {
-        return get(level.getServer()).blocking;
+        return get(level.getServer()).blocking && !net.nexium.essentials.assembler.TurnedOff.hostileSwitchOff();
     }
 
     public boolean isBlocking() {

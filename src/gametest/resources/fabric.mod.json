@@ -68,7 +68,9 @@
       "net.nexium.gametest.client.PowerMeterClientTest",
       "net.nexium.gametest.client.QuestClientTest",
       "net.nexium.gametest.client.DogClientTest",
-      "net.nexium.gametest.client.RelogClientTest"
+      "net.nexium.gametest.client.RelogClientTest",
+      "net.nexium.gametest.client.AssemblerTurnedOffClientTest",
+      "net.nexium.gametest.client.FluidSpringClientTest"
     ],
     "fabric-gametest": [
       "net.nexium.gametest.XpFarmGameTest",
@@ -126,6 +128,7 @@
       "net.nexium.gametest.BuilderGameTest",
       "net.nexium.gametest.DiskGameTest",
       "net.nexium.gametest.MachineSwitchGameTest",
+      "net.nexium.gametest.AssemblerTurnedOffGameTest",
       "net.nexium.gametest.TabletPowerGameTest",
       "net.nexium.gametest.TemppadGameTest",
       "net.nexium.gametest.JetpackGameTest",

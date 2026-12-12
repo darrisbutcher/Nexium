@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Draws a conduit bundle's facade, or, without one, a plate on each arm that meets a machine. It spells what each type's side does (INSERT, EXTRACT, BOTH or OFF) in that type's own colour (red,
- * green, blue), in three rows: energy and item above the bar, fluid below it. The plate is in the Nexium block colours: a dark face with a green frame (emerald at Tier 2). The channel colours are not drawn here; they show in the conduit's menu. Conduit-to-conduit arms have no plate.
+ * green, blue), in three rows: energy and item above the bar, fluid below it. The plate is in the Nexium block colours: a dark face with a green frame (gold at Tier 2, emerald at Tier 3). The channel colours are not drawn here; they show in the conduit's menu. Conduit-to-conduit arms have no plate.
  */
 public class FacadeRenderer implements BlockEntityRenderer<ConduitBundleBlockEntity, FacadeRenderer.FacadeState> {
     private static final BlockDisplayContext DISPLAY_CONTEXT = BlockDisplayContext.create();
@@ -34,8 +34,8 @@ public class FacadeRenderer implements BlockEntityRenderer<ConduitBundleBlockEnt
     private static final float PLATE_NEAR = 7.4f / 16, PLATE_FAR = 8.0f / 16, PLATE_HALF = 6.0f / 16;
     /** How far apart the strands are (their height), measured along the lane axis. */
     private static final float LANE_STEP = 1.5f / 16;
-    /** The frame of the plate (muted green at Tier 1, emerald at Tier 2, gold at Tier 3) and its dark face. */
-    private static final int PLATE_T1 = 0xFF3C4E43, PLATE_T2 = 0xFF24C88E, PLATE_T3 = 0xFFECBE46, PLATE_EDGE = 0xFF0D1210;
+    /** The frame of the plate (muted green at Tier 1, gold at Tier 2, emerald at Tier 3) and its dark face. */
+    private static final int PLATE_T1 = 0xFF3C4E43, PLATE_T2 = 0xFFECBE46, PLATE_T3 = 0xFF24C88E, PLATE_EDGE = 0xFF0D1210;
     /** Which conduit type each strand carries, top lane first. */
     private static final int[] LANE_TYPE = {ConduitType.ENERGY.ordinal(), ConduitType.ITEM.ordinal(), ConduitType.FLUID.ordinal()};
     private static final int WORD_OFF = 0xFF55665B;

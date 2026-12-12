@@ -205,7 +205,9 @@ public class SaveLoadGameTest {
                     be.pullNow(h.getLevel());
                 }))));
         cases.add(new Case("Infinite Lava Source", ModBlocks.LAVA_SPRING, List.of(
-                part(net.nexium.fluid.LavaSpringBlockEntity.class, "next bucket", be -> be.take(h.getLevel().getGameTime())))));
+                part(net.nexium.fluid.FluidSpringBlockEntity.class, "next bucket", be -> be.take(h.getLevel().getGameTime())))));
+        cases.add(new Case("Infinite Water Source", ModBlocks.WATER_SPRING, List.of(
+                part(net.nexium.fluid.FluidSpringBlockEntity.class, "next bucket", be -> be.take(h.getLevel().getGameTime())))));
 
         cases.add(new Case("Storage Connector", ModBlocks.STORAGE_CONNECTOR, List.of(
                 part(ConnectorBlockEntity.class, "priority", be -> be.setPriority(5)))));

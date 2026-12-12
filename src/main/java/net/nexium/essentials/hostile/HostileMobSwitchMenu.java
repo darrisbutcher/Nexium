@@ -65,6 +65,8 @@ public class HostileMobSwitchMenu extends AbstractContainerMenu {
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (id != BUTTON_TOGGLE || !(player instanceof ServerPlayer sp)) return false;
+        // Turned off in the settings: the switch does nothing, so its button does nothing either
+        if (net.nexium.essentials.assembler.TurnedOff.hostileSwitchOff()) return false;
         HostileMobSwitch setting = HostileMobSwitch.get(sp.level().getServer());
         setting.setBlocking(!setting.isBlocking());
         access.execute((level, pos) -> level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.6F, setting.isBlocking() ? 0.6F : 0.5F));

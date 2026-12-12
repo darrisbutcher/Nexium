@@ -58,6 +58,7 @@
         "anchor",
         "intake",
         "lava",
+        "water_source",
         "elevator",
         "temppad"
       ]
@@ -835,6 +836,7 @@
       ],
       "see": [
         "lava",
+        "water_source",
         "fluid_drawer"
       ]
     },
@@ -854,7 +856,28 @@
         "Lava Source"
       ],
       "see": [
-        "intake"
+        "intake",
+        "water_source"
+      ]
+    },
+    "water_source": {
+      "pages": [
+        "links.water_source"
+      ],
+      "icon": "nexium:water_spring",
+      "recipes": [
+        "water_source"
+      ],
+      "items": [
+        "nexium:water_spring"
+      ],
+      "aliases": [
+        "Infinite Water Source",
+        "Water Source"
+      ],
+      "see": [
+        "intake",
+        "lava"
       ]
     },
     "elevator": {
@@ -1726,7 +1749,6 @@
         "huge sponge",
         "giant sponge",
         "wet sponge",
-        "water",
         "soak"
       ],
       "see": [

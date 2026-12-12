@@ -98,12 +98,22 @@ public class XpFarmBlockEntity extends BlockEntity implements ExtendedMenuProvid
 
     // ---------------------------------------------------------------- working
 
+    /** Whether the settings turned the Experience Farm off at the Farm Assembler (see {@link net.nexium.essentials.assembler.TurnedOff}). */
+    public boolean isTurnedOff() {
+        return net.nexium.essentials.assembler.TurnedOff.isOff(net.nexium.essentials.assembler.AssemblyTarget.XP_FARM);
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, XpFarmBlockEntity farm) {
         if (farm.off) return;
         farm.work();
     }
 
     private void work() {
+        // Turned off in the settings: it keeps the experience it banked and makes no more
+        if (isTurnedOff()) {
+            working = false;
+            return;
+        }
         cell.topUp(energy);
         int before = comparatorSignal();
         boolean paused = isPaused();

@@ -155,16 +155,45 @@ public class FeaturesGameTest {
     }
 
     @GameTest
-    public void theLavaSourceGivesABucketEveryTwentyFiveSeconds(GameTestHelper h) {
+    public void theWaterSourceGivesWaterAndIsNeverUsedUp(GameTestHelper h) {
+        BlockPos pos = new BlockPos(2, 1, 2);
+        h.setBlock(pos, ModBlocks.FLUID_INTAKE);
+        h.setBlock(pos.west(), ModBlocks.WATER_SPRING);
+        h.assertTrue(h.getBlockEntity(pos.west(), net.nexium.fluid.FluidSpringBlockEntity.class).getType()
+                == net.nexium.registry.ModBlockEntities.WATER_SPRING, "the water source has its own block entity");
+        FluidIntakeBlockEntity be = h.getBlockEntity(pos, FluidIntakeBlockEntity.class);
+        be.pullNow(h.getLevel());
+        h.assertTrue(be.bufferAmount() == FluidConstants.BUCKET && be.bufferVariant().equals(FluidVariant.of(Fluids.WATER)),
+                "the water source gives a bucket of water");
+        h.assertTrue(h.getBlockState(pos.west()).is(ModBlocks.WATER_SPRING), "and is never used up");
+        for (int i = 0; i < 20; i++) be.pullNow(h.getLevel());
+        h.assertTrue(be.bufferAmount() == FluidConstants.BUCKET, "no more until its next bucket is ready");
+        // A lava filter leaves it alone, a water filter takes it (a new intake, beside a new source with its bucket ready)
+        h.setBlock(pos, Blocks.AIR);
+        h.setBlock(pos.west(), Blocks.AIR);
+        h.setBlock(pos, ModBlocks.FLUID_INTAKE);
+        h.setBlock(pos.west(), ModBlocks.WATER_SPRING);
+        be = h.getBlockEntity(pos, FluidIntakeBlockEntity.class);
+        be.setFilter(FluidVariant.of(Fluids.LAVA));
+        be.pullNow(h.getLevel());
+        h.assertTrue(be.bufferAmount() == 0, "an intake set to lava takes nothing from it");
+        be.setFilter(FluidVariant.of(Fluids.WATER));
+        be.pullNow(h.getLevel());
+        h.assertTrue(be.bufferAmount() == FluidConstants.BUCKET, "set to water, it takes its bucket");
+        h.succeed();
+    }
+
+    @GameTest
+    public void theSourcesGiveABucketEveryTenSeconds(GameTestHelper h) {
         BlockPos pos = new BlockPos(2, 1, 2);
         h.setBlock(pos, ModBlocks.LAVA_SPRING);
-        net.nexium.fluid.LavaSpringBlockEntity spring = h.getBlockEntity(pos, net.nexium.fluid.LavaSpringBlockEntity.class);
-        int every = net.nexium.fluid.LavaSpringBlockEntity.TICKS_PER_BUCKET;
-        h.assertValueEqual(every, 500, "a bucket every 25 seconds");
+        net.nexium.fluid.FluidSpringBlockEntity spring = h.getBlockEntity(pos, net.nexium.fluid.FluidSpringBlockEntity.class);
+        int every = net.nexium.fluid.FluidSpringBlockEntity.TICKS_PER_BUCKET;
+        h.assertValueEqual(every, 200, "a bucket every 10 seconds");
         long t = 100_000L;
         h.assertTrue(spring.take(t), "a new lava source has a bucket ready");
         h.assertFalse(spring.take(t + every - 1), "the next is not ready a tick early");
-        h.assertTrue(spring.take(t + every + 3), "it is ready 25 seconds later (an intake looks every 5 ticks)");
+        h.assertTrue(spring.take(t + every + 3), "it is ready 10 seconds later (an intake looks every 5 ticks)");
         h.assertFalse(spring.take(t + 2 * every - 1), "and the one after keeps to the beat, not to when it was taken");
         h.assertTrue(spring.take(t + 2 * every), "on time");
         h.assertTrue(spring.take(t + 20 * every), "left alone for a long while, it has one bucket");

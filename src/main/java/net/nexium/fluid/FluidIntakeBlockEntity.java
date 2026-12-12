@@ -26,8 +26,8 @@ import java.util.List;
 
 /**
  * Takes up to {@value #BUCKETS_PER_SECOND} buckets per second from the touching source blocks (optionally only one chosen fluid).
- * Infinite water sources (two or more neighbouring water sources) and the Infinite Lava Source are never used up (the Lava Source
- * gives one bucket every {@value LavaSpringBlockEntity#TICKS_PER_BUCKET} ticks); everything else is drained block by block.
+ * Infinite water sources (two or more neighbouring water sources) and the Infinite Lava and Water Sources are never used up (those
+ * give one bucket every {@value FluidSpringBlockEntity#TICKS_PER_BUCKET} ticks); everything else is drained block by block.
  */
 public class FluidIntakeBlockEntity extends BlockEntity {
     /** The buffer holds {@value #BUFFER_BUCKETS} buckets. */
@@ -62,6 +62,8 @@ public class FluidIntakeBlockEntity extends BlockEntity {
 
     public Storage<FluidVariant> getFluidStorage() { return exposed; }
     public long bufferAmount() { return buffer.amount; }
+    /** The fluid in the buffer (blank when it is empty). */
+    public FluidVariant bufferVariant() { return buffer.variant; }
     public FluidVariant filter() { return filter; }
 
     public void setFilter(FluidVariant value) {
@@ -101,11 +103,12 @@ public class FluidIntakeBlockEntity extends BlockEntity {
             BlockPos p = list.get((scanIndex + i) % list.size());
             BlockState s = level.getBlockState(p);
             FluidState fs = s.getFluidState();
-            boolean spring = s.getBlock() instanceof LavaSpringBlock;
-            LavaSpringBlockEntity springEntity = spring && level.getBlockEntity(p) instanceof LavaSpringBlockEntity e ? e : null;
+            FluidSpringBlock springBlock = s.getBlock() instanceof FluidSpringBlock b ? b : null;
+            boolean spring = springBlock != null;
+            FluidSpringBlockEntity springEntity = spring && level.getBlockEntity(p) instanceof FluidSpringBlockEntity e ? e : null;
             if (spring && (springEntity == null || !springEntity.ready(level.getGameTime()))) continue; // its next bucket is not ready
             if (!spring && (!fs.isSource() || !(s.getBlock() instanceof LiquidBlock))) continue;
-            FluidVariant variant = spring ? FluidVariant.of(Fluids.LAVA) : FluidVariant.of(fs.getType());
+            FluidVariant variant = spring ? FluidVariant.of(springBlock.fluid()) : FluidVariant.of(fs.getType());
             if (!filter.isBlank() && !filter.equals(variant)) continue;
             if (!buffer.isResourceBlank() && !buffer.getResource().equals(variant)) continue;
             if (springEntity != null) springEntity.take(level.getGameTime());

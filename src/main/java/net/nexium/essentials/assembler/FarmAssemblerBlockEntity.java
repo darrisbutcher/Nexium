@@ -102,9 +102,14 @@ public class FarmAssemblerBlockEntity extends BlockEntity {
         return -1;
     }
 
+    /** Whether it can work at all: not when the settings turned off everything it makes. */
+    private boolean usable() {
+        return !TurnedOff.isOff(target());
+    }
+
     /** How many of this stack it would take: what its requirement still needs, up to the stack's size. */
     public int room(ItemStack stack) {
-        if (stack.isEmpty()) return 0;
+        if (stack.isEmpty() || !usable()) return 0;
         List<Requirement> reqs = target().requirements();
         int i = indexOf(reqs, stack);
         if (i < 0) return 0;
@@ -113,6 +118,7 @@ public class FarmAssemblerBlockEntity extends BlockEntity {
 
     /** How many more of what this stack is the target still needs (not limited by the stack's own size), 0 if it is not a material. */
     private int stillNeeded(ItemStack stack) {
+        if (!usable()) return 0;
         List<Requirement> reqs = target().requirements();
         int i = indexOf(reqs, stack);
         return i < 0 ? 0 : Math.max(0, reqs.get(i).needed() - counts()[i]);
@@ -141,6 +147,7 @@ public class FarmAssemblerBlockEntity extends BlockEntity {
     }
 
     public boolean isComplete() {
+        if (!usable()) return false;
         List<Requirement> reqs = target().requirements();
         // A target with nothing asked for is one whose data is missing: it is never free
         if (reqs.isEmpty()) return false;
@@ -188,7 +195,7 @@ public class FarmAssemblerBlockEntity extends BlockEntity {
      */
     public int addFromNetwork() {
         StorageNetwork network = network();
-        if (network == null) return 0;
+        if (network == null || !usable()) return 0;
         int moved = 0;
         for (Map.Entry<ItemVariant, Long> entry : network.listItems().entrySet()) {
             ItemVariant variant = entry.getKey();

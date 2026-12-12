@@ -12,7 +12,8 @@ import java.util.Set;
  *
  * <p>Links are found, not written: wherever a topic's text names another topic (its title or one of its aliases, as a whole
  * word, in any letter case), that text becomes a link to it. Only the first mention of each topic in a topic links, so a
- * page doesn't turn into a sea of underlines.
+ * page doesn't turn into a sea of underlines. A name that does not link (the page's own topic, or one linked already) stays plain
+ * as a whole, so a shorter name inside it does not link instead: "Infinite Water Source" on its own page never links its "Water".
  */
 public final class CodexText {
     /** Words that link to a topic. */
@@ -42,7 +43,6 @@ public final class CodexText {
             if (i == 0 || !Character.isLetterOrDigit(line.charAt(i - 1))) {
                 for (Phrase p : sortedPhrases) {
                     int end = i + p.text().length();
-                    if (p.topic().equals(self) || linked.contains(p.topic())) continue;
                     if (end > line.length() || !line.regionMatches(true, i, p.text(), 0, p.text().length())) continue;
                     if (end < line.length() && Character.isLetterOrDigit(line.charAt(end))) continue;
                     hit = p;
@@ -51,6 +51,11 @@ public final class CodexText {
             }
             if (hit == null) {
                 plain.append(line.charAt(i++));
+                continue;
+            }
+            if (hit.topic().equals(self) || linked.contains(hit.topic())) {
+                plain.append(line, i, i + hit.text().length());
+                i += hit.text().length();
                 continue;
             }
             if (!plain.isEmpty()) {

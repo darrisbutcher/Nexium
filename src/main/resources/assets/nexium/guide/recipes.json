@@ -48,6 +48,7 @@
     "f_adv": {"type": "shapeless", "ingredients": ["nexium:basic_filter", "minecraft:comparator", "minecraft:gold_nugget"], "result": {"id": "nexium:advanced_filter"}},
     "intake": {"type": "shaped", "pattern": ["IBI", "IHI", "ICI"], "key": {"I": "minecraft:iron_nugget", "B": "minecraft:bucket", "H": "minecraft:hopper", "C": "minecraft:cauldron"}, "result": {"id": "nexium:fluid_intake"}},
     "lava": {"type": "shaped", "pattern": ["OLO", "LNL", "OLO"], "key": {"O": "minecraft:obsidian", "L": "minecraft:lava_bucket", "N": "minecraft:ender_eye"}, "result": {"id": "nexium:lava_spring"}},
+    "water_source": {"type": "shaped", "pattern": ["PWP", "WNW", "PWP"], "key": {"P": "minecraft:prismarine", "W": "minecraft:water_bucket", "N": "minecraft:ender_eye"}, "result": {"id": "nexium:water_spring"}},
     "aiot_merge": {"type": "shapeless", "ingredients": ["minecraft:copper_pickaxe", "minecraft:copper_axe", "minecraft:copper_shovel", "minecraft:copper_hoe", "minecraft:copper_sword"], "result": {"id": "nexium:copper_aiot"}, "note": "material"},
     "aiot_netherite": {"type": "smithing", "base": "nexium:diamond_aiot", "addition": "minecraft:netherite_block", "result": {"id": "nexium:netherite_aiot"}, "verify": "nexium:netherite_aiot_smithing"},
     "aiot_nexium": {"type": "smithing", "base": "nexium:netherite_aiot", "addition": "nexium:nexium_block", "result": {"id": "nexium:nexium_aiot"}, "verify": "nexium:nexium_aiot_smithing"},

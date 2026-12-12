@@ -31,6 +31,7 @@
     "large_sponge": 10,
     "wet_large_sponge": 10,
     "lava_spring": 5,
+    "water_spring": 5,
     "autocrafter": 5,
     "pattern_encoder": 5,
     "autocraft_monitor": 5,

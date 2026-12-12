@@ -278,6 +278,10 @@ A block that **turns hostile mob spawning off for the whole world**. Make it at 
   reinforcement zombies, endermites from an ender pearl, creakings). **Mob spawners and spawn eggs still work.**
 * A **redstone signal** on a switch follows too: power turns hostile spawning off, and losing the power turns it back on.
 * Breaking a switch leaves the setting as it was, so keep one to turn it back. It drops with any tool.
+* If the settings turn the **Hostile Mob Switch off** at the Farm Assembler (`assemblerDisabled`, see
+  [Farms: turning things off](farms.md#farm-assembler)), no switch keeps mobs away: they spawn as usual, the screen says
+  "Off in the settings: mobs spawn" and its button can't be pressed. What the switches were set to is kept, so turning it back on
+  in the settings brings it back as it was.
 
 ## Temppad
 

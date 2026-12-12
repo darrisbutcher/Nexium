@@ -90,7 +90,10 @@ public class XpFarmScreen extends AbstractContainerScreen<XpFarmMenu> {
         g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, PALETTE.text(), false);
         Component status;
         int colour = MUTED;
-        if (menu.paused()) {
+        if (menu.turnedOff()) {
+            status = Component.translatable("screen.nexium.turned_off");
+            colour = WARN;
+        } else if (menu.paused()) {
             status = Component.translatable("screen.nexium.xp_farm.paused");
         } else if (menu.full()) {
             status = Component.translatable("screen.nexium.xp_farm.full");

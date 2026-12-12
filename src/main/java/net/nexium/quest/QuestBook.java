@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.nexium.Nexium;
+import net.nexium.essentials.assembler.TurnedOff;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
@@ -79,6 +80,64 @@ public final class QuestBook {
     public static synchronized List<Chapter> chapters() {
         if (chapters == null) chapters = load();
         return chapters;
+    }
+
+    /** {@link #inPlay()} as last worked out, and for which {@link TurnedOff#version()}. */
+    private static volatile @Nullable List<Chapter> inPlay;
+    private static volatile int inPlayVersion = -1;
+
+    /**
+     * The book as it is played: the quests that ask for a farm (or the Hostile Mob Switch) the settings turned off at the Farm Assembler
+     * are left out, since nobody could make one (see {@link TurnedOff}), and a chapter with nothing left is left out too. A quest that
+     * needed a left-out quest needs what that quest needed instead, so the left-out quest counts as done once the quests it needed are,
+     * and the web neither gets stuck nor opens early. With nothing turned off this is {@link #chapters()}. The server checks the goals
+     * against it and the quest book draws it.
+     */
+    public static List<Chapter> inPlay() {
+        int version = TurnedOff.version();
+        List<Chapter> cached = inPlay;
+        if (cached != null && inPlayVersion == version) return cached;
+        List<Chapter> worked = inPlay(chapters(), q -> TurnedOff.questItemOff(q.item()));
+        inPlay = worked;
+        inPlayVersion = version;
+        return worked;
+    }
+
+    /** {@link #inPlay()} for any book and any test of which quests are left out (for the game tests). */
+    public static List<Chapter> inPlay(List<Chapter> book, java.util.function.Predicate<Quest> leftOut) {
+        java.util.Map<String, Quest> byKey = new java.util.LinkedHashMap<>();
+        java.util.Set<String> skipped = new java.util.HashSet<>();
+        for (Chapter c : book) {
+            for (Quest q : c.quests()) {
+                byKey.put(q.key(), q);
+                if (leftOut.test(q)) skipped.add(q.key());
+            }
+        }
+        if (skipped.isEmpty()) return book;
+        List<Chapter> out = new ArrayList<>();
+        for (Chapter c : book) {
+            List<Quest> kept = new ArrayList<>();
+            for (Quest q : c.quests()) {
+                if (skipped.contains(q.key())) continue;
+                java.util.Set<String> needs = new java.util.LinkedHashSet<>();
+                for (String need : q.needs()) bridge(need, byKey, skipped, needs, new java.util.HashSet<>());
+                kept.add(new Quest(q.chapter(), q.id(), List.copyOf(needs), q.goal(), q.item(), q.tag(), q.count()));
+            }
+            if (!kept.isEmpty()) out.add(new Chapter(c.id(), c.icon(), List.copyOf(kept)));
+        }
+        return List.copyOf(out);
+    }
+
+    /** Adds {@code need} to {@code needs}, or for a left-out quest, what it needs (and so on through left-out quests). */
+    private static void bridge(String need, java.util.Map<String, Quest> byKey, java.util.Set<String> skipped, java.util.Set<String> needs,
+                               java.util.Set<String> seen) {
+        if (!skipped.contains(need)) {
+            needs.add(need);
+            return;
+        }
+        if (!seen.add(need)) return; // a loop of needs (which the game test rules out)
+        Quest q = byKey.get(need);
+        if (q != null) for (String further : q.needs()) bridge(further, byKey, skipped, needs, seen);
     }
 
     public static Quest find(String key) {

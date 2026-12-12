@@ -144,6 +144,9 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
     /** Whether this is a data pack farm whose data pack is gone: it keeps what it holds and does nothing. */
     public boolean isMissing() { return missing; }
 
+    /** Whether the settings turned this kind of farm off at the Farm Assembler (see {@link net.nexium.essentials.assembler.TurnedOff}). */
+    public boolean isTurnedOff() { return net.nexium.essentials.assembler.TurnedOff.farmOff(kind(), farmId); }
+
     /** Whether the farm is waiting for Nexus Energy. */
     public boolean isUnpowered() { return unpowered; }
 
@@ -171,6 +174,8 @@ public class FarmBlockEntity extends BaseContainerBlockEntity implements Worldly
 
     private void work(ServerLevel level) {
         FarmKind kind = kind();
+        // Turned off in the settings: it keeps what it holds and does nothing
+        if (isTurnedOff()) return;
         cell.topUp(energy);
         missing = kind == FarmKind.CUSTOM && definition() == null;
         boolean wasFull = full;

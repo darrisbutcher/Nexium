@@ -112,7 +112,9 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
         g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXT, false);
         Component status;
         int colour = BLOCKED;
-        if (menu.paused()) {
+        if (menu.turnedOff()) {
+            status = Component.translatable("screen.nexium.turned_off");
+        } else if (menu.paused()) {
             status = Component.translatable("screen.nexium.farm_paused");
         } else if (menu.missing()) {
             status = Component.translatable("screen.nexium.farm_missing");
@@ -154,7 +156,7 @@ public class FarmScreen extends AbstractContainerScreen<FarmMenu> {
         g.fill(barX - 1, barY - 1, barX + barW + 1, barY + BAR_H + 1, SLOT_DARK);
         g.fill(barX, barY, barX + barW, barY + BAR_H, SLOT_FILL);
         int filled = Math.round(menu.progress() * barW);
-        if (filled > 0) g.fill(barX, barY, barX + filled, barY + BAR_H, menu.full() || menu.paused() || menu.unpowered() || menu.nothingPicked() || menu.missing() ? BLOCKED : WORKING);
+        if (filled > 0) g.fill(barX, barY, barX + filled, barY + BAR_H, menu.full() || menu.paused() || menu.unpowered() || menu.nothingPicked() || menu.missing() || menu.turnedOff() ? BLOCKED : WORKING);
     }
 
     @Override

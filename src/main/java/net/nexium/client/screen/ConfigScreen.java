@@ -84,6 +84,20 @@ public class ConfigScreen extends Screen {
         return new int[]{width - PAD - 5, thumbY + thumb / 2};
     }
 
+    /**
+     * The middle of a setting's button (a switch, or Edit for a list) on the current page, scrolling its row into view first; null if
+     * the page has no such setting or it has a number box instead (for tests, which click it).
+     */
+    public int[] controlCentre(String field) {
+        int index = page().stream().map(Entry::field).toList().indexOf(field);
+        if (index < 0 || rows.get(index).toggle == null) return null;
+        if (index < firstRow) firstRow = index;
+        if (index >= firstRow + visibleRows()) firstRow = index - visibleRows() + 1;
+        refresh();
+        Button b = rows.get(index).toggle;
+        return new int[]{b.getX() + b.getWidth() / 2, b.getY() + b.getHeight() / 2};
+    }
+
     /** The settings on the current page, in order. */
     public List<Entry> page() {
         return rows.stream().map(r -> r.entry).toList();
@@ -140,7 +154,10 @@ public class ConfigScreen extends Screen {
         NexusConfig config = NexusConfig.get();
         for (Entry entry : ConfigSchema.in(group)) {
             Row row = new Row(entry);
-            if (entry.isBlockList()) {
+            if (entry.isAssemblerList()) {
+                row.toggle = addRenderableWidget(Button.builder(Component.empty(), b -> minecraft.gui.setScreen(new AssemblerListScreen(this, entry)))
+                        .bounds(0, 0, CONTROL, 18).build());
+            } else if (entry.isBlockList()) {
                 row.toggle = addRenderableWidget(Button.builder(Component.empty(), b -> minecraft.gui.setScreen(new BlockListScreen(this, entry)))
                         .bounds(0, 0, CONTROL, 18).build());
             } else if (entry.isSwitch()) {
@@ -203,7 +220,8 @@ public class ConfigScreen extends Screen {
             if (row.toggle != null) {
                 row.toggle.setPosition(controlX, y);
                 row.toggle.visible = shown;
-                if (e.isBlockList()) row.toggle.setMessage(Component.translatable("screen.nexium.config.edit", e.getList(config).size()));
+                if (e.isAssemblerList()) row.toggle.setMessage(Component.translatable("screen.nexium.config.edit_off", e.getList(config).size()));
+                else if (e.isBlockList()) row.toggle.setMessage(Component.translatable("screen.nexium.config.edit", e.getList(config).size()));
                 else row.toggle.setMessage(Component.translatable(e.getBoolean(config) ? "screen.nexium.config.on" : "screen.nexium.config.off"));
             }
             if (row.box != null) {
@@ -343,7 +361,7 @@ public class ConfigScreen extends Screen {
         lines.add(Component.translatable(e.tipKey()));
         NexusConfig defaults = new NexusConfig();
         Component applies = Component.translatable(e.clientSide() ? "screen.nexium.config.client" : "screen.nexium.config.server");
-        if (e.isBlockList()) {
+        if (e.isList()) {
             int count = e.getList(defaults).size();
             lines.add(Component.translatable("screen.nexium.config.default", count == 0 ? Component.translatable("screen.nexium.config.empty")
                     : Component.translatable("screen.nexium.config.entries", count)).withStyle(net.minecraft.ChatFormatting.GRAY));

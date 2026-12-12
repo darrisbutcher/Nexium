@@ -43,16 +43,20 @@ public class QuestScreen extends Screen {
     private boolean dragging;
     private Map<Quest, Spot> spots = Map.of();
     private final List<Button> chapterButtons = new ArrayList<>();
+    /** The book as played (see {@link QuestBook#inPlay()}): it changes when the server's settings turn a farm off or on. */
+    private List<Chapter> book = QuestBook.inPlay();
 
     public QuestScreen(QuestStatePayload data) {
         super(Component.translatable("screen.nexium.quests"));
-        chapter = Mth.clamp(lastChapter, 0, Math.max(0, QuestBook.chapters().size() - 1));
+        chapter = Mth.clamp(lastChapter, 0, Math.max(0, book.size() - 1));
         update(data);
     }
 
     public void update(QuestStatePayload data) {
         state.clear();
         for (QuestStatePayload.Entry e : data.entries()) state.put(e.key(), e);
+        // The server turned a farm off or on since the screen was laid out: lay it out again for the book as it is now
+        if (minecraft != null && QuestBook.inPlay() != book) rebuildWidgets();
         refresh();
     }
 
@@ -63,10 +67,10 @@ public class QuestScreen extends Screen {
     }
 
     public void showChapter(int index) {
-        if (index < 0 || index >= QuestBook.chapters().size()) return;
+        if (index < 0 || index >= book.size()) return;
         chapter = index;
         lastChapter = index;
-        spots = QuestBook.layout(QuestBook.chapters().get(index));
+        spots = QuestBook.layout(book.get(index));
         focus();
         scrollSideTo(index);
         refresh();
@@ -74,8 +78,8 @@ public class QuestScreen extends Screen {
 
     /** Moves the map to where the player is in the chapter: the first quest that is open and not done (or the first not done, or the first). */
     private void focus() {
-        if (QuestBook.chapters().isEmpty()) return;
-        List<Quest> quests = QuestBook.chapters().get(chapter).quests();
+        if (book.isEmpty()) return;
+        List<Quest> quests = book.get(chapter).quests();
         Quest at = quests.stream().filter(q -> !done(q) && !locked(q)).findFirst()
                 .orElse(quests.stream().filter(q -> !done(q)).findFirst().orElse(quests.isEmpty() ? null : quests.getFirst()));
         panX = panY = 0;
@@ -150,7 +154,9 @@ public class QuestScreen extends Screen {
         left = (width - panelW) / 2;
         top = Math.max(4, (height - panelH) / 2);
         chapterButtons.clear();
-        List<Chapter> chapters = QuestBook.chapters();
+        book = QuestBook.inPlay();
+        List<Chapter> chapters = book;
+        chapter = Mth.clamp(chapter, 0, Math.max(0, chapters.size() - 1));
         // The chapter list scrolls when there are more chapters than fit beside the map
         sideRows = Math.max(1, (panelH - 34 - 24) / 22);
         for (int i = 0; i < chapters.size(); i++) {
@@ -223,7 +229,7 @@ public class QuestScreen extends Screen {
     }
 
     private void refresh() {
-        List<Chapter> chapters = QuestBook.chapters();
+        List<Chapter> chapters = book;
         for (int i = 0; i < chapterButtons.size() && i < chapters.size(); i++) {
             Chapter c = chapters.get(i);
             long done = c.quests().stream().filter(this::done).count();
@@ -331,7 +337,7 @@ public class QuestScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         g.text(font, title.copy().withStyle(ChatFormatting.BOLD), left + PAD, top + 10, GOLD, false);
-        List<Chapter> chapters = QuestBook.chapters();
+        List<Chapter> chapters = book;
         if (chapters.isEmpty()) return;
         for (int i = sideScroll; i < chapters.size() && i < sideScroll + sideRows; i++) g.item(new ItemStack(chapters.get(i).icon()), left + PAD + SIDE - 18, top + 32 + (i - sideScroll) * 22);
 
