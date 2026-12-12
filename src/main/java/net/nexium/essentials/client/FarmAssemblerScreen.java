@@ -201,10 +201,11 @@ public class FarmAssemblerScreen extends AbstractContainerScreen<FarmAssemblerMe
             g.text(font, line, lx + 4, y, MUTED, false);
             y += 10;
         }
-        int ry = topPos + HEADER_Y + 4;
-        for (var line : font.split(Component.translatable("screen.nexium.assembler.all_off2"), RIGHT_W)) {
-            g.text(font, line, leftPos + RIGHT_X, ry, DIM, false);
-            ry += 10;
+        // What to do about it, under that in the same box (the right side keeps clear of the output slot)
+        y += 6;
+        for (var line : font.split(Component.translatable("screen.nexium.assembler.all_off2"), LIST_W - 8)) {
+            g.text(font, line, lx + 4, y, DIM, false);
+            y += 10;
         }
     }
 

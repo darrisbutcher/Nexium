@@ -124,6 +124,12 @@ class GuideDataTest {
         assertEquals(List.of(new CodexText.Segment("Every AIOT has a tool menu.", null)), again, "only the first mention on a page links");
         assertEquals(List.of(new CodexText.Segment("AIOTs and AIOT", null)),
                 CodexText.links("AIOTs and AIOT", phrases, new HashSet<>(), "aiot"), "a topic never links to itself");
+        List<CodexText.Phrase> water = CodexText.sort(List.of(new CodexText.Phrase("Infinite Water Source", "spring"),
+                new CodexText.Phrase("water", "sponges"), new CodexText.Phrase("Fluid Intake", "intake")));
+        assertEquals(List.of(new CodexText.Segment("The Infinite Water Source: put it by a ", null), new CodexText.Segment("Fluid Intake", "intake"),
+                        new CodexText.Segment(" for ", null), new CodexText.Segment("water", "sponges")),
+                CodexText.links("The Infinite Water Source: put it by a Fluid Intake for water", water, new HashSet<>(), "spring"),
+                "a page's own name stays plain as a whole: the word inside it does not link to another topic");
         assertEquals(List.of(new CodexText.Segment("RAIOT", null)), CodexText.links("RAIOT", phrases, new HashSet<>(), "x"),
                 "only whole words link");
     }
