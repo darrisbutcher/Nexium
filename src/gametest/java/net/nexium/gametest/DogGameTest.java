@@ -45,7 +45,7 @@ public class DogGameTest {
 
     @GameTest(maxTicks = 40)
     public void nothingInTheWorldKillsTheDog(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         DogEntity dog = dog(h, new BlockPos(2, 2, 2), player);
         ServerLevel level = h.getLevel();
         Zombie zombie = new Zombie(net.minecraft.world.entity.EntityTypes.ZOMBIE, level);
@@ -81,7 +81,7 @@ public class DogGameTest {
     @GameTest(maxTicks = 120)
     public void aCreeperNearTheDogCannotBlowUp(GameTestHelper h) {
         net.minecraft.world.Difficulty before = notPeaceful(h);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         DogEntity dog = dog(h, new BlockPos(3, 2, 3), player);
         dog.setNoAi(true);
         Creeper creeper = net.minecraft.world.entity.EntityTypes.CREEPER.create(h.getLevel(), EntitySpawnReason.COMMAND);
@@ -118,7 +118,7 @@ public class DogGameTest {
 
     @GameTest(maxTicks = 20)
     public void theEggLetsOutATameGreenCollaredZoe(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         ItemStack egg = ModDogs.zoeEgg();
         CapturedMob captured = egg.get(ModComponents.CAPTURED_MOB);
         h.assertTrue(captured != null && captured.type() == ModDogs.DOG, "the egg holds a dog");
@@ -155,7 +155,7 @@ public class DogGameTest {
 
     @GameTest(maxTicks = 40)
     public void zoeBitesOneAndAHalfTimesAsHardAsAWolf(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         net.minecraft.world.entity.animal.wolf.Wolf wolf = net.minecraft.world.entity.EntityTypes.WOLF.create(h.getLevel(), EntitySpawnReason.COMMAND);
         double wolfDamage = wolf.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
         DogEntity dog = dog(h, new BlockPos(2, 2, 2), player);
@@ -188,7 +188,7 @@ public class DogGameTest {
 
     @GameTest(maxTicks = 40)
     public void theDogWearsWolfArmorAndNexiumDogArmor(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         DogEntity dog = dog(h, new BlockPos(2, 2, 2), player);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WOLF_ARMOR));
         dog.interact(player, InteractionHand.MAIN_HAND, dog.position());

@@ -57,7 +57,7 @@ public class BackpackGameTest {
     private static final int TORCH_SLOT = BackpackModules.SLOTS;
 
     private static ServerPlayer player(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
         ExtraSlots.of(player).clearContent();

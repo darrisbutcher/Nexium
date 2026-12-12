@@ -168,7 +168,7 @@ public class AiotGameTest {
     }
 
     private static ServerPlayer playerHolding(GameTestHelper h, ItemStack stack) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         return player;

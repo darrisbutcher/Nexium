@@ -200,7 +200,7 @@ public class FarmOutputsGameTest {
         h.assertValueEqual(gen.energy().stored(), full, "no power used");
         h.assertValueEqual(gen.progress(), 0, "no progress");
         h.assertTrue(gen.isNothingPicked() && !gen.isUnpowered(), "it says nothing is picked");
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         h.assertTrue(new FarmMenu(1, player.getInventory(), gen).nothingPicked(), "and so does its menu");
         gen.energy().set(0);
         tick(h, gen, 5);
@@ -368,7 +368,7 @@ public class FarmOutputsGameTest {
     @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 20)
     public void theMenuButtonsPickAndDropOutputs(GameTestHelper h) {
         FarmBlockEntity gen = farm(h, FarmKind.GENERATOR);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         FarmMenu menu = new FarmMenu(1, player.getInventory(), gen);
         h.assertTrue(menu.isPicked(0) && !menu.isPicked(7) && menu.pickedCount() == 1, "the menu starts on cobblestone");
         h.assertTrue(menu.clickMenuButton(player, FarmMenu.BTN_PICK + 7), "a click picks dirt");

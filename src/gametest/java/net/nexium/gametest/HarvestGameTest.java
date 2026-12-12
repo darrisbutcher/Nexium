@@ -27,7 +27,7 @@ public class HarvestGameTest {
 
     @SuppressWarnings("removal")
     private static ServerPlayer player(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         player.setPos(Vec3.atCenterOf(h.absolutePos(AT.above(2))));
         return player;

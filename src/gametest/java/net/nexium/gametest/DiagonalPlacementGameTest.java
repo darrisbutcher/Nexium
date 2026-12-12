@@ -30,7 +30,7 @@ public class DiagonalPlacementGameTest {
     private static final BlockPos P = new BlockPos(3, 2, 3);
 
     private static ServerPlayer player(GameTestHelper h, ItemStack held) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
         player.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 2, 6))));

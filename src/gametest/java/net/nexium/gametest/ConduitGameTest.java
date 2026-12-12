@@ -21,7 +21,7 @@ public class ConduitGameTest {
         BlockPos pos = new BlockPos(1, 1, 1);
         h.setBlock(pos, ModBlocks.CONDUIT_BUNDLE);
         h.getBlockEntity(pos, ConduitBundleBlockEntity.class).addConduit(ConduitType.ITEM, 1);
-        var player = h.makeMockServerPlayerInLevel();
+        var player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         BlockPos abs = h.absolutePos(pos);
         var state = h.getLevel().getBlockState(abs);

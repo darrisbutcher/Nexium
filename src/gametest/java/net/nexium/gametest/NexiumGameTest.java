@@ -75,7 +75,7 @@ public class NexiumGameTest {
     }
 
     private static ServerPlayer playerHolding(GameTestHelper h, ItemStack stack) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         return player;
@@ -198,7 +198,7 @@ public class NexiumGameTest {
     /** At a real smithing table: piece + ingot with the template slot empty gives the Nexium piece, and a template in the slot gives nothing. */
     @GameTest
     public void theSmithingTableUpgradesWithTheTemplateSlotEmpty(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         SmithingMenu menu = new SmithingMenu(0, player.getInventory(), ContainerLevelAccess.create(h.getLevel(), h.absolutePos(new BlockPos(0, 1, 0))));
         menu.getSlot(SmithingMenu.BASE_SLOT).set(new ItemStack(Items.NETHERITE_PICKAXE));
         menu.getSlot(SmithingMenu.ADDITIONAL_SLOT).set(new ItemStack(ModItems.NEXIUM_INGOT));

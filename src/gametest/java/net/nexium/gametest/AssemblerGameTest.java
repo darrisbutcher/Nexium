@@ -365,7 +365,7 @@ public class AssemblerGameTest {
     @GameTest(environment = EssentialsEnvironment.ID)
     public void theMenuButtonTakesFromTheNetworkAndKnowsWhetherItIsLinked(GameTestHelper h) {
         FarmAssemblerBlockEntity a = assembler(h);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         net.nexium.essentials.assembler.FarmAssemblerMenu menu = new net.nexium.essentials.assembler.FarmAssemblerMenu(5, player.getInventory(), a);
         h.assertFalse(menu.linked(), "alone, it says it is not linked");
         var chest = networkedChest(h);
@@ -481,7 +481,7 @@ public class AssemblerGameTest {
     @GameTest(environment = EssentialsEnvironment.ID)
     public void addFromInventoryAndSwitchingMoveTheRightThings(GameTestHelper h) {
         FarmAssemblerBlockEntity a = assembler(h);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         player.getInventory().setItem(0, new ItemStack(Items.VILLAGER_SPAWN_EGG, 20));
         player.getInventory().setItem(1, new ItemStack(Items.TORCH, 64));
@@ -676,7 +676,7 @@ public class AssemblerGameTest {
     @GameTest(environment = EssentialsEnvironment.ID)
     public void switchingTargetGivesTheFluidBackToTheNetwork(GameTestHelper h) {
         FarmAssemblerBlockEntity a = assembler(h);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         var drawer = networkedFluid(h, net.minecraft.world.level.material.Fluids.WATER, 10 * BUCKET);
         a.select(AssemblyTarget.SUGAR_CANE, null);
@@ -692,7 +692,7 @@ public class AssemblerGameTest {
     @GameTest(environment = EssentialsEnvironment.ID)
     public void whatTheNetworkCannotTakeBackComesAsFilledBuckets(GameTestHelper h) {
         FarmAssemblerBlockEntity a = assembler(h);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         var drawer = networkedFluid(h, net.minecraft.world.level.material.Fluids.WATER, 32 * BUCKET); // a Fluid Drawer holds 32 buckets
         a.select(AssemblyTarget.SUGAR_CANE, null);
@@ -751,7 +751,7 @@ public class AssemblerGameTest {
     @GameTest(environment = EssentialsEnvironment.ID)
     public void theMenuCountsFluidAsBuckets(GameTestHelper h) {
         FarmAssemblerBlockEntity a = assembler(h);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         net.nexium.essentials.assembler.FarmAssemblerMenu menu = new net.nexium.essentials.assembler.FarmAssemblerMenu(5, player.getInventory(), a);
         networkedFluid(h, net.minecraft.world.level.material.Fluids.WATER, 10 * BUCKET);
         a.select(AssemblyTarget.SUGAR_CANE, null);

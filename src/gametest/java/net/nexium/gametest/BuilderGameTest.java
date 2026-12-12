@@ -52,7 +52,7 @@ public class BuilderGameTest {
     /** A survival player standing out of the way, holding a builder, with an empty inventory otherwise. */
     @SuppressWarnings("removal")
     private static ServerPlayer builder(GameTestHelper h, BuilderTier tier) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
         BlockPos stand = h.absolutePos(new BlockPos(6, 1, 6));

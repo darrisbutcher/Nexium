@@ -271,7 +271,7 @@ public class FarmDataGameTest {
     @GameTest(environment = EssentialsEnvironment.ID)
     public void theAssemblerBuildsADataPackFarm(GameTestHelper h) {
         FarmAssemblerBlockEntity a = assembler(h);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         FarmAssemblerMenu menu = new FarmAssemblerMenu(1, player.getInventory(), a);
         Buildable ruby = ruby();
@@ -326,7 +326,7 @@ public class FarmDataGameTest {
     @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 40)
     public void whatAnAssemblerHeldForAGoneFarmIsNotLostWhenItBuildsSomethingElse(GameTestHelper h) {
         FarmAssemblerBlockEntity a = assembler(h);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         a.select(ruby(), null);
         a.accept(new ItemStack(Items.REDSTONE_BLOCK, 3));
@@ -380,7 +380,7 @@ public class FarmDataGameTest {
     @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 40)
     public void theScreenOfADataPackFarmReadsItsFile(GameTestHelper h) {
         FarmBlockEntity farm = placed(h, FARM, RUBY);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         FarmMenu menu = new FarmMenu(1, player.getInventory(), farm);
         h.assertTrue(RUBY.equals(menu.farmId()), "its menu knows which farm it is");
         h.assertValueEqual(menu.shownEnergyPerTick(), net.nexium.energy.MachineEnergy.shown(7), "and what it uses, as the screen shows it");
@@ -427,7 +427,7 @@ public class FarmDataGameTest {
         FarmBlockEntity farm = placed(h, FARM, RUBY);
         tick(h, farm, 80);
         h.assertValueEqual(count(farm, Items.REDSTONE), 6, "it made some");
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         farm.energy().set(1_000_000L);
         with(Map.of(), () -> {
             long stored = farm.energy().stored();

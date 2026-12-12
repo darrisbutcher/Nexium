@@ -237,7 +237,7 @@ public class AutocraftGameTest {
         BlockPos at = new BlockPos(1, 1, 1);
         h.setBlock(at, ModBlocks.PATTERN_ENCODER);
         PatternEncoderBlockEntity be = h.getBlockEntity(at, PatternEncoderBlockEntity.class);
-        var player = h.makeMockServerPlayerInLevel();
+        var player = TestPlayers.inLevel(h);
         PatternEncoderMenu menu = new PatternEncoderMenu(1, player.getInventory(), be);
         // Crafting mode: the sticks recipe is laid out and its result follows
         h.assertTrue(menu.fillFrom(recipe(h, "stick")), "a crafting recipe fills the grid");
@@ -260,7 +260,7 @@ public class AutocraftGameTest {
 
     @GameTest
     public void sneakingWithAPatternWipesIt(GameTestHelper h) {
-        var player = h.makeMockServerPlayerInLevel();
+        var player = TestPlayers.inLevel(h);
         ItemStack encoded = patternItem(planksFromLog());
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, encoded);
         // Standing: nothing happens
@@ -281,7 +281,7 @@ public class AutocraftGameTest {
         BlockPos at = new BlockPos(1, 1, 1);
         h.setBlock(at, ModBlocks.PATTERN_ENCODER);
         PatternEncoderBlockEntity be = h.getBlockEntity(at, PatternEncoderBlockEntity.class);
-        var player = h.makeMockServerPlayerInLevel();
+        var player = TestPlayers.inLevel(h);
         PatternEncoderMenu menu = new PatternEncoderMenu(1, player.getInventory(), be);
         be.slots().setItem(PatternEncoderBlockEntity.BLANK, new ItemStack(ModItems.BLANK_PATTERN, 2));
         h.assertTrue(!menu.encode(), "an empty recipe cannot be encoded");
@@ -369,7 +369,7 @@ public class AutocraftGameTest {
         BlockPos at = new BlockPos(1, 1, 1);
         h.setBlock(at, ModBlocks.PATTERN_ENCODER);
         PatternEncoderBlockEntity be = h.getBlockEntity(at, PatternEncoderBlockEntity.class);
-        var player = h.makeMockServerPlayerInLevel();
+        var player = TestPlayers.inLevel(h);
         PatternEncoderMenu menu = new PatternEncoderMenu(1, player.getInventory(), be);
         be.slots().setItem(PatternEncoderBlockEntity.BLANK, new ItemStack(ModItems.BLANK_PATTERN, 2));
         be.slots().setItem(0, new ItemStack(Items.OAK_PLANKS));

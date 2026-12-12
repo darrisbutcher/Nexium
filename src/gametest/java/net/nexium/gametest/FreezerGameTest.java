@@ -129,7 +129,7 @@ public class FreezerGameTest {
     @SuppressWarnings("removal")
     public void aWaterBucketFillsTheTank(GameTestHelper h) {
         FreezerBlockEntity f = freezer(h);
-        net.minecraft.server.level.ServerPlayer player = h.makeMockServerPlayerInLevel();
+        net.minecraft.server.level.ServerPlayer player = TestPlayers.inLevel(h);
         player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
         BlockPos abs = h.absolutePos(POS);
@@ -145,7 +145,7 @@ public class FreezerGameTest {
     @SuppressWarnings("removal")
     public void aCauldronOfWaterWashesTheDyeOff(GameTestHelper h) {
         h.setBlock(POS, Blocks.WATER_CAULDRON.defaultBlockState().setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3));
-        net.minecraft.server.level.ServerPlayer player = h.makeMockServerPlayerInLevel();
+        net.minecraft.server.level.ServerPlayer player = TestPlayers.inLevel(h);
         player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         ItemStack dyed = new ItemStack(ModBlocks.FREEZER);
         dyed.set(DataComponents.DYED_COLOR, new DyedItemColor(0xB02E26));

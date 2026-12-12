@@ -104,7 +104,7 @@ public class FilterTagsGameTest {
 
     @GameTest(maxTicks = 40)
     public void theMenuKeepsOnlyRealTagsOnceEachUpToTheLimit(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         ItemStack filter = new ItemStack(ModItems.ADVANCED_FILTER);
         player.setItemInHand(InteractionHand.MAIN_HAND, filter);
         FilterMenu menu = new FilterMenu(1, player.getInventory(), InteractionHand.MAIN_HAND.ordinal());
@@ -138,7 +138,7 @@ public class FilterTagsGameTest {
     /** A filter sitting in a block's filter slot is edited in place: the same stack, saved and announced, with a hidden slot carrying it. */
     @GameTest(maxTicks = 40)
     public void aFilterInABlockSlotIsEditedInPlace(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         net.minecraft.world.SimpleContainer slot = new net.minecraft.world.SimpleContainer(1);
         slot.setItem(0, new ItemStack(ModItems.ADVANCED_FILTER));
         int[] changes = {0};

@@ -30,7 +30,7 @@ import net.nexium.registry.ModItems;
 /** Nexium armor's bonuses: what each gives, the full-set rule and the armor menu's switches. */
 public class ArmorGameTest {
     private static ServerPlayer wearing(GameTestHelper h, boolean fullSet) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.NEXIUM_HELMET));

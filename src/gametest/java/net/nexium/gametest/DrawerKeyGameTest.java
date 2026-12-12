@@ -59,7 +59,7 @@ public class DrawerKeyGameTest {
     public void aKeyLocksAnItemDrawerAndUnlocksItAndIsNeverUsedUp(GameTestHelper h) {
         h.setBlock(POS, ModBlocks.DRAWERS.get(DrawerWood.OAK)[0]);
         DrawerBlockEntity be = h.getBlockEntity(POS, DrawerBlockEntity.class);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         ItemStack key = new ItemStack(ModItems.DRAWER_KEY, 3);
         insert(be.slot(0), Items.DIAMOND, 10);
 
@@ -87,7 +87,7 @@ public class DrawerKeyGameTest {
     public void aSneakingPlayersKeyStillWorksThroughTheItem(GameTestHelper h) {
         h.setBlock(POS, ModBlocks.DRAWERS.get(DrawerWood.OAK)[0]);
         DrawerBlockEntity be = h.getBlockEntity(POS, DrawerBlockEntity.class);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         ItemStack key = new ItemStack(ModItems.DRAWER_KEY);
         BlockPos abs = h.absolutePos(POS);
         UseOnContext context = new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false));
@@ -105,7 +105,7 @@ public class DrawerKeyGameTest {
 
     @GameTest
     public void aKeyLocksCompactingAndFluidDrawersToo(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         h.setBlock(POS, ModBlocks.COMPACTING_DRAWER);
         CompactingDrawerBlockEntity compacting = h.getBlockEntity(POS, CompactingDrawerBlockEntity.class);
         h.assertTrue(click(h, player, POS, new ItemStack(ModItems.DRAWER_KEY), Direction.UP).consumesAction(), "the key on a compacting drawer");

@@ -92,7 +92,7 @@ public class AssemblerTurnedOffGameTest {
     public void anAssemblerWorkingOnATurnedOffFarmKeepsWhatItHeldForThePlayer(GameTestHelper h) {
         h.setBlock(POS, ModBlocks.FARM_ASSEMBLER);
         FarmAssemblerBlockEntity assembler = h.getBlockEntity(POS, FarmAssemblerBlockEntity.class);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.getInventory().clearContent();
         assembler.select(AssemblyTarget.GEM, player);
         h.assertValueEqual(assembler.accept(new ItemStack(Items.DIAMOND_BLOCK, 4)), 4, "the Gem Farm takes its diamond blocks");
@@ -111,7 +111,7 @@ public class AssemblerTurnedOffGameTest {
     public void withEverythingTurnedOffNothingCanBeMade(GameTestHelper h) {
         h.setBlock(POS, ModBlocks.FARM_ASSEMBLER);
         FarmAssemblerBlockEntity assembler = h.getBlockEntity(POS, FarmAssemblerBlockEntity.class);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         withOff(h, everything(), () -> {
             h.assertTrue(Buildable.all().isEmpty(), "the list is empty");
             h.assertValueEqual(Buildable.byIndex(3), AssemblyTarget.IRON_FARM, "a place still names something, which is turned off too");
@@ -127,7 +127,7 @@ public class AssemblerTurnedOffGameTest {
     public void aPlacedFarmThatIsTurnedOffDoesNothingAndSaysSo(GameTestHelper h) {
         h.setBlock(POS, ModBlocks.FARMS.get(FarmKind.SUGAR_CANE));
         FarmBlockEntity farm = h.getBlockEntity(POS, FarmBlockEntity.class);
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         farm.energy().set(farm.energy().capacity());
         long full = farm.energy().stored();
         withOff(h, List.of("sugar_cane"), () -> {
@@ -155,7 +155,7 @@ public class AssemblerTurnedOffGameTest {
 
     @GameTest
     public void theIronAndExperienceFarmsStopWhenTurnedOff(GameTestHelper h) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         h.setBlock(POS, ModBlocks.IRON_FARM);
         IronFarmBlockEntity iron = h.getBlockEntity(POS, IronFarmBlockEntity.class);
         BlockPos at = POS.east(2);
@@ -225,7 +225,7 @@ public class AssemblerTurnedOffGameTest {
             List<Chapter> book = QuestBook.inPlay();
             h.assertTrue(book.stream().noneMatch(c -> c.quests().isEmpty()), "a chapter with nothing left is left out");
             h.assertTrue(QuestBook.problems(book).isEmpty(), "the web is sound: " + QuestBook.problems(book));
-            ServerPlayer player = h.makeMockServerPlayerInLevel();
+            ServerPlayer player = TestPlayers.inLevel(h);
             player.getInventory().clearContent();
             for (Chapter c : book) for (Quest q : c.quests()) player.awardStat(q.goal() == QuestBook.Goal.GET
                     ? net.minecraft.stats.Stats.ITEM_CRAFTED.get(q.item()) : net.minecraft.stats.Stats.ITEM_USED.get(q.item()), q.count());

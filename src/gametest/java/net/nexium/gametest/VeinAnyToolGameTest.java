@@ -16,7 +16,7 @@ import net.nexium.essentials.config.NexusConfig;
 /** Vein mining with the Vein Mine key held works with any tool or an empty hand, and the blacklist setting keeps blocks out of it. */
 public class VeinAnyToolGameTest {
     private static ServerPlayer miner(GameTestHelper h, ItemStack tool, boolean keyHeld) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
         player.setItemInHand(InteractionHand.MAIN_HAND, tool);

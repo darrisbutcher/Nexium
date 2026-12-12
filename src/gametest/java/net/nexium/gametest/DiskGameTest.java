@@ -212,7 +212,7 @@ public class DiskGameTest {
     @GameTest
     public void anEmptyDiskComesApart(GameTestHelper h) {
         @SuppressWarnings("removal")
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
         player.setShiftKeyDown(true);
@@ -235,7 +235,7 @@ public class DiskGameTest {
     @GameTest
     public void connectorsAndConduitsConnectToTheDrive(GameTestHelper h) {
         @SuppressWarnings("removal")
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.inLevel(h);
         player.setGameMode(GameType.CREATIVE);
         drive(h, DRIVE);
         BlockPos connector = DRIVE.east(), conduit = DRIVE.west();
