@@ -22,7 +22,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          # The open-source cache, built on actions/cache. The default ("enhanced") is a closed-source library
+          # under Gradle's Terms of Use.
+          cache-provider: basic
       # On a pull request: compiles the mod, runs the unit tests and the in-game tests (src/gametest) on a headless server
       - name: Build and test
         if: github.event_name == 'pull_request'
@@ -32,7 +36,7 @@ jobs:
       - name: Build the jar
         if: github.event_name == 'push'
         run: ./gradlew build -x test -x runGameTest --no-daemon
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: nexium
           path: build/libs/*.jar
@@ -66,7 +70,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          # The open-source cache, built on actions/cache. The default ("enhanced") is a closed-source library
+          # under Gradle's Terms of Use.
+          cache-provider: basic
       - name: Install a virtual display and software OpenGL and Vulkan
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libegl1 libegl-mesa0 mesa-vulkan-drivers libvulkan1
       - name: Run the client tests
@@ -84,7 +92,7 @@ jobs:
             echo "::warning::The client tests did not draw with OpenGL, so they fell back to Vulkan (lavapipe)"
       - name: Keep the screenshots and logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: client-test-screenshots-${{ matrix.shard }}
           # hs_err_pid*.log is the JVM's report when the game crashes in native code (the graphics driver, for
@@ -122,7 +130,7 @@ jobs:
             echo "new=true" >> "$GITHUB_OUTPUT"
           fi
       # The jar the build job made and tested
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: steps.version.outputs.new == 'true'
         with:
           name: nexium
