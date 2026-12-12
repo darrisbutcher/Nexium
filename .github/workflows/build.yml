@@ -44,9 +44,10 @@ jobs:
     # grid, the trinket and wings slots, the magnet on the Key Binds screen, and barrels keeping their items through
     # save and quit. Their screenshots are kept as an artifact.
     # There is no GPU, so Mesa's software drivers draw everything. The game's display is the Xvfb started below:
-    # build.gradle stops Loom from opening one of its own, as it otherwise does wherever CI is set. This Xvfb starts
-    # without GLX, so SDL opens the window through EGL (libegl-mesa0) and the game draws with OpenGL on llvmpipe.
-    # (Loom's display had GLX, and there the game got no OpenGL window: "Couldn't find matching GLX visual".)
+    # build.gradle stops Loom from opening one of its own, as it otherwise does wherever CI is set.
+    # SDL_VIDEO_FORCE_EGL=1 makes SDL open the game's window through EGL (libegl-mesa0), and the game draws with OpenGL
+    # on llvmpipe. Through GLX, SDL's default, the game gets no OpenGL window here ("Couldn't find matching GLX
+    # visual"). The cloud environment of Claude's sessions sets the same variable, so local runs there draw this way too.
     # Mesa's Vulkan driver (lavapipe, in mesa-vulkan-drivers) stays installed as the game's fallback. It is not the
     # first choice because Mesa 26.2.4's lavapipe now and then crashed the game on its first frame in a world.
     # The client tests are split over five jobs that run side by side: job i runs every fifth test starting at i
@@ -71,7 +72,9 @@ jobs:
       - name: Run the client tests
         # If the client can't create a window it waits forever, so stop well before the job's limit
         timeout-minutes: 15
-        run: xvfb-run -a -s "-screen 0 1920x1080x24 -extension GLX" ./gradlew runClientGameTest --no-daemon
+        env:
+          SDL_VIDEO_FORCE_EGL: 1
+        run: xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest --no-daemon
       - name: Check the client drew with OpenGL
         # Says which renderer the game used, and warns if it fell back to Vulkan (see the note at the top of this job)
         if: always()
