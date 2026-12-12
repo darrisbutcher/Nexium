@@ -54,7 +54,7 @@ public class OverclockClientTest implements FabricClientGameTest {
             check(level(world, at[0]) == 3, "three clicks made it 8x: " + level(world, at[0]));
             // The buffer grew with it, and the screen can hover
             long capacity = world.getServer().computeOnServer(server -> ((FarmBlockEntity) server.overworld().getBlockEntity(at[0])).energy().capacity());
-            check(capacity == FarmKind.ZOMBIFIED_PIGLIN.energyPerTick() * 200L * 8, "the buffer is 8x: " + capacity);
+            check(capacity == net.nexium.essentials.farm.Overclock.drawPerTick(FarmKind.ZOMBIFIED_PIGLIN.energyPerTick(), 3) * 200L, "the buffer holds ten seconds at 8x: " + capacity);
             world.getServer().runOnServer(server -> {
                 var farm = (FarmBlockEntity) server.overworld().getBlockEntity(at[0]);
                 farm.energy().set(farm.energy().capacity());

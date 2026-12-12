@@ -138,6 +138,20 @@ public class EnchantedGrindstoneClientTest implements FabricClientGameTest {
             check(bookWith(world, Enchantments.VANISHING_CURSE, 1), "Curse of Vanishing came off onto a book of its own");
             check(ctx.computeOnClient(mc -> menu(mc).entries().size()) == 3, "leaving three on the sword");
 
+            // With too few levels a row is dimmed, its tooltip says what it costs, and a click does nothing
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).setExperienceLevels(2));
+            ctx.waitTicks(5);
+            int looting = ctx.computeOnClient(mc -> indexOf(menu(mc), Enchantments.LOOTING));
+            RealMouse.moveTo(ctx, ctx.computeOnClient(mc -> screen(mc).rowCentre(looting)));
+            ctx.waitTicks(10);
+            System.out.println("[nexus] enchanted grindstone, too few levels for Looting III: " + shot(ctx, "nexus_enchanted_grindstone_too_few_levels"));
+            RealMouse.leftClick(ctx, ctx.computeOnClient(mc -> screen(mc).rowCentre(looting)));
+            ctx.waitTicks(5);
+            check(ctx.computeOnClient(mc -> menu(mc).entries().size()) == 3, "Looting III needs 3 levels: with 2 it stays on the sword");
+            check(ctx.computeOnClient(mc -> mc.player.experienceLevel) == 2, "and no levels were taken");
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().get(0).setExperienceLevels(10));
+            ctx.waitTicks(5);
+
             // An enchanted book that holds one enchantment has nothing to separate
             RealMouse.leftClick(ctx, menuSlot(ctx, EnchantedGrindstoneMenu.INPUT_SLOT));
             RealMouse.leftClick(ctx, inventorySlot(ctx, 0));
