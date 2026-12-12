@@ -168,8 +168,9 @@ public class FeaturesGameTest {
         h.assertTrue(h.getBlockState(pos.west()).is(ModBlocks.WATER_SPRING), "and is never used up");
         for (int i = 0; i < 20; i++) be.pullNow(h.getLevel());
         h.assertTrue(be.bufferAmount() == FluidConstants.BUCKET, "no more until its next bucket is ready");
-        // A lava filter leaves it alone, a water filter takes it
+        // A lava filter leaves it alone, a water filter takes it (a new intake, beside a new source with its bucket ready)
         h.setBlock(pos, Blocks.AIR);
+        h.setBlock(pos.west(), Blocks.AIR);
         h.setBlock(pos, ModBlocks.FLUID_INTAKE);
         h.setBlock(pos.west(), ModBlocks.WATER_SPRING);
         be = h.getBlockEntity(pos, FluidIntakeBlockEntity.class);
