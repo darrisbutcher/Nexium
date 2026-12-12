@@ -6,20 +6,21 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.nexium.registry.ModBlockEntities;
+import net.nexium.registry.ModBlocks;
 
 /**
- * When the Infinite Lava Source has its next bucket: one every {@value #TICKS_PER_BUCKET} ticks, for all the Fluid Intakes around it
- * together. It never holds more than the one bucket, so a spring left alone does not save up.
+ * When an infinite source (lava or water, see {@link FluidSpringBlock}) has its next bucket: one every {@value #TICKS_PER_BUCKET} ticks,
+ * for all the Fluid Intakes around it together. It never holds more than the one bucket, so a spring left alone does not save up.
  */
-public class LavaSpringBlockEntity extends BlockEntity {
-    /** 25 seconds: what a Nexium Thermal Generator burns a bucket in, so one spring keeps one running. */
-    public static final int TICKS_PER_BUCKET = 500;
+public class FluidSpringBlockEntity extends BlockEntity {
+    /** 10 seconds. A Nexium Thermal Generator burns a bucket in 25, so one lava source keeps two of them running with some to spare. */
+    public static final int TICKS_PER_BUCKET = 200;
 
     /** The game time the next bucket is ready. */
     private long readyAt;
 
-    public LavaSpringBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.LAVA_SPRING, pos, state);
+    public FluidSpringBlockEntity(BlockPos pos, BlockState state) {
+        super(state.is(ModBlocks.WATER_SPRING) ? ModBlockEntities.WATER_SPRING : ModBlockEntities.LAVA_SPRING, pos, state);
     }
 
     /** Whether a bucket is ready at this game time. */

@@ -40,8 +40,10 @@ public final class ModBlockEntities {
             new BlockEntityType<>(TieredBarrelBlockEntity::new, new java.util.HashSet<Block>(ModBlocks.BARRELS.values())));
     public static final BlockEntityType<FluidIntakeBlockEntity> FLUID_INTAKE = register("fluid_intake",
             new BlockEntityType<>(FluidIntakeBlockEntity::new, Set.of(ModBlocks.FLUID_INTAKE)));
-    public static final BlockEntityType<net.nexium.fluid.LavaSpringBlockEntity> LAVA_SPRING = register("lava_spring",
-            new BlockEntityType<>(net.nexium.fluid.LavaSpringBlockEntity::new, Set.of(ModBlocks.LAVA_SPRING)));
+    public static final BlockEntityType<net.nexium.fluid.FluidSpringBlockEntity> LAVA_SPRING = register("lava_spring",
+            new BlockEntityType<>(net.nexium.fluid.FluidSpringBlockEntity::new, Set.of(ModBlocks.LAVA_SPRING)));
+    public static final BlockEntityType<net.nexium.fluid.FluidSpringBlockEntity> WATER_SPRING = register("water_spring",
+            new BlockEntityType<>(net.nexium.fluid.FluidSpringBlockEntity::new, Set.of(ModBlocks.WATER_SPRING)));
     public static final BlockEntityType<ConnectorBlockEntity> CONNECTOR = register("connector",
             new BlockEntityType<>(ConnectorBlockEntity::new, Set.<Block>of(ModBlocks.STORAGE_CONNECTOR, ModBlocks.FILTERED_CONNECTOR)));
     public static final BlockEntityType<DimensionalAnchorBlockEntity> DIMENSIONAL_ANCHOR = register("dimensional_anchor",

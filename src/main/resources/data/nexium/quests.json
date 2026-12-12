@@ -709,6 +709,13 @@
           "count": 1
         },
         {
+          "id": "water",
+          "needs": ["fluids.intake"],
+          "goal": "get",
+          "item": "nexium:water_spring",
+          "count": 1
+        },
+        {
           "id": "anchor",
           "needs": ["glass"],
           "goal": "get",

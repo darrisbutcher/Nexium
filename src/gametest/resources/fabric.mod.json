@@ -69,7 +69,8 @@
       "net.nexium.gametest.client.QuestClientTest",
       "net.nexium.gametest.client.DogClientTest",
       "net.nexium.gametest.client.RelogClientTest",
-      "net.nexium.gametest.client.AssemblerTurnedOffClientTest"
+      "net.nexium.gametest.client.AssemblerTurnedOffClientTest",
+      "net.nexium.gametest.client.FluidSpringClientTest"
     ],
     "fabric-gametest": [
       "net.nexium.gametest.XpFarmGameTest",

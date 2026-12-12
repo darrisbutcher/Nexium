@@ -177,8 +177,10 @@ place it or right-click it to outline those chunks for a minute.
   control, priority, round-robin, filter, speed upgrades). Right-click a conduit with a full block to give it a
   facade.
 * **Fluid Intake** pulls from the source blocks touching it, up to **8 buckets a second**, and holds **32 buckets**. An **Infinite Lava Source** (obsidian, lava buckets and an
-  eye of ender) next to it gives a bucket of lava every **25 seconds**, forever: enough for one Nexium Thermal Generator. Intakes around one
-  source share its buckets.
+  eye of ender) next to it gives a bucket of lava every **10 seconds**, forever: enough for two Nexium Thermal Generators and more. An
+  **Infinite Water Source** (prismarine, water buckets and an eye of ender; a prismarine cage around water) gives a bucket of water every
+  **10 seconds** the same way, wherever it stands: in the Nether too, where water can't be poured. Intakes around one source share its
+  buckets.
 * **Basic Filter** (whitelist/blacklist) and **Advanced Filter** (by item tag). The Advanced Filter's **Tags** button opens
   a tag picker: search every item tag by name and tick any of them (up to 32), and its **Match** button adds
   **Smeltable** (anything a furnace, blast furnace or smoker takes) or **Furnace fuel**. Whitelist/blacklist applies to all of

@@ -36,7 +36,7 @@ Generators give energy to the machines touching them; **Energy Conduits** carry 
   blocks, redstone blocks, an Advanced one in the middle) makes 1,280 NE/t, burns a bucket in 25 seconds (640,000 NE), holds 16 buckets and
   1,280,000 NE. The button beside the Inventory label sets the output: Off, 25%, 50%, 75% or 100% (shift-click goes back); lava burns
   exactly as slowly as the output is turned down, and Off uses no lava. An **Infinite Lava Source** beside a Fluid Intake gives a bucket every
-  25 seconds, so each one keeps one Nexium Thermal Generator (or four Advanced, or twenty Tier 1) running for good.
+  10 seconds, so each one keeps two Nexium Thermal Generators (or ten Advanced, or fifty Tier 1) running for good, with lava to spare.
 * **Conduit**: Tier 1 moves 2,500 NE/t a side, Tier 2 (an Advanced Conduit Upgrade on it) 50,000 NE/t, Tier 3 (the Nexium Conduit) 1,000,000 NE/t. Touching conduits
   form one network with a **shared pool**: each segment holds 10,000 NE (Tier 1), 200,000 (Tier 2) or 4,000,000 (Tier 3), added together, so a
   long run keeps a reserve. Generators on its sides fill the pool and machines draw from it, highest priority first

@@ -13,6 +13,10 @@ Pull requests are squash merged, so each one is a single commit on `main`.
   placed farms of that kind stop working and say so on their screen, a turned-off Hostile Mob Switch keeps no mobs away, and their
   quests leave the quest book, the quests after them opening as if they were done (with no reward). AIOTs and Master Librarians
   made before are kept. A world picks a change up within a second; on a server, the server's list counts.
+* **Infinite Water Source.** A prismarine cage around water (prismarine, water buckets and an eye of ender): next to a Fluid
+  Intake it gives a bucket of water every 10 seconds, forever, wherever it stands, the Nether included. It has a quest in World
+  Tweaks beside the lava one, and a Codex page.
+* **The Infinite Lava Source gives a bucket every 10 seconds** (it was 25): enough for two Nexium Thermal Generators and more.
 * **The Advanced and Nexium conduits swap colours.** The Advanced Conduit (Tier 2) is now gold, hub and plates, and the Nexium
   Conduit (Tier 3) emerald, with their upgrade items to match.
 

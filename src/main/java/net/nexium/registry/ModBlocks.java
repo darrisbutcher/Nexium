@@ -24,7 +24,7 @@ import net.nexium.elevator.ElevatorBlock;
 import net.nexium.fluid.FluidDrawerBlock;
 import net.nexium.freezer.FreezerBlock;
 import net.nexium.fluid.FluidIntakeBlock;
-import net.nexium.fluid.LavaSpringBlock;
+import net.nexium.fluid.FluidSpringBlock;
 import net.nexium.network.FilteredConnectorBlock;
 import net.nexium.network.LevelEmitterBlock;
 import net.nexium.network.StorageConnectorBlock;
@@ -83,8 +83,10 @@ public final class ModBlocks {
             glassy().mapColor(MapColor.DIAMOND).requiresCorrectToolForDrops(), false);
     public static final net.nexium.fluid.FluidTankBlock NEXIUM_FLUID_TANK = register("nexium_fluid_tank", p -> new net.nexium.fluid.FluidTankBlock(p, 4),
             glassy().mapColor(MapColor.EMERALD).requiresCorrectToolForDrops(), false);
-    public static final LavaSpringBlock LAVA_SPRING = register("lava_spring", LavaSpringBlock::new,
+    public static final FluidSpringBlock LAVA_SPRING = register("lava_spring", p -> new FluidSpringBlock(p, net.minecraft.world.level.material.Fluids.LAVA),
             BlockBehaviour.Properties.of().mapColor(MapColor.FIRE).strength(5.0f, 1200.0f).sound(SoundType.STONE).lightLevel(s -> 15).requiresCorrectToolForDrops(), true);
+    public static final FluidSpringBlock WATER_SPRING = register("water_spring", p -> new FluidSpringBlock(p, net.minecraft.world.level.material.Fluids.WATER),
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(5.0f, 1200.0f).sound(SoundType.STONE).requiresCorrectToolForDrops(), true);
     public static final FluidIntakeBlock FLUID_INTAKE = register("fluid_intake", FluidIntakeBlock::new, metal(), true);
 
     public static final StorageConnectorBlock STORAGE_CONNECTOR = register("storage_connector", StorageConnectorBlock::new, metal(), true);
