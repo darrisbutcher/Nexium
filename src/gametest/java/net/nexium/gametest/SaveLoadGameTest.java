@@ -39,11 +39,9 @@ import net.nexium.fluid.FluidDrawerBlockEntity;
 import net.nexium.fluid.FluidIntakeBlockEntity;
 import net.nexium.network.ConnectorBlockEntity;
 import net.nexium.network.LevelEmitterBlockEntity;
-import net.nexium.network.NetworkBusBlockEntity;
 import net.nexium.registry.ModBlocks;
 import net.nexium.registry.ModComponents;
 import net.nexium.registry.ModItems;
-import net.nexium.upgrade.Upgradeable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -195,9 +193,6 @@ public class SaveLoadGameTest {
         // Its cluster is rebuilt from the drawers around it when it loads, so it keeps nothing of its own
         cases.add(new Case("Drawer Controller", ModBlocks.DRAWER_CONTROLLER, List.of()));
 
-        cases.add(new Case("Import/Export Bus", ModBlocks.NETWORK_BUS, List.of(
-                part(NetworkBusBlockEntity.class, "filter", be -> be.filterContainer().setItem(0, filter.copy())))));
-
         cases.add(new Case("Level Emitter", ModBlocks.LEVEL_EMITTER, List.of(
                 part(LevelEmitterBlockEntity.class, "item", be -> be.setItem(new ItemStack(Items.DIAMOND))),
                 part(LevelEmitterBlockEntity.class, "amount", be -> be.setAmount(42)),
@@ -209,6 +204,8 @@ public class SaveLoadGameTest {
                     h.setBlock(POS.east(), Blocks.WATER);
                     be.pullNow(h.getLevel());
                 }))));
+        cases.add(new Case("Infinite Lava Source", ModBlocks.LAVA_SPRING, List.of(
+                part(net.nexium.fluid.LavaSpringBlockEntity.class, "next bucket", be -> be.take(h.getLevel().getGameTime())))));
 
         cases.add(new Case("Storage Connector", ModBlocks.STORAGE_CONNECTOR, List.of(
                 part(ConnectorBlockEntity.class, "priority", be -> be.setPriority(5)))));
@@ -257,7 +254,7 @@ public class SaveLoadGameTest {
 
         cases.add(new Case("Iron Farm", net.nexium.essentials.registry.ModBlocks.IRON_FARM, List.of(
                 part(IronFarmBlockEntity.class, "output", be -> be.setItem(0, new ItemStack(Items.IRON_INGOT, 5))),
-                part(IronFarmBlockEntity.class, "timers", be -> be.setTimers(new IronFarmTimers(10, 20, 30, 40))),
+                part(IronFarmBlockEntity.class, "timers", be -> be.setTimers(new IronFarmTimers(10))),
                 part(IronFarmBlockEntity.class, "switch", be -> be.setOff(true)))));
         cases.add(new Case("Experience Farm", net.nexium.essentials.registry.ModBlocks.XP_FARM, List.of(
                 part(net.nexium.essentials.xpfarm.XpFarmBlockEntity.class, "experience", be -> be.addExperience(12_345)),

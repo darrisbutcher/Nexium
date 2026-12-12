@@ -352,7 +352,7 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
         // The storage network as one more place to send to, once the colours are served
         if (budget > 0 && cfg.network && !linksNetwork(dir)) {
             var store = net.nexium.network.StorageNetwork.find(level, worldPosition);
-            if (store != null) net.nexium.network.NetworkBusBlockEntity.importItems(store, source, extractFilter, budget);
+            if (store != null) net.nexium.network.NetworkTransfer.importItems(store, source, extractFilter, budget);
         }
     }
 
@@ -361,14 +361,14 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
         if (linksNetwork(dir)) return;
         Storage<ItemVariant> target = ItemStorage.SIDED.find(level, worldPosition.relative(dir), dir.getOpposite());
         var store = net.nexium.network.StorageNetwork.find(level, worldPosition);
-        if (target != null && store != null) net.nexium.network.NetworkBusBlockEntity.exportItems(store, target, filterOf(cfg), budget);
+        if (target != null && store != null) net.nexium.network.NetworkTransfer.exportItems(store, target, filterOf(cfg), budget);
     }
 
     private void exportFluidsFromNetwork(Direction dir, SideConfig cfg, long budget) {
         if (linksNetwork(dir)) return;
         Storage<FluidVariant> target = FluidStorage.SIDED.find(level, worldPosition.relative(dir), dir.getOpposite());
         var store = net.nexium.network.StorageNetwork.find(level, worldPosition);
-        if (target != null && store != null) net.nexium.network.NetworkBusBlockEntity.exportFluids(store, target, filterOf(cfg), budget);
+        if (target != null && store != null) net.nexium.network.NetworkTransfer.exportFluids(store, target, filterOf(cfg), budget);
     }
 
     /**
@@ -432,12 +432,6 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
         return took;
     }
 
-    /** Test helper: sets this conduit's share. */
-    public void setEnergy(long value) {
-        energy = Math.max(0, Math.min(value, energyCapacity()));
-        setChanged();
-    }
-
     private void transferFluids(Direction dir, SideConfig cfg, long budget) {
         BlockPos sourcePos = worldPosition.relative(dir);
         Storage<FluidVariant> source = FluidStorage.SIDED.find(level, sourcePos, dir.getOpposite());
@@ -460,7 +454,7 @@ public class ConduitBundleBlockEntity extends SyncedBlockEntity {
         }
         if (budget > 0 && cfg.network && !linksNetwork(dir)) {
             var store = net.nexium.network.StorageNetwork.find(level, worldPosition);
-            if (store != null) net.nexium.network.NetworkBusBlockEntity.importFluids(store, source, extractFilter, budget);
+            if (store != null) net.nexium.network.NetworkTransfer.importFluids(store, source, extractFilter, budget);
         }
     }
 

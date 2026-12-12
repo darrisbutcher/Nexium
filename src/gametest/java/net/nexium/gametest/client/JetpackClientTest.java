@@ -69,6 +69,17 @@ public class JetpackClientTest implements FabricClientGameTest {
             // Hover on: letting go of jump hovers. Switch hover off: with jump let go, the flight ends and you drop
             ctx.waitTicks(5);
             check(world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getAbilities().flying), "with hover on, letting go of jump keeps hovering");
+            // Flying forward and letting go: it stops at once instead of gliding on
+            ctx.getInput().holdKey(options -> options.keyUp);
+            ctx.waitTicks(10);
+            double moving = ctx.computeOnClient(mc -> mc.player.getDeltaMovement().horizontalDistance());
+            ctx.getInput().releaseKey(options -> options.keyUp);
+            ctx.waitTicks(8);
+            double after = ctx.computeOnClient(mc -> mc.player.getDeltaMovement().horizontalDistance());
+            double vertical = ctx.computeOnClient(mc -> Math.abs(mc.player.getDeltaMovement().y));
+            check(moving > 0.1, "flying forward it moves: " + moving);
+            check(after < 0.01, "let go, it stops within a few ticks instead of gliding on: " + after);
+            check(vertical < 0.01, "and it does not drift up or down while hovering: " + vertical);
             world.getServer().runOnServer(server -> net.nexium.jetpack.JetpackFlight.toggle(server.getPlayerList().getPlayers().get(0), net.nexium.jetpack.JetpackFlight.HOVER_SWITCH));
             ctx.waitTicks(10);
             check(!world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getAbilities().flying), "with hover off, letting go of jump ends the flight");

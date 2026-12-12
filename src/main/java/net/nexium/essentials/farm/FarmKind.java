@@ -1,8 +1,5 @@
 package net.nexium.essentials.farm;
 
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.nexium.essentials.config.NexusConfig;
 
 import java.util.Locale;
@@ -10,84 +7,67 @@ import java.util.Locale;
 /**
  * The one-block farms besides the Iron Farm. Each is made at the Farm Assembler from its recipe
  * ({@link FarmData}), is placed anywhere, and every {@link #cycleTicks()} makes what its kind makes into 27
- * output slots that hoppers can only take from below. A farm with an {@link Input} also has an input slot.
+ * output slots that hoppers can only take from below.
  */
 public enum FarmKind {
-    /** One baby villager (a Captured Mob) per cycle. */
-    VILLAGER_BREEDER("villager_breeder", Input.NONE, 1),
+    /** One grown villager with no job (a Captured Mob) per cycle. */
+    VILLAGER_BREEDER("villager_breeder"),
     /** The vanilla piglin barter loot, once a cycle. */
-    PIGLIN_BARTER("piglin_barter", Input.NONE, 2),
+    PIGLIN_BARTER("piglin_barter"),
     /** Gold nuggets and the rare gold ingot, as if killed with Looting V. */
-    ZOMBIFIED_PIGLIN("zombified_piglin_farm", Input.NONE, 2),
+    ZOMBIFIED_PIGLIN("zombified_piglin_farm"),
     /** Coal, bones and the rare skull. */
-    WITHER_SKELETON("wither_skeleton_farm", Input.NONE, 3),
+    WITHER_SKELETON("wither_skeleton_farm"),
     /** Shulker shells. */
-    SHULKER("shulker_farm", Input.NONE, 1),
+    SHULKER("shulker_farm"),
     /** What a witch drops when a player kills her: glowstone dust, sugar, spider eyes, glass bottles, gunpowder, sticks, redstone. */
-    WITCH("witch_farm", Input.NONE, 7),
+    WITCH("witch_farm"),
     /** Sugar cane. */
-    SUGAR_CANE("sugar_cane_farm", Input.NONE, 1),
+    SUGAR_CANE("sugar_cane_farm"),
     /** Bamboo. */
-    BAMBOO("bamboo_farm", Input.NONE, 1),
+    BAMBOO("bamboo_farm"),
     /** Nether wart. */
-    NETHER_WART("nether_wart_farm", Input.NONE, 1),
+    NETHER_WART("nether_wart_farm"),
     /** The loot of a zombie, skeleton, spider and creeper, and of the raiders (pillager, vindicator, evoker), all mixed. */
-    MONSTER("monster_farm", Input.NONE, 12),
+    MONSTER("monster_farm"),
     /** The loot of a blaze, a ghast and a magma cube. */
-    NETHER_MOB("nether_mob_farm", Input.NONE, 8),
+    NETHER_MOB("nether_mob_farm"),
     /** The loot of a guardian, a drowned and a cod. */
-    OCEAN("ocean_farm", Input.NONE, 8),
+    OCEAN("ocean_farm"),
     /** Slime balls. */
-    SLIME("slime_farm", Input.NONE, 1),
+    SLIME("slime_farm"),
     /** The drops of a cow, a sheep, a chicken (and its egg), a pig and a rabbit. */
-    LIVESTOCK("livestock_farm", Input.NONE, 11),
+    LIVESTOCK("livestock_farm"),
     /** Wheat, carrots, potatoes and beetroot with their seeds. */
-    CROP("crop_farm", Input.NONE, 6),
+    CROP("crop_farm"),
     /** Melon slices, pumpkins, cactus and kelp, all every cycle. */
-    GOURD("gourd_farm", Input.NONE, 4),
+    GOURD("gourd_farm"),
     /** Cobblestone, stone, gravel, sand, clay, basalt, obsidian and dirt: what its Outputs menu picks, each every cycle. */
-    GENERATOR("generator_farm", Input.NONE, 1),
+    GENERATOR("generator_farm"),
     /** Honeycomb and bottles of honey into the output. */
-    BEE("bee_farm", Input.NONE, 2),
+    BEE("bee_farm"),
     /** Moss and pale moss (blocks, carpet), pale hanging moss, resin clumps and a little azalea. */
-    MOSS("moss_farm", Input.NONE, 7),
+    MOSS("moss_farm"),
     /** Five each of ochre, verdant and pearlescent froglights. */
-    FROGLIGHT("froglight_farm", Input.NONE, 3),
+    FROGLIGHT("froglight_farm"),
     /** The logs of the trees its Outputs menu picks, and chorus fruit with the odd chorus flower. */
-    TREE("tree_farm", Input.NONE, 2),
+    TREE("tree_farm"),
     /** A diamond and an emerald, slowly, for as much power as a Redstone Reactor makes. */
-    GEM("gem_farm", Input.NONE, 2),
+    GEM("gem_farm"),
     /**
      * Any farm a data pack adds ({@link FarmDefinition}): one block for all of them, telling them apart by the farm it carries. It makes
      * what that farm's loot table rolls, at that farm's speed and power use.
      */
-    CUSTOM("custom_farm", Input.NONE, 1);
-
-    /** What the input slot takes: nothing, villagers' food, gold, livestock feed, or bone meal (needed, or only a speed-up). */
-    public enum Input { NONE, FOOD, GOLD, FEED, BONE_MEAL, BONE_MEAL_BOOST }
-
-    /** Bone meal lasts this many cycles. */
-    public static final int CYCLES_PER_BONE_MEAL = 3;
-
-    /** Bread, or this many carrots, potatoes or beetroot, feed one baby villager. */
-    public static final int BREAD_PER_VILLAGER = 3, ROOTS_PER_VILLAGER = 12;
+    CUSTOM("custom_farm");
 
     private final String id;
-    private final Input input;
-    private final int slotsNeeded;
 
-    FarmKind(String id, Input input, int slotsNeeded) {
+    FarmKind(String id) {
         this.id = id;
-        this.input = input;
-        this.slotsNeeded = slotsNeeded;
     }
 
     /** The registry name of the block and item. */
     public String id() { return id; }
-
-    public Input input() { return input; }
-
-    public boolean hasInput() { return input != Input.NONE; }
 
     /**
      * The base Nexus Energy a tick the farm uses while it works: 20 for the farms that keep mobs, 10 for those that grow or make blocks,
@@ -129,9 +109,6 @@ public enum FarmKind {
         return net.nexium.energy.MachineEnergy.shown(baseEnergyPerTick(picked));
     }
 
-    /** Empty output slots a cycle needs, so its drops always fit. */
-    public int slotsNeeded() { return slotsNeeded; }
-
     public String lang(String suffix) {
         return "farm." + id + "." + suffix;
     }
@@ -163,61 +140,6 @@ public enum FarmKind {
             case TREE -> c.treeFarmTicks;
             case GEM -> c.gemFarmTicks;
             case CUSTOM -> FarmDefinition.DEFAULT_CYCLE_TICKS;
-        };
-    }
-
-    /** Whether this stack goes in the input slot. */
-    public boolean acceptsInput(ItemStack stack) {
-        return switch (input) {
-            case NONE -> false;
-            case GOLD -> stack.is(Items.GOLD_INGOT);
-            case FOOD -> foodCost(stack) > 0;
-            case FEED -> feed(stack) != null;
-            case BONE_MEAL, BONE_MEAL_BOOST -> stack.is(Items.BONE_MEAL);
-        };
-    }
-
-    /** What the input slot shows faded when it is empty. */
-    public Item inputIcon() {
-        return switch (input) {
-            case GOLD -> Items.GOLD_INGOT;
-            case FEED -> Items.WHEAT;
-            case BONE_MEAL, BONE_MEAL_BOOST -> Items.BONE_MEAL;
-            default -> Items.BREAD;
-        };
-    }
-
-    /** Whether a cycle can't run without its input (all but the Crop Farm's bone meal, which only speeds it up). */
-    public boolean inputRequired() {
-        return input != Input.NONE && input != Input.BONE_MEAL_BOOST;
-    }
-
-    /** How many of this food one baby villager takes, or 0 if it isn't food for villagers. */
-    public static int foodCost(ItemStack stack) {
-        if (stack.is(Items.BREAD)) return BREAD_PER_VILLAGER;
-        if (stack.is(Items.CARROT) || stack.is(Items.POTATO) || stack.is(Items.BEETROOT)) return ROOTS_PER_VILLAGER;
-        return 0;
-    }
-
-    /** The animals a feed item brings to the Livestock Farm, or null if it isn't livestock feed. */
-    public static @org.jspecify.annotations.Nullable Feed feed(ItemStack stack) {
-        if (stack.is(Items.WHEAT)) return Feed.WHEAT;
-        if (stack.is(Items.WHEAT_SEEDS) || stack.is(Items.BEETROOT_SEEDS) || stack.is(Items.MELON_SEEDS) || stack.is(Items.PUMPKIN_SEEDS)) return Feed.SEEDS;
-        if (stack.is(Items.CARROT)) return Feed.CARROT;
-        if (stack.is(Items.POTATO) || stack.is(Items.BEETROOT)) return Feed.ROOT;
-        return null;
-    }
-
-    /** What each feed brings: wheat, cows and sheep; seeds, chickens; carrots, pigs and rabbits; potatoes and beetroot, pigs. */
-    public enum Feed { WHEAT, SEEDS, CARROT, ROOT }
-
-    /** What one unit of input is worth to this kind: the amount of the item that one cycle uses. */
-    public int inputPerCycle(ItemStack stack) {
-        return switch (input) {
-            case NONE -> 0;
-            case GOLD, FEED -> 1;
-            case FOOD -> foodCost(stack);
-            case BONE_MEAL, BONE_MEAL_BOOST -> 1;
         };
     }
 

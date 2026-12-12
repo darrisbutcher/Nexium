@@ -25,104 +25,22 @@ import net.nexium.dimension.DimensionalOutputBlockEntity;
 import net.nexium.dimension.LinkRegistry;
 import net.nexium.drawer.DrawerBlockEntity;
 import net.nexium.drawer.DrawerWood;
-import net.nexium.filter.FilterData;
 import net.nexium.fluid.FluidDrawerBlockEntity;
 import net.nexium.fluid.FluidIntakeBlockEntity;
 import net.nexium.network.LevelEmitterBlock;
 import net.nexium.network.LevelEmitterBlockEntity;
-import net.nexium.network.NetworkBusBlock;
-import net.nexium.network.NetworkBusBlockEntity;
 import net.nexium.registry.ModBlocks;
-import net.nexium.registry.ModComponents;
 import net.nexium.registry.ModItems;
 import net.nexium.terminal.TerminalMenu;
 
-import java.util.List;
 
-/** Import/Export Bus, Level Emitter, barrels, fluid links, the intake filter, the capacity cap and the clear button. */
+/** Level Emitter, barrels, fluid links, the intake filter, the capacity cap and the clear button. */
 public class FeaturesGameTest {
-    private static final BlockPos SOURCE = new BlockPos(1, 1, 1);
-    private static final BlockPos BUS = new BlockPos(2, 1, 1);
-    private static final BlockPos CABLE = new BlockPos(3, 1, 1);
-    private static final BlockPos CONNECTOR = new BlockPos(4, 1, 1);
-    private static final BlockPos STORE = new BlockPos(5, 1, 1);
 
     private static int count(ChestBlockEntity chest, net.minecraft.world.item.Item item) {
         int n = 0;
         for (int i = 0; i < chest.getContainerSize(); i++) if (chest.getItem(i).is(item)) n += chest.getItem(i).getCount();
         return n;
-    }
-
-    /** chest - bus (facing the chest) - conduit - connector - chest: the left chest is outside the network, the right one in. */
-    private static NetworkBusBlockEntity busLayout(GameTestHelper h, boolean export) {
-        h.setBlock(SOURCE, Blocks.CHEST);
-        TestConduits.place(h, CABLE);
-        h.setBlock(CONNECTOR, ModBlocks.STORAGE_CONNECTOR);
-        h.setBlock(STORE, Blocks.CHEST);
-        h.setBlock(BUS, ModBlocks.NETWORK_BUS.defaultBlockState()
-                .setValue(NetworkBusBlock.FACING, Direction.WEST).setValue(NetworkBusBlock.EXPORT, export));
-        return h.getBlockEntity(BUS, NetworkBusBlockEntity.class);
-    }
-
-    private static void run(GameTestHelper h, NetworkBusBlockEntity bus) {
-        bus.run(h.getLevel(), h.absolutePos(BUS), h.getLevel().getBlockState(h.absolutePos(BUS)));
-    }
-
-    @GameTest
-    public void busImportsIntoTheNetwork(GameTestHelper h) {
-        NetworkBusBlockEntity bus = busLayout(h, false);
-        ChestBlockEntity source = h.getBlockEntity(SOURCE, ChestBlockEntity.class);
-        source.setItem(0, new ItemStack(Items.OAK_PLANKS, 40));
-        run(h, bus);
-        h.assertValueEqual(count(h.getBlockEntity(STORE, ChestBlockEntity.class), Items.OAK_PLANKS), 32, "imported in one pass");
-        run(h, bus);
-        h.assertValueEqual(count(h.getBlockEntity(STORE, ChestBlockEntity.class), Items.OAK_PLANKS), 40, "imported the rest");
-        h.assertValueEqual(count(source, Items.OAK_PLANKS), 0, "source emptied");
-        h.succeed();
-    }
-
-    @GameTest
-    public void theBusTurnsOnlyToSidesWithAnInventory(GameTestHelper h) {
-        NetworkBusBlockEntity bus = busLayout(h, false);
-        BlockPos south = BUS.south();
-        h.assertValueEqual(bus.workableFaces(), 1 << Direction.WEST.get3DDataValue(), "only the chest beside it is worth facing");
-        h.assertTrue(!bus.face(Direction.EAST), "it cannot face the conduit (it carries the network)");
-        h.assertTrue(!bus.face(Direction.SOUTH), "or an empty side");
-        h.assertValueEqual(h.getBlockState(BUS).getValue(NetworkBusBlock.FACING), Direction.WEST, "so it still faces the chest");
-
-        h.setBlock(south, Blocks.CHEST);
-        h.assertValueEqual(bus.workableFaces(), 1 << Direction.WEST.get3DDataValue() | 1 << Direction.SOUTH.get3DDataValue(), "a second chest makes a second choice");
-        h.assertTrue(bus.face(Direction.SOUTH), "it turns to the new chest");
-        var state = h.getBlockState(BUS);
-        h.assertValueEqual(state.getValue(NetworkBusBlock.FACING), Direction.SOUTH, "and faces it");
-        h.assertTrue(!state.getValue(NetworkBusBlock.PROPS.get(Direction.SOUTH)), "the side it faces has its own snout, not an arm");
-        h.assertTrue(state.getValue(NetworkBusBlock.PROPS.get(Direction.WEST)), "the chest it left gets an ordinary arm");
-        h.assertTrue(state.getValue(NetworkBusBlock.PROPS.get(Direction.EAST)), "and the conduit keeps its arm");
-        h.assertTrue(!bus.face(Direction.SOUTH), "turning to the side it already faces does nothing");
-
-        // It now works on the new chest
-        h.getBlockEntity(south, ChestBlockEntity.class).setItem(0, new ItemStack(Items.OAK_PLANKS, 10));
-        h.getBlockEntity(SOURCE, ChestBlockEntity.class).setItem(0, new ItemStack(Items.IRON_INGOT, 10));
-        run(h, bus);
-        h.assertValueEqual(count(h.getBlockEntity(STORE, ChestBlockEntity.class), Items.OAK_PLANKS), 10, "it imported from the chest it faces now");
-        h.assertValueEqual(count(h.getBlockEntity(STORE, ChestBlockEntity.class), Items.IRON_INGOT), 0, "and left the chest it turned from alone");
-        h.succeed();
-    }
-
-    @GameTest
-    public void busExportsOnlyWhatTheFilterAllows(GameTestHelper h) {
-        NetworkBusBlockEntity bus = busLayout(h, true);
-        ChestBlockEntity store = h.getBlockEntity(STORE, ChestBlockEntity.class);
-        store.setItem(0, new ItemStack(Items.OAK_PLANKS, 64));
-        store.setItem(1, new ItemStack(Items.IRON_INGOT, 64));
-        ItemStack filter = new ItemStack(ModItems.BASIC_FILTER);
-        filter.set(ModComponents.FILTER, FilterData.empty(false).withEntries(List.of(new ItemStack(Items.IRON_INGOT))));
-        bus.filterContainer().setItem(0, filter);
-        run(h, bus);
-        ChestBlockEntity out = h.getBlockEntity(SOURCE, ChestBlockEntity.class);
-        h.assertValueEqual(count(out, Items.IRON_INGOT), 32, "iron exported");
-        h.assertValueEqual(count(out, Items.OAK_PLANKS), 0, "planks held back by the filter");
-        h.succeed();
     }
 
     @GameTest

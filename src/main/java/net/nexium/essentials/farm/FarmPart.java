@@ -64,12 +64,6 @@ public record FarmPart(Optional<Component> name, int count, Optional<Identifier>
         return DataResult.success(part);
     }
 
-    /** An item, shown as itself. */
-    public static FarmPart ofItem(int count, Item item) {
-        return new FarmPart(Optional.empty(), count, Optional.of(BuiltInRegistries.ITEM.getKey(item)), Optional.empty(), Optional.empty(),
-                Optional.empty(), Optional.empty(), Optional.empty());
-    }
-
     /**
      * The line the Assembler shows and checks, or why this game can't make it (an item or a mob it doesn't have: the data pack is for
      * another mod, or has a typo).

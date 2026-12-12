@@ -23,6 +23,7 @@
     "MinecraftMixin",
     "MouseHandlerMixin",
     "PatternIconMixin",
+    "PlayerJetpackBrakeMixin",
     "WingsLayerMixin"
   ],
   "injectors": {

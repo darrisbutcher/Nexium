@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -119,15 +118,6 @@ class TerminalQueryTest {
         assertTrue(hits("iron -", IRON_INGOT));
         assertTrue(hits("-@", IRON_INGOT));
         assertTrue(TerminalQuery.parse("@ # $ -").isEmpty());
-    }
-
-    @Test
-    void itKnowsWhatItNeedsToLookUp() {
-        assertFalse(TerminalQuery.parse("iron @minecraft").usesTags());
-        assertFalse(TerminalQuery.parse("iron @minecraft").usesTooltips());
-        assertTrue(TerminalQuery.parse("iron #logs").usesTags());
-        assertTrue(TerminalQuery.parse("$fire").usesTooltips());
-        assertEquals(2, TerminalQuery.parse("iron $fire").terms().size());
     }
 
     @Test

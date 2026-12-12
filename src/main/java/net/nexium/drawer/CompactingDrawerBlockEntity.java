@@ -47,8 +47,6 @@ public class CompactingDrawerBlockEntity extends SyncedBlockEntity implements Up
     private boolean dirty;
     /** Locked with a Drawer Key: it keeps its item set up even when empty. */
     private boolean locked;
-    /** Keys an older save held as Lock Upgrades, to hand back (not saved). */
-    private int keysToReturn;
     private final CompactingStorage storage = new CompactingStorage();
 
     public CompactingDrawerBlockEntity(BlockPos pos, BlockState state) {
@@ -56,7 +54,6 @@ public class CompactingDrawerBlockEntity extends SyncedBlockEntity implements Up
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, CompactingDrawerBlockEntity be) {
-        if (be.keysToReturn > 0) be.returnKeys(level, pos);
         if (be.dirty && level.getGameTime() % 4 == 0) {
             be.dirty = false;
             be.sync();
@@ -86,19 +83,6 @@ public class CompactingDrawerBlockEntity extends SyncedBlockEntity implements Up
         contentsChanged();
     }
 
-    @Override
-    public void restoreLegacyLock(int keys) {
-        locked = true;
-        keysToReturn += keys;
-    }
-
-    /** Hands back the keys an older save held as Lock Upgrades: dropped just above the drawer. */
-    private void returnKeys(Level level, BlockPos pos) {
-        net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
-                new ItemStack(net.nexium.registry.ModItems.DRAWER_KEY, keysToReturn));
-        keysToReturn = 0;
-        setChanged();
-    }
     private boolean isVoid() { return hasUpgrade(UpgradeItem.Kind.VOID); }
 
     /** How full the shared pool is, 0 to 1. */
@@ -338,10 +322,7 @@ public class CompactingDrawerBlockEntity extends SyncedBlockEntity implements Up
             loadContents(new Contents(t, r, input.getIntOr("tier_count", 0), input.getLongOr("units", 0L)));
         });
         locked = input.getBooleanOr("locked", false);
-        input.read("upgrades", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(list -> {
-            int keys = Upgradeable.loadSaved(list, upgrades);
-            if (keys > 0) restoreLegacyLock(keys);
-        });
+        input.read("upgrades", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(list -> Upgradeable.loadSaved(list, upgrades));
         multiplier = capacityMultiplier();
     }
 

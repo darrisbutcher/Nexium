@@ -101,12 +101,12 @@ public final class StorageNetwork {
         return net;
     }
 
-    /** Drops every cached network; called when the server stops so nothing outlives its world. */
     /** Whether a block is part of a storage network: a network block, or a conduit (every conduit carries the network along, like a cable). */
     public static boolean linksNetwork(net.minecraft.world.level.block.Block block) {
         return block instanceof NetworkBlock || block instanceof ConduitBundleBlock;
     }
 
+    /** Drops every cached network; called when the server stops so nothing outlives its world. */
     public static void clearCache() {
         CACHE.clear();
     }

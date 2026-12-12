@@ -47,7 +47,7 @@ import java.util.List;
 
 /**
  * The Backpack: its slot above the magnet slot, what it holds (36 slots, counts above 99), its module slots and their
- * switches, stacks of 1,024 (and the retired Torch Stack module still loading), and the
+ * switches, stacks of 1,024 (and a Backpack saved with a module that no longer exists still loading), and the
  * Auto Torch module (torches from the Backpack, spaced out so nothing hostile can spawn, even behind walls and in caves
  * nobody has seen), the Feeding module (eats only what fits the missing hunger, never foods with effects), the Compacting
  * module (packs storage blocks, only packs that craft straight back) and the recipes of the Backpack and every module.
@@ -242,7 +242,6 @@ public class BackpackGameTest {
         menu.getSlot(0).set(module(BackpackModuleType.AUTO_TORCH));
         h.assertTrue(!menu.getSlot(1).mayPlace(module(BackpackModuleType.AUTO_TORCH)), "a second Auto Torch module doesn't fit");
         h.assertTrue(menu.getSlot(1).mayPlace(module(BackpackModuleType.RESTOCKING)), "but a Restocking module does");
-        h.assertTrue(!menu.getSlot(1).mayPlace(module(BackpackModuleType.TORCH_STACK)), "and the retired Torch Stack module does not");
 
         ItemStack backpack = ExtraSlots.of(player).backpack();
         h.assertTrue(BackpackModules.active(backpack, BackpackModuleType.AUTO_TORCH), "the module is installed and on");
@@ -330,23 +329,33 @@ public class BackpackGameTest {
     }
 
     @GameTest(environment = EssentialsEnvironment.ID)
-    public void theRetiredTorchStackModuleDoesNothingAndStillLoads(GameTestHelper h) {
-        ServerPlayer player = player(h);
-        // A backpack saved with the old module in it: it opens, keeps the module in its slot, and stacks as every backpack does
-        ItemStack backpack = backpackWith(BackpackModuleType.TORCH_STACK);
-        storeTorches(backpack, 600);
-        ExtraSlots.of(player).setItem(ExtraSlots.BACKPACK, backpack);
-        BackpackMenu menu = openEquipped(player);
-        h.assertTrue(menu.getSlot(0).getItem().is(ModItems.BACKPACK_MODULES.get(BackpackModuleType.TORCH_STACK)), "the old module is still in its slot");
-        h.assertValueEqual(menu.getSlot(TORCH_SLOT).getItem().getCount(), 600, "the 600 torches are one stack of 600");
-        h.assertValueEqual(menu.getSlot(TORCH_SLOT + 1).getItem().getCount(), 0, "nothing was split off");
-        h.assertTrue(BackpackModuleType.TORCH_STACK.retired(), "it is retired");
-        h.assertTrue(!BackpackModuleType.RESTOCKING.retired() && !BackpackModuleType.AUTO_TORCH.retired(), "the others are not");
-        h.assertTrue(!menu.getSlot(1).mayPlace(module(BackpackModuleType.TORCH_STACK)), "and it can't be put in a slot again");
-        h.assertTrue(!net.nexium.essentials.registry.ModItems.TAB_ORDER.contains(ModItems.BACKPACK_MODULES.get(BackpackModuleType.TORCH_STACK)), "nor is it in the creative tab");
-        menu.getSlot(0).set(ItemStack.EMPTY);
-        h.assertValueEqual(BackpackContents.count(ExtraSlots.of(player).backpack(), Items.TORCH), 600, "taking it out loses nothing");
+    public void aBackpackSavedWithAModuleThatIsGoneStillLoads(GameTestHelper h) {
+        // A Backpack saved with the old Torch Stack module (an item that no longer exists) in its first module slot
+        ItemStack saved = backpackWith(BackpackModuleType.RESTOCKING, BackpackModuleType.AUTO_TORCH);
+        storeTorches(saved, 600);
+        var ops = h.getLevel().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+        net.minecraft.nbt.Tag tag = ItemStack.CODEC.encodeStart(ops, saved).getOrThrow();
+        String restocking = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(ModItems.BACKPACK_MODULES.get(BackpackModuleType.RESTOCKING)).toString();
+        net.minecraft.nbt.Tag old = renamed(tag, restocking, "nexium:torch_stack_module");
+        // As a world loads it: what fails to read is left out, and the rest kept
+        ItemStack backpack = ItemStack.CODEC.parse(ops, old).resultOrPartial(error -> {}).orElse(ItemStack.EMPTY);
+        h.assertTrue(backpack.is(ModItems.BACKPACK), "the Backpack still loads");
+        h.assertValueEqual(BackpackContents.count(backpack, Items.TORCH), 600, "with all it held");
+        var modules = BackpackModules.slots(backpack);
+        h.assertTrue(modules.get(0).isEmpty(), "the module that is gone leaves its slot empty");
+        h.assertTrue(modules.get(1).is(ModItems.BACKPACK_MODULES.get(BackpackModuleType.AUTO_TORCH)), "and the other module stays in its slot");
         h.succeed();
+    }
+
+    /** {@code tag} with every string {@code from} in it changed to {@code to}. */
+    private static net.minecraft.nbt.Tag renamed(net.minecraft.nbt.Tag tag, String from, String to) {
+        if (tag instanceof net.minecraft.nbt.StringTag string) return string.value().equals(from) ? net.minecraft.nbt.StringTag.valueOf(to) : tag;
+        if (tag instanceof net.minecraft.nbt.CompoundTag compound) {
+            for (String key : List.copyOf(compound.keySet())) compound.put(key, renamed(compound.get(key), from, to));
+        } else if (tag instanceof net.minecraft.nbt.ListTag list) {
+            for (int i = 0; i < list.size(); i++) list.set(i, renamed(list.get(i), from, to));
+        }
+        return tag;
     }
 
     @GameTest(environment = EssentialsEnvironment.ID)
@@ -586,8 +595,6 @@ public class BackpackGameTest {
         h.assertTrue(craft(h, "LLLLCLLLL", java.util.Map.of('L', Items.LEATHER, 'C', Items.CHEST)).is(ModItems.BACKPACK), "8 leather around a chest make a Backpack");
         h.assertTrue(craft(h, "ITITLTITI", java.util.Map.of('I', Items.COPPER_NUGGET, 'T', Items.TORCH, 'L', Items.REDSTONE_LAMP))
                 .is(ModItems.BACKPACK_MODULES.get(BackpackModuleType.AUTO_TORCH)), "iron, 4 torches and a redstone lamp make the Auto Torch module");
-        h.assertTrue(craft(h, "ITITCTITI", java.util.Map.of('I', Items.COPPER_NUGGET, 'T', Items.TORCH, 'C', Items.CHEST)).isEmpty(),
-                "the retired Torch Stack module has no recipe any more");
         h.assertTrue(craft(h, "IHICDCIHI", java.util.Map.of('I', Items.COPPER_NUGGET, 'H', Items.HOPPER, 'C', Items.CHEST, 'D', Items.DIAMOND))
                 .is(ModItems.BACKPACK_MODULES.get(BackpackModuleType.RESTOCKING)), "iron, 2 hoppers, 2 chests and a diamond make the Restocking module");
         h.assertTrue(craft(h, "IBIBGBIBI", java.util.Map.of('I', Items.COPPER_NUGGET, 'B', Items.BREAD, 'G', Items.GOLDEN_CARROT))

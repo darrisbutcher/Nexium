@@ -264,26 +264,13 @@ public class OverclockGameTest {
         h.assertValueEqual(new net.nexium.essentials.config.NexusConfig().freezerPackedIceTicks, 450, "packed ice: 22.5 seconds");
         h.assertValueEqual(new net.nexium.essentials.config.NexusConfig().freezerBlueIceTicks, 900, "blue ice: 45 seconds");
         h.assertValueEqual(new net.nexium.essentials.config.NexusConfig().freezerIceTicks, 100, "ice is as it was");
-        // A file written by an older version moves down once, only if it is still on the old numbers
+        // A file written by an older version keeps the numbers it has
         var old = new net.nexium.essentials.config.NexusConfig();
         old.configVersion = 3;
         old.freezerPackedIceTicks = 900;
-        old.freezerBlueIceTicks = 1800;
         net.nexium.essentials.config.NexusConfig.migrate(old, true);
-        h.assertValueEqual(old.freezerPackedIceTicks, 450, "an old packed ice time is halved");
-        h.assertValueEqual(old.freezerBlueIceTicks, 900, "and an old blue ice time");
-        var custom = new net.nexium.essentials.config.NexusConfig();
-        custom.configVersion = 3;
-        custom.freezerPackedIceTicks = 1000;
-        custom.freezerBlueIceTicks = 2000;
-        net.nexium.essentials.config.NexusConfig.migrate(custom, true);
-        h.assertValueEqual(custom.freezerPackedIceTicks, 1000, "a time the owner chose stays");
-        h.assertValueEqual(custom.freezerBlueIceTicks, 2000, "and the other");
-        var current = new net.nexium.essentials.config.NexusConfig();
-        current.configVersion = 4;
-        current.freezerPackedIceTicks = 900;
-        net.nexium.essentials.config.NexusConfig.migrate(current, true);
-        h.assertValueEqual(current.freezerPackedIceTicks, 900, "a file already on this version is left alone, so 900 can be chosen again");
+        h.assertValueEqual(old.freezerPackedIceTicks, 900, "an old file's packed ice time stays as it was");
+        h.assertValueEqual(old.configVersion, 4, "and the file is stamped with this version");
         h.succeed();
     }
 

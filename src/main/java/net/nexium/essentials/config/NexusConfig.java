@@ -260,17 +260,11 @@ public final class NexusConfig {
         return BuiltInRegistries.BLOCK.containsKey(id) ? id.toString() : null;
     }
 
-    /** Carries a changed default over once for a file written by an older version (a fresh file already has the new defaults). */
+    /**
+     * Stamps the file with this version, so a default changed later can be carried over once for a file written before it. The changes from
+     * older versions (the vein limit, the Villager Breeder, the Freezer's ice) are no longer carried over: an old file keeps its numbers.
+     */
     public static void migrate(NexusConfig instance, boolean fromFile) {
-        // 1.6.0 raised the vein limit from 64 to 256: a file written before that, still on 64, moves up once
-        if (fromFile && instance.configVersion == null && instance.aiotVeinMaxBlocks == 64) instance.aiotVeinMaxBlocks = 256;
-        // 1.18.0 cut the Villager Breeder from 20 minutes to 10: a file still on the old 24000 moves down once
-        if (fromFile && (instance.configVersion == null || instance.configVersion < 3) && instance.villagerBreederTicks == 24000) instance.villagerBreederTicks = 12000;
-        // 1.22.1 halved the Freezer's packed ice (900 to 450) and blue ice (1800 to 900): a file still on the old numbers moves down once
-        if (fromFile && (instance.configVersion == null || instance.configVersion < 4)) {
-            if (instance.freezerPackedIceTicks == 900) instance.freezerPackedIceTicks = 450;
-            if (instance.freezerBlueIceTicks == 1800) instance.freezerBlueIceTicks = 900;
-        }
         instance.configVersion = VERSION;
     }
 
@@ -283,7 +277,7 @@ public final class NexusConfig {
     }
 
     /**
-     * Reads the settings in {@code file}, tidies them (older versions' defaults carried over, numbers held to their limits) and writes
+     * Reads the settings in {@code file}, tidies them (numbers held to their limits) and writes
      * them back. A file that can't be read, say after a typo, is not thrown away: it is moved aside to {@code <name>.broken-<time>}
      * before the defaults are written in its place, so what the player had typed is still there to fix.
      */

@@ -59,7 +59,6 @@ public class FreezerBlockEntity extends BaseContainerBlockEntity implements Worl
     private boolean full, dry;
     /** No energy for this tick's work (not saved; worked out again every tick). */
     private boolean unpowered;
-    /** Nexus Energy the Freezer uses each tick it works. */
     /** The base NE a tick it uses; what it really uses is {@link #energyPerTick()}, which the machine energy multiplier scales. */
     public static final int BASE_ENERGY_PER_TICK = 20;
 

@@ -5,7 +5,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.nexium.Nexium;
 
-/** Client to server: the 3x3 key was pressed; switch the 3x3 Mining Module of the AIOT in the main hand on or off. */
+/** Client to server: the 3x3 key was pressed; switch 3x3 mining of the AIOT in the main hand on or off. */
 public record AreaTogglePayload() implements CustomPacketPayload {
     public static final AreaTogglePayload INSTANCE = new AreaTogglePayload();
     public static final Type<AreaTogglePayload> TYPE = new Type<>(Nexium.id("area_toggle"));

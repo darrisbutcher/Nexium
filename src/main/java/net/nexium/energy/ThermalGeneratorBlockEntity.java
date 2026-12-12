@@ -72,9 +72,6 @@ public class ThermalGeneratorBlockEntity extends BlockEntity implements Extended
         setChanged();
     }
 
-    /** NE a tick it makes right now while it burns. */
-    public int currentOutput() { return output() * throttle / THROTTLE_STEPS; }
-
     public EnergyBuffer energy() { return energy; }
 
     public SingleVariantStorage<FluidVariant> tank() { return tank; }

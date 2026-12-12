@@ -211,9 +211,5 @@ public final class JetpackFlight {
         }
     }
 
-    public static boolean isGranted(ServerPlayer player) {
-        return GRANTED.contains(player.getUUID());
-    }
-
     private JetpackFlight() {}
 }

@@ -97,8 +97,6 @@ public class GuideGameTest {
         for (Item item : BuiltInRegistries.ITEM) {
             Identifier id = BuiltInRegistries.ITEM.getKey(item);
             if (!id.getNamespace().equals("nexium") && !id.getNamespace().equals("nexium")) continue;
-            if (item instanceof net.nexium.conduit.LegacyConduitItem) continue; // the six old conduits are hidden and convert when carried
-            if (item == net.nexium.registry.ModBlocks.NETWORK_BUS.asItem()) continue; // the Import/Export Bus is retired and turns into a conduit when placed
             boolean found = false;
             for (GuideData.Topic topic : data.topics().values()) {
                 for (String ref : topic.items()) found |= refers(ref, item);

@@ -264,6 +264,7 @@ public class EnchantedGrindstoneGameTest {
     public void withAFullInventoryTheNewBookDropsAtThePlayer(GameTestHelper h) {
         ServerPlayer player = player(h);
         for (int i = 0; i < 36; i++) player.getInventory().setItem(i, new ItemStack(Items.STONE, 64));
+        player.setExperienceLevels(5);
         EnchantedGrindstoneMenu menu = menu(h, player);
         menu.getSlot(EnchantedGrindstoneMenu.INPUT_SLOT).set(sword(h));
         menu.getSlot(EnchantedGrindstoneMenu.BOOK_SLOT).set(new ItemStack(Items.BOOK));

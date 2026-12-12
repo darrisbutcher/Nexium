@@ -50,7 +50,7 @@ crafting grid).
   Then press Build.
 * **Place it anywhere.** Every 7.5 seconds it makes a golem's drops: 3-5 iron, about **1,900 iron an
   hour**. Hoppers take the output from below; item conduits take it from any side.
-* **Power only**: the farm needs Nexus Energy and nothing else (no bread or other boost).
+* **Power only**: the farm needs Nexus Energy and nothing else.
 * A **redstone signal** pauses the farm, and so does a completely full output: a farm keeps working until every output slot holds a full stack, and a drop that no longer fits is lost. Breaking it keeps its progress in the item.
 * A **comparator** reads how full the output is, and 15 once every slot is a full stack and the farm has stopped.
 
@@ -62,7 +62,7 @@ A comparator reads how full the output is, and 15 once the farm has stopped for 
 (`Outputs 3/8`). Click it for a menu with a slot for every item the farm can make: click a slot to pick it or drop it, **All** and **None** do every one, **Done** (or Escape) goes back. The **Generator** and the **Tree Farm** make
 exactly what is picked, every cycle, and **each pick costs the base power again** (50 NE/t at the default multiplier; obsidian counts as two picks); a new one starts on cobblestone or oak, as before. Every other farm makes what it always made and
 **keeps only what is picked** (everything, at first), throws the rest away and uses the same power. The Monster and Ocean Farms have a **Worn gear** entry for the armour and weapons their mobs drop. With nothing picked a farm idles: it does no work and uses no power ("Nothing picked").
-Picks are saved with the farm and kept in its item; a Generator or Tree Farm from before the menu is on the one mode it was on.
+Picks are saved with the farm and kept in its item.
 
 | Farm | Recipe | Makes |
 |---|---|---|

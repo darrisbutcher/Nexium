@@ -86,10 +86,6 @@ public class SideConfig {
         insertExtra = next & ~(1 << channel);
     }
 
-    public boolean extractsOn(int channel) {
-        return (extractChannels >> channel & 1) != 0;
-    }
-
     /** Makes {@code channel} the only extract channel. */
     public void setExtractChannel(int channel) {
         extractChannels = 1 << Math.floorMod(channel, 16);

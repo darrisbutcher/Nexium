@@ -31,7 +31,6 @@ import net.nexium.util.ComparatorReadable;
  * {@value #CAP_LEVELS} levels' worth. A redstone signal pauses it. Break it and the bank comes out as experience orbs.
  */
 public class XpFarmBlockEntity extends BlockEntity implements ExtendedMenuProvider<BlockPos>, ComparatorReadable {
-    /** Nexus Energy used each tick it works. */
     /** The base NE a tick it uses; what it really uses is {@link #energyPerTick()}, which the machine energy multiplier scales. */
     public static final int BASE_ENERGY_PER_TICK = 10;
 

@@ -13,8 +13,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
  * The Drawer Key: right-click a drawer, compacting drawer or fluid drawer with it to lock it, and again to unlock it. It is
- * never used up, and any key works on any drawer. (Its registry id is still {@code lock_upgrade}: the Lock Upgrade it
- * replaces, in old worlds and chests, is this item.)
+ * never used up, and any key works on any drawer. (Its registry id is {@code lock_upgrade}, from when it was an upgrade.)
  */
 public class DrawerKeyItem extends Item {
     public DrawerKeyItem(Properties properties) {

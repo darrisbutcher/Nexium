@@ -1001,9 +1001,6 @@
         "aiot.area"
       ],
       "icon": "nexium:diamond_aiot",
-      "items": [
-        "nexium:area_mining_module"
-      ],
       "aliases": [
         "3x3 Mining",
         "3x3 Mining Module",
@@ -1038,9 +1035,6 @@
         "aiot.vein"
       ],
       "icon": "nexium:diamond_aiot",
-      "items": [
-        "nexium:vein_mining_module"
-      ],
       "aliases": [
         "Vein Mining",
         "vein mining",
@@ -1408,13 +1402,9 @@
         "essentials.backpack_modules"
       ],
       "icon": "nexium:auto_torch_module",
-      "items": [
-        "nexium:torch_stack_module"
-      ],
       "aliases": [
         "Backpack modules",
-        "backpack module",
-        "Torch Stack"
+        "backpack module"
       ],
       "see": [
         "backpack",

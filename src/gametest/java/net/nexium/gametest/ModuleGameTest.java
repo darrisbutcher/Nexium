@@ -84,7 +84,6 @@ public class ModuleGameTest {
         h.assertValueEqual(AiotModules.SLOTS, 1, "one module slot: only the Nexus Link is a module now");
         h.assertTrue(menu.getSlot(0).mayPlace(module(ModuleType.NEXUS_LINK)), "a module goes in a module slot");
         h.assertFalse(menu.getSlot(0).mayPlace(new ItemStack(Items.DIAMOND)), "only modules go in module slots");
-        h.assertFalse(menu.getSlot(0).mayPlace(new ItemStack(ModItems.RETIRED_AREA_MINING_MODULE)), "a retired module is no module");
         menu.getSlot(0).set(module(ModuleType.NEXUS_LINK));
         h.assertFalse(AiotModules.find(player.getMainHandItem(), ModuleType.NEXUS_LINK).isEmpty(), "it is installed in the AIOT");
 
@@ -654,7 +653,7 @@ public class ModuleGameTest {
         h.succeed();
     }
 
-    // ---------------------------------------------------------------- the retired Vein Mining Module
+    // ---------------------------------------------------------------- AIOTs saved with modules that are gone
 
     private static net.minecraft.nbt.CompoundTag slotTag(int index, String id) {
         return slotTag(index, id, new net.minecraft.nbt.CompoundTag());
@@ -671,7 +670,7 @@ public class ModuleGameTest {
         return slot;
     }
 
-    /** An AIOT the way a world saved before the Vein Mining Module was retired holds it: three module slots, vein mining in one. */
+    /** An AIOT the way an old world holds it: three module slots, with the Vein Mining and 3x3 Mining Modules (gone now) in two. */
     private static ItemStack oldAiot(GameTestHelper h, int veinSlot, int areaSlot, int linkSlot) {
         return oldAiot(h, veinSlot, areaSlot, linkSlot, new net.minecraft.nbt.CompoundTag());
     }
@@ -689,127 +688,19 @@ public class ModuleGameTest {
         net.minecraft.nbt.CompoundTag components = new net.minecraft.nbt.CompoundTag();
         components.put("nexium:modules", modules);
         aiot.put("components", components);
-        return ItemStack.CODEC.parse(ops, aiot).result().orElse(ItemStack.EMPTY);
+        // As a world loads it: what fails to read is left out, and the rest kept
+        return ItemStack.CODEC.parse(ops, aiot).resultOrPartial(error -> {}).orElse(ItemStack.EMPTY);
     }
 
     @GameTest
-    public void theRetiredModuleKeepsOldAiotsLoadingAndCannotBeCrafted(GameTestHelper h) {
-        // An item id that no longer exists would make the whole AIOT fail to load, so the id stays registered
+    public void anAiotSavedWithModulesThatAreGoneStillLoads(GameTestHelper h) {
+        // Vein mining in slot 0, 3x3 in slot 1 and the Nexus Link in slot 2: the first two are items that no longer exist
         ItemStack old = oldAiot(h, 0, 1, 2);
-        h.assertTrue(!old.isEmpty() && old.is(ModItems.AIOTS.get(AiotTier.DIAMOND)), "an AIOT saved with the Vein Mining Module still loads");
-        h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.nexium.Nexium.id("vein_mining_module"))
-                instanceof net.nexium.aiot.module.RetiredModuleItem, "the old id is the retired item");
-        // But it is no module any more: no module type, no recipe, not in the creative tab
-        h.assertValueEqual(ModuleType.values().length, 1, "one module type: the Nexus Link");
-        h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.nexium.Nexium.id("area_mining_module"))
-                instanceof net.nexium.aiot.module.RetiredModuleItem, "the 3x3 Mining Module is retired too");
-        h.assertTrue(!ModItems.TAB_ORDER.contains(ModItems.RETIRED_AREA_MINING_MODULE), "not in the creative tab either");
-        h.assertTrue(!ModItems.TAB_ORDER.contains(ModItems.RETIRED_VEIN_MINING_MODULE), "not in the creative tab");
-        boolean recipe = h.getLevel().getServer().getRecipeManager().getRecipes().stream()
-                .anyMatch(r -> r.id().identifier().getPath().equals("vein_mining_module") || r.id().identifier().getPath().equals("area_mining_module"));
-        h.assertTrue(!recipe, "no recipe for either");
-        h.succeed();
-    }
-
-    @GameTest
-    public void oldThreeSlotAiotsKeepTheNexusLink(GameTestHelper h) {
-        // Vein mining in slot 0, 3x3 in slot 1 and the Nexus Link in the slot that no longer exists
-        ItemStack old = oldAiot(h, 0, 1, 2);
+        h.assertTrue(!old.isEmpty() && old.is(ModItems.AIOTS.get(AiotTier.DIAMOND)), "the AIOT still loads");
         var slots = AiotModules.slots(old);
-        h.assertValueEqual(slots.size(), 1, "one slot now");
+        h.assertValueEqual(slots.size(), 1, "one slot");
         h.assertTrue(slots.get(0).getItem() instanceof ModuleItem m && m.type() == ModuleType.NEXUS_LINK, "the Nexus Link moves into it");
-        h.assertValueEqual(AiotModules.stored(old).size(), 3, "the retired modules are still in the data until they are taken out");
-
-        // Every layout reads the same way: the Nexus Link, whatever slot it was saved in
-        for (int[] layout : new int[][]{{2, 0, 1}, {1, 2, 0}, {2, 1, 0}, {0, 2, 1}}) {
-            ItemStack aiot = oldAiot(h, layout[0], layout[1], layout[2]);
-            h.assertFalse(AiotModules.find(aiot, ModuleType.NEXUS_LINK).isEmpty(), "the Nexus Link is found");
-            h.assertTrue(AiotModules.slots(aiot).stream().filter(stack -> !stack.isEmpty()).count() == 1, "and it is the only stack");
-        }
-        h.succeed();
-    }
-
-    @GameTest
-    public void anOldAreaModuleHandsItsSettingsToTheAiotAndIsRefunded(GameTestHelper h) {
-        // The old module was on (no module_off) with a tunnel of 8
-        net.minecraft.nbt.CompoundTag on = new net.minecraft.nbt.CompoundTag();
-        on.putInt("nexium:tunnel_length", 8);
-        ItemStack onAiot = oldAiot(h, 0, 1, 2, on);
-        h.assertTrue(AiotModules.areaOn(onAiot), "an AIOT whose old 3x3 module was on has 3x3 on");
-        h.assertValueEqual(AiotModules.tunnelLength(onAiot), 8, "and keeps its tunnel length");
-        // The old module was switched off
-        net.minecraft.nbt.CompoundTag off = new net.minecraft.nbt.CompoundTag();
-        off.put("nexium:module_off", new net.minecraft.nbt.CompoundTag());
-        h.assertFalse(AiotModules.areaOn(oldAiot(h, 0, 1, 2, off)), "one whose old 3x3 module was off has 3x3 off");
-        // No old module, no setting: off
-        h.assertFalse(AiotModules.areaOn(new ItemStack(ModItems.AIOTS.get(AiotTier.DIAMOND))), "a new AIOT starts with 3x3 off");
-
-        // Opening the tool menu hands the module back and writes its settings onto the AIOT
-        ServerPlayer player = miner(h);
-        player.setItemInHand(InteractionHand.MAIN_HAND, onAiot);
-        new ToolMenuMenu(1, player.getInventory(), player.getInventory().getSelectedSlot());
-        ItemStack tool = player.getMainHandItem();
-        h.assertTrue(tool.has(ModComponents.AREA_MINING) && AiotModules.areaOn(tool), "3x3 is now the AIOT's own setting, on");
-        h.assertValueEqual(tool.getOrDefault(ModComponents.TUNNEL_LENGTH, 1), 8, "with its tunnel length of 8");
-        h.assertValueEqual(AiotModules.stored(tool).size(), 1, "both retired modules are out of the AIOT, only the Nexus Link stays");
-        h.assertValueEqual(player.getInventory().countItem(Items.REDSTONE), 4, "the 3x3 module's 4 redstone came back");
-        h.assertValueEqual(player.getInventory().countItem(Items.LAPIS_LAZULI), 4, "the Vein module's 4 lapis");
-        h.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 2, "a diamond from each");
-        h.assertValueEqual(player.getInventory().countItem(Items.IRON_INGOT), 8, "and 4 iron ingots from each");
-        // Taking the module out does not undo the setting
-        ToolMenu.toggleArea(player);
-        h.assertFalse(AiotModules.areaOn(player.getMainHandItem()), "and the AIOT switches 3x3 off like any other");
-        h.succeed();
-    }
-
-    @GameTest
-    public void openingTheToolMenuHandsBackARetiredModule(GameTestHelper h) {
-        ServerPlayer player = miner(h);
-        ItemStack old = oldAiot(h, 0, 1, 2);
-        player.setItemInHand(InteractionHand.MAIN_HAND, old);
-        ToolMenuMenu menu = new ToolMenuMenu(1, player.getInventory(), player.getInventory().getSelectedSlot());
-        h.assertValueEqual(AiotModules.stored(player.getMainHandItem()).size(), 1, "the retired modules are out of the AIOT");
-        h.assertFalse(AiotModules.find(player.getMainHandItem(), ModuleType.NEXUS_LINK).isEmpty(), "and the Nexus Link stays");
-        h.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 2, "their diamonds came back");
-        h.assertValueEqual(player.getInventory().countItem(Items.LAPIS_LAZULI), 4, "the Vein module's 4 lapis");
-        h.assertValueEqual(player.getInventory().countItem(Items.REDSTONE), 4, "the 3x3 module's 4 redstone");
-        h.assertValueEqual(player.getInventory().countItem(Items.IRON_INGOT), 8, "and 8 iron ingots");
-        // The menu shows the module that is left
-        h.assertTrue(menu.getSlot(0).getItem().getItem() instanceof ModuleItem, "the slot is filled");
-        h.succeed();
-    }
-
-    @GameTest
-    public void aLooseRetiredModuleGivesItsMaterialsWhenUsed(GameTestHelper h) {
-        ServerPlayer player = miner(h);
-        player.getInventory().clearContent();
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.RETIRED_VEIN_MINING_MODULE));
-        // The way the game does it when the player right-clicks with it in hand
-        var result = player.gameMode.useItem(player, h.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
-        h.assertTrue(result.consumesAction(), "right-clicking it does something");
-        h.assertTrue(!player.getMainHandItem().is(ModItems.RETIRED_VEIN_MINING_MODULE), "and uses it up, " + player.getMainHandItem());
-        h.assertTrue(player.getMainHandItem().is(Items.IRON_INGOT), "it turns into its iron: " + player.getMainHandItem());
-        h.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 1, "a diamond");
-        h.assertValueEqual(player.getInventory().countItem(Items.LAPIS_LAZULI), 4, "4 lapis");
-        h.assertValueEqual(player.getInventory().countItem(Items.IRON_INGOT), 4, "4 iron ingots");
-        h.succeed();
-    }
-
-    @GameTest
-    public void aRetiredModuleInsideABreakingAiotStillDrops(GameTestHelper h) {
-        ServerPlayer player = miner(h);
-        ItemStack old = oldAiot(h, 0, 1, 2);
-        player.setItemInHand(InteractionHand.MAIN_HAND, old);
-        old.setDamageValue(old.getMaxDamage() - 1);
-        BlockPos target = new BlockPos(2, 2, 3);
-        h.setBlock(target, Blocks.STONE);
-        lookAt(h, player, target);
-        VeinKey.set(player, false);
-        mine(h, player, target);
-        h.assertTrue(player.getMainHandItem().isEmpty(), "the AIOT broke");
-        long dropped = h.getLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(4)).stream()
-                .map(ItemEntity::getItem).filter(stack -> stack.is(ModItems.RETIRED_VEIN_MINING_MODULE) || stack.is(ModItems.RETIRED_AREA_MINING_MODULE) || stack.getItem() instanceof ModuleItem).count();
-        h.assertValueEqual(dropped, 3L, "all three stacks dropped, the retired one too");
+        h.assertValueEqual(AiotModules.stored(old).size(), 1, "what no longer exists is gone");
         h.succeed();
     }
 

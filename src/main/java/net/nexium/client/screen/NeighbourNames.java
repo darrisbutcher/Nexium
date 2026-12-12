@@ -5,12 +5,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.nexium.conduit.ConduitBundleBlockEntity;
 import net.nexium.conduit.ConduitType;
-import net.nexium.registry.ModItems;
 
 /** Names what is next to a block on a given side, read from the client's copy of the world. */
 final class NeighbourNames {
@@ -29,17 +27,21 @@ final class NeighbourNames {
         if (state.isAir()) return Component.translatable("screen.nexium.nothing");
         if (level.getBlockEntity(n) instanceof ConduitBundleBlockEntity bundle) {
             if (bundle.typeMask() == 7) {
-                return Component.translatable("item.nexium.conduit").append(Component.translatable(bundle.tier(ConduitType.ITEM) >= 3 ? "conduit.nexium.tier3" : bundle.tier(ConduitType.ITEM) >= 2 ? "conduit.nexium.tier2" : "conduit.nexium.tier1"));
+                return Component.translatable("item.nexium.conduit").append(tier(bundle.tier(ConduitType.ITEM)));
             }
             MutableComponent out = Component.empty();
             for (ConduitType t : ConduitType.VALUES) {
                 if (!bundle.has(t)) continue;
                 if (!out.getSiblings().isEmpty()) out.append(", ");
-                out.append(new ItemStack(ModItems.conduitFor(t, bundle.tier(t))).getHoverName());
+                out.append(Component.translatable("conduit.nexium.named", Component.translatable("conduit.nexium." + t.key())).append(tier(bundle.tier(t))));
             }
             if (!out.getSiblings().isEmpty()) return out;
         }
         return state.getBlock().getName();
+    }
+
+    private static Component tier(int tier) {
+        return Component.translatable(tier >= 3 ? "conduit.nexium.tier3" : tier >= 2 ? "conduit.nexium.tier2" : "conduit.nexium.tier1");
     }
 
     private NeighbourNames() {}

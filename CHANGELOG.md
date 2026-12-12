@@ -3,6 +3,33 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.38.0
+
+**Changes**
+
+* **The Jetpack stops where you let go.** In jetpack flight, letting go of the movement keys stops you on the spot instead of gliding on, and letting go of jump and sneak holds your height. Creative flight is unchanged.
+* **The Infinite Lava Source gives a bucket every 25 seconds.** A Fluid Intake beside it takes one bucket, then waits 25 seconds for the next (it gave up to 8 buckets a second). That is enough lava for one Nexium Thermal Generator, four Advanced or twenty Tier 1.
+* **Each overclock step costs a quarter more.** A farm at x2 uses 2.5 times its normal energy a tick, x4 6 times, x8 14, x16 32 and x32 72 times (it was 2, 4, 8, 16 and 32 times, so going faster cost nothing extra). The energy buffer grows to match. This counts for every farm, the Iron Farm, the Experience Farm and the Freezer.
+* **The Enchanted Grindstone costs experience.** Pulling an enchantment onto a book costs as many levels as the enchantment's level (Sharpness V costs 5, Mending 1). A row you can't pay for is dimmed and its tooltip says how many levels it needs. It is free in creative mode.
+
+**Fixes**
+
+* **The Magnet no longer puts a Backpack in the Backpack.** A Backpack picked up off the ground goes to your inventory.
+* **Padlocks keep hoppers and rails out.** A player who can't open a padlocked block can no longer place a hopper or a rail against it to drain it.
+* Seven farm settings (Villager Breeder, Piglin Barter, Livestock, Crop, Gourd, Moss and Froglight Farm) still described how those farms worked before; their tooltips now say what each farm makes.
+
+**Removed: support for worlds from older versions**
+
+What was kept only so that old worlds would load is gone. In a world from before, these items and blocks vanish when it loads; whatever else is in the same chest, Backpack, AIOT or inventory stays.
+
+* **The six old conduit items** (Item, Fluid and Energy Conduit, Tier 1 and Tier 2), replaced by the Conduit long ago. Placed conduits keep working, but one that still lacks a type is no longer completed by using a Conduit on it.
+* **The Import/Export Bus.** A placed one vanishes; a conduit side set to Net does its job.
+* **The retired Vein Mining and 3x3 Mining Modules** and **the Torch Stack Module**.
+* An old **Lock Upgrade** in a drawer is no longer turned into a lock, an old Void Upgrade saved in a capacity slot is no longer moved to the Void slot, and the setting changes of 1.6.0, 1.18.0 and 1.22.1 are no longer carried over into an old `config/nexium.json`.
+* **Farms no longer read what older farms held:** an input item (bread, gold, feed or bone meal), an Iron Farm's bread and boost, a 1.19 Bee Farm's honey tank and the one mode a Generator or Tree Farm had before the Outputs menu. A farm keeps its output, progress, picks and settings.
+
+**Clean-up.** Unused code, 23 unused translations and the old resources (models, textures, loot tables) of the removed items are gone.
+
 ## 1.37.0
 
 **Progression**

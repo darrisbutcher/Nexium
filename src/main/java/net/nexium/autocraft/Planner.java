@@ -47,11 +47,6 @@ public final class Planner {
     public record Plan(List<Step> steps, Map<ItemVariant, Long> use, Map<ItemVariant, Long> missing, boolean tooBig) {
         public boolean ok() { return missing.isEmpty() && !tooBig && !steps.isEmpty(); }
 
-        public long totalCrafts() {
-            long n = 0;
-            for (Step s : steps) n += s.crafts;
-            return n;
-        }
     }
 
     private static final class State {

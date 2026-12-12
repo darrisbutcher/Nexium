@@ -9,10 +9,4 @@ public interface Lockable {
 
     /** Locks or unlocks. Locking reserves every slot for what it holds now; unlocking frees them all. */
     void setLocked(boolean locked);
-
-    /**
-     * An older save kept the lock as an upgrade item in the drawer: the drawer stays locked, and the keys it held
-     * are handed back (dropped beside it) the next time it ticks.
-     */
-    void restoreLegacyLock(int keys);
 }

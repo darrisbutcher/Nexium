@@ -122,10 +122,6 @@ public final class TorchGrid {
         }
     }
 
-    public boolean isSpawnable(int index) {
-        return (flags[index] & SPAWNABLE) != 0;
-    }
-
     /** Dark, and not lit by a torch planned so far. */
     public boolean isDark(int index) {
         return (flags[index] & (DARK | COVERED)) == DARK;

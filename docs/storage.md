@@ -17,7 +17,7 @@
   framed in purple), so it never takes a capacity slot; a Void Upgrade from an older drawer moves into it. The **Drawer Key** (`SGS / GTG / SGS`:
   sticks, gold nuggets, a tripwire hook) locks a drawer: right-click any drawer, compacting drawer or fluid drawer with it to lock it
   and again to unlock it. It is never used up, any key fits any drawer, and a locked drawer keeps each slot reserved for its item
-  (padlock on the front). An older Lock Upgrade is a Drawer Key now: a drawer that held one stays locked and drops the key.
+  (padlock on the front).
 * **Fluid Drawers** hold 32 buckets of one fluid. **Compacting Drawers** hold nuggets/ingots/blocks (any reversible
   9:1 or 4:1 recipe), 54 stacks of the largest form.
 * Breaking a drawer keeps its contents and upgrades in the item, like a shulker box.
@@ -44,8 +44,7 @@ on). What is inside stays inside.
   carries the storage network along, linking connectors, terminals and other conduits. No power.
 * **Storage network on a conduit side**: the **Net** button in an Item or Fluid conduit side's settings makes the network one more channel of the side. An
   extracting side also sends what it takes into the network (**Import**); an inserting side also fills the block it faces from the network (**Export**). The side's
-  filter, speed upgrades and redstone setting apply. This replaces the **Import/Export Bus**, which can no longer be made: one in a world turns into a Tier 2 Item, Fluid and Energy
-  Conduit whose side on its old face is set to Net, with its filter (a filtered bus keeps the filter on the item side and leaves the fluid side off).
+  filter, speed upgrades and redstone setting apply.
 * **Level Emitter**: a redstone signal while the network holds at least (or fewer than) an amount of one item or fluid.
 * **Crafting Terminal**: items and fluids in one grid with search (words work together; `@mod` filters by mod, `#tag` by item tag, `$text` by tooltip text, a leading `-` leaves matches out, quotes keep a phrase together) and sorting (A to Z to start with; the button cycles name, count and mod), a network
   fill bar, the vanilla recipe book, and a red **X** that empties the crafting grid. Hovering an item lists the drawers, disks and chests that hold it, and the **Inv / Net** button picks whether crafted items go to your inventory or the network (per player; your inventory if the network is full). **Shift-clicking the result** crafts
@@ -167,8 +166,6 @@ place it or right-click it to outline those chunks for a minute.
   64 items every half second, 40,000 mB/tick and 1,000,000 NE/tick: a **Nexium Conduit Upgrade** (`N U N / U E U / N U N`: Nexium ingots, Advanced
   Conduit Upgrades, an Eye of Ender; makes 2) raises a placed Tier 2 conduit (it says so if the conduit is still Tier 1), or sits in the middle of a
   crafting grid with **8 Advanced Conduits** around it (`A A A / A U A / A A A`) to make 8 **Nexium Conduits**, which place as Tier 3 (gold hub and plates).
-  Conduits placed before the Conduit became one item keep working; carrying an old one swaps it for
-  a Conduit (and an Advanced Conduit Upgrade for a Tier 2 one), and a Conduit used on one that lacks a type adds it.
 * Every side has one or more **insert** colours and one or more **extract** colours; what a side extracts goes to insert sides
   of any of its extract colours. In the side's settings the **In** and **Out** rows are grids of the 16 colours: click one to switch
   it on or off (at least one stays on in each). A side has one filter, shared by all its colours. The **Net** button adds the storage network as one more channel (see Simple network).

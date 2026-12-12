@@ -55,8 +55,6 @@ vanilla. Endermen never pick up blocks.
   to 8 per sweep, takes no more than the Backpack holds, and does nothing in the Nether (light can't stop spawns
   there) or in adventure or spectator mode. It works while the Backpack's screen is open too: the torches on the screen are the
   ones placed.
-* **Torch Stack Module** (retired): every stackable item stacks to **1,024** in the Backpack's slots now, with no module. The item
-  stays in the game so a Backpack that holds one still loads, but it does nothing, has no recipe and no longer fits a slot.
 * **Feeding Module** (4 bread around a golden carrot, with copper nuggets in the corners): eats for you. Once a second it
   checks how much of your hunger bar is missing and eats the food in the Backpack that restores the most without any of it
   being wasted. It never eats foods with side effects (rotten flesh, pufferfish, golden apples, chorus fruit and the like),

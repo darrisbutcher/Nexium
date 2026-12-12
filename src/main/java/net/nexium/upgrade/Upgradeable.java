@@ -49,28 +49,9 @@ public interface Upgradeable {
         return true;
     }
 
-    /**
-     * Fills {@code upgrades} from a saved list. Older saves kept a Lock Upgrade (now the Drawer Key) in the list, in the
-     * fifth slot or an older save's general one: it is not an upgrade any more, so it is left out, and counted so the
-     * drawer can stay locked and hand the key back. Returns how many keys there were.
-     */
-    static int loadSaved(java.util.List<ItemStack> saved, NonNullList<ItemStack> upgrades) {
-        int keys = 0;
-        for (int i = 0; i < upgrades.size(); i++) upgrades.set(i, ItemStack.EMPTY);
-        for (int i = 0; i < saved.size(); i++) {
-            ItemStack stack = saved.get(i);
-            if (stack.isEmpty()) continue;
-            if (stack.getItem() instanceof DrawerKeyItem) keys += stack.getCount();
-            // A Void Upgrade always goes in the Void slot, so one saved in a capacity slot (as before the Void slot) frees that slot
-            else if (isVoid(stack) && upgrades.get(VOID_SLOT).isEmpty()) upgrades.set(VOID_SLOT, stack);
-            else if (i < CAPACITY_SLOTS) upgrades.set(i, stack);
-            else if (i != VOID_SLOT) continue;
-            else {
-                // Something that is no Void Upgrade in the Void slot (not made by this version): into a free capacity slot
-                for (int j = 0; j < CAPACITY_SLOTS; j++) if (upgrades.get(j).isEmpty()) { upgrades.set(j, stack); break; }
-            }
-        }
-        return keys;
+    /** Fills {@code upgrades} from a saved list. */
+    static void loadSaved(java.util.List<ItemStack> saved, NonNullList<ItemStack> upgrades) {
+        for (int i = 0; i < upgrades.size(); i++) upgrades.set(i, i < saved.size() ? saved.get(i) : ItemStack.EMPTY);
     }
 
     default int capacityMultiplier() {
@@ -104,10 +85,7 @@ public interface Upgradeable {
     /** Restores upgrades from a placed item. Does not call {@link #onUpgradesChanged()}. */
     default void applyUpgrades(DataComponentGetter components) {
         ItemContainerContents contents = components.get(ModComponents.UPGRADES);
-        if (contents != null) {
-            int keys = loadSaved(contents.itemCopies().toList(), getUpgrades());
-            if (keys > 0 && this instanceof Lockable lockable) lockable.restoreLegacyLock(keys);
-        }
+        if (contents != null) loadSaved(contents.itemCopies().toList(), getUpgrades());
         if (this instanceof Lockable lockable && Boolean.TRUE.equals(components.get(ModComponents.DRAWER_LOCKED))) {
             lockable.setLocked(true);
         }

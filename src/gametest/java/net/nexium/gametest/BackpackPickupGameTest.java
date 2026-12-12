@@ -33,7 +33,6 @@ import net.nexium.essentials.backpack.BackpackModuleType;
 import net.nexium.essentials.backpack.BackpackModules;
 import net.nexium.essentials.backpack.BackpackPickup;
 import net.nexium.essentials.backpack.Backpacks;
-import net.nexium.essentials.config.NexusConfig;
 import net.nexium.essentials.registry.ModItems;
 import net.nexium.essentials.slots.ExtraSlots;
 import net.nexium.filter.FilterData;
@@ -534,7 +533,7 @@ public class BackpackPickupGameTest {
         BackpackMenu menu = new BackpackMenu(1, player.getInventory(), Backpacks.EQUIPPED);
         for (BackpackModuleType type : List.of(BackpackModuleType.MAGNET, BackpackModuleType.SORT, BackpackModuleType.VOID)) {
             h.assertTrue(menu.getSlot(0).mayPlace(module(type)), type + " fits a module slot");
-            h.assertTrue(!type.retired() && !type.alwaysOn(), type + " is current and has a switch");
+            h.assertTrue(!type.alwaysOn(), type + " has a switch");
         }
         h.assertTrue(BackpackModuleType.MAGNET.filtered() && BackpackModuleType.VOID.filtered() && !BackpackModuleType.SORT.filtered(), "the Magnet and the Void have filters, the Sort module has not");
         h.assertValueEqual(BackpackModules.SLOTS, 6, "the Backpack still has six module slots, though there are nine modules now");

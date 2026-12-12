@@ -3,23 +3,13 @@ package net.nexium.gametest;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
-import net.minecraft.world.level.block.state.properties.ChestType;
-import net.minecraft.world.phys.AABB;
 import net.nexium.essentials.capture.CapturedMob;
-import net.nexium.essentials.capture.MobCapture;
 import net.nexium.essentials.config.NexusConfig;
 import net.nexium.essentials.farm.FarmBlock;
 import net.nexium.essentials.farm.FarmBlockEntity;
@@ -28,9 +18,6 @@ import net.nexium.essentials.registry.ModBlocks;
 import net.nexium.essentials.registry.ModComponents;
 import net.nexium.essentials.registry.ModItems;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 /** The other one-block farms: what each one makes. */
 public class FarmGameTest {
@@ -177,7 +164,7 @@ public class FarmGameTest {
     @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 40)
     public void livestockMakesEveryAnimalsDropsWithNothingFed(GameTestHelper h) {
         FarmBlockEntity farm = farm(h, FarmKind.LIVESTOCK);
-        h.assertTrue(!farm.canPlaceItem(FarmBlockEntity.INPUT_SLOT, new ItemStack(Items.WHEAT)), "no feed goes in");
+        h.assertTrue(!farm.canPlaceItem(0, new ItemStack(Items.WHEAT)), "no feed goes in");
         cycles(h, farm, 20);
         h.assertTrue(count(farm, Items.BEEF) > 0 && count(farm, Items.LEATHER) > 0 && count(farm, Items.MUTTON) > 0, "cow and sheep drops");
         h.assertTrue(count(farm, Items.CHICKEN) > 0 && count(farm, Items.FEATHER) > 0, "chicken drops");
@@ -228,14 +215,13 @@ public class FarmGameTest {
     public void mossAndCropFarmsRunOnPowerAlone(GameTestHelper h) {
         FarmBlockEntity moss = farm(h, FarmKind.MOSS);
         tick(h, moss, 1);
-        h.assertTrue(!moss.isStarved(), "the Moss Farm needs no bone meal");
+        h.assertValueEqual(moss.progress(), 1, "the Moss Farm needs no bone meal");
         tick(h, moss, 3 * FarmKind.MOSS.cycleTicks());
         h.assertTrue(count(moss, Items.MOSS_BLOCK) >= 9, "it makes moss");
         h.setBlock(FARM, net.minecraft.world.level.block.Blocks.AIR);
         FarmBlockEntity crop = farm(h, FarmKind.CROP);
         tick(h, crop, FarmKind.CROP.cycleTicks());
         h.assertValueEqual(count(crop, Items.WHEAT), 3, "one cycle at the normal speed");
-        for (FarmKind kind : FarmKind.values()) h.assertTrue(!kind.hasInput(), kind + " has no input");
         h.succeed();
     }
 
@@ -245,14 +231,6 @@ public class FarmGameTest {
         cycles(h, bees, 10);
         h.assertTrue(count(bees, Items.HONEYCOMB) >= 10 && count(bees, Items.HONEYCOMB) <= 30, "1 to 3 honeycomb a cycle: " + count(bees, Items.HONEYCOMB));
         h.assertValueEqual(count(bees, Items.HONEY_BOTTLE), 20, "2 bottles of honey a cycle in the output");
-        // A farm saved with 1.19's honey tank (a quarter bucket a bottle) hands it back as bottles
-        var out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, h.getLevel().registryAccess());
-        bees.saveWithFullMetadata(out);
-        out.putLong("honey", 5 * (net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants.BUCKET / 4));
-        FarmBlockEntity loaded = new FarmBlockEntity(bees.getBlockPos(), bees.getBlockState());
-        loaded.setLevel(h.getLevel());
-        loaded.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, h.getLevel().registryAccess(), out.buildResult()));
-        h.assertValueEqual(count(loaded, Items.HONEY_BOTTLE), 25, "the old tank comes back as 5 bottles");
         h.succeed();
     }
 
@@ -402,9 +380,8 @@ public class FarmGameTest {
 
     @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 20)
     public void theNewFarmsAndTheBreederRunOnTheirTimes(GameTestHelper h) {
-        // The defaults (the test world's saved config has already been moved on from the old 24000, too)
         h.assertValueEqual(new net.nexium.essentials.config.NexusConfig().villagerBreederTicks, 12000, "the breeder: 10 minutes");
-        h.assertValueEqual(FarmKind.VILLAGER_BREEDER.cycleTicks(), 12000, "and an old config moved to it");
+        h.assertValueEqual(FarmKind.VILLAGER_BREEDER.cycleTicks(), 12000, "and the farm runs on it");
         h.assertValueEqual(FarmKind.WITCH.cycleTicks(), 200, "witches: 10 seconds");
         h.assertValueEqual(FarmKind.SUGAR_CANE.cycleTicks(), 400, "cane: 20 seconds");
         h.assertValueEqual(FarmKind.BAMBOO.cycleTicks(), 400, "bamboo: 20 seconds");
@@ -478,11 +455,7 @@ public class FarmGameTest {
         FarmBlockEntity breeder = farm(h, FarmKind.VILLAGER_BREEDER);
         tick(h, breeder, 5);
         h.assertValueEqual(breeder.progress(), 5, "no food needed: it works");
-        h.assertTrue(!breeder.isStarved(), "never starved");
-        // An older farm's input item is dropped, not kept
-        breeder.setItem(FarmBlockEntity.INPUT_SLOT, new ItemStack(Items.BREAD, 3));
-        tick(h, breeder, 1);
-        h.assertTrue(breeder.getItem(FarmBlockEntity.INPUT_SLOT).isEmpty(), "leftover input is cleared out");
+        h.assertValueEqual(breeder.getContainerSize(), FarmBlockEntity.OUTPUT_SLOTS, "and it has only its output slots");
         h.succeed();
     }
 
@@ -510,7 +483,7 @@ public class FarmGameTest {
         FarmBlockEntity piglin = farm(h, FarmKind.PIGLIN_BARTER);
         h.assertTrue(piglin.getSlotsForFace(Direction.DOWN).length == FarmBlockEntity.OUTPUT_SLOTS, "the output from below");
         h.assertTrue(piglin.getSlotsForFace(Direction.UP).length == 0, "nothing goes in from above");
-        h.assertTrue(!piglin.canPlaceItemThroughFace(FarmBlockEntity.INPUT_SLOT, new ItemStack(Items.GOLD_INGOT), Direction.NORTH), "gold doesn't go in");
+        h.assertTrue(!piglin.canPlaceItemThroughFace(0, new ItemStack(Items.GOLD_INGOT), Direction.NORTH), "gold doesn't go in");
         h.assertTrue(!piglin.canTakeItemThroughFace(0, ItemStack.EMPTY, Direction.UP), "no taking from above");
         FarmBlockEntity shulker = farm(h, FarmKind.SHULKER);
         h.assertTrue(shulker.getSlotsForFace(Direction.UP).length == 0, "a farm with no input has no input side");

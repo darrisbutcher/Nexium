@@ -30,13 +30,12 @@ import java.util.stream.IntStream;
  * A 1-block iron farm: four 3-villager golem farms in a box. Every {@code ironFarmGolemTicks} it "kills a golem"
  * and keeps the drops (3-5 iron) in 27 output slots, which hoppers can only take from below.
  *
- * <p>It needs only Nexus Energy: no bread or other boost. A full output or a redstone signal pauses the farm.
+ * <p>It needs only Nexus Energy. A full output or a redstone signal pauses the farm.
  */
 public class IronFarmBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, ExtendedMenuProvider<BlockPos>,
         net.nexium.util.ComparatorReadable {
     public static final int OUTPUT_SLOTS = 27;
-    public static final int BREAD_SLOT = OUTPUT_SLOTS;
-    public static final int SIZE = OUTPUT_SLOTS + 1;
+    public static final int SIZE = OUTPUT_SLOTS;
     /** Most a golem can drop, so there is always room for a whole golem before one is made. */
     public static final int MAX_IRON = 5;
 
@@ -45,14 +44,10 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
     private int progress;
-    private int boostLeft;
-    private long boostUsed;
-    private long cooldown;
     /** The output had no room for another golem last tick (not saved; worked out again every tick). */
     private boolean full;
     /** No energy for this tick's work (not saved; worked out again every tick). */
     private boolean unpowered;
-    /** Nexus Energy the Iron Farm uses each tick it works. */
     /** The base NE a tick it uses; what it really uses is {@link #energyPerTick()}, which the machine energy multiplier scales. */
     public static final int BASE_ENERGY_PER_TICK = 40;
 
@@ -111,15 +106,6 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
     private void work(RandomSource random) {
         cell.topUp(energy);
         NexusConfig config = NexusConfig.get();
-        // An older version's bread, and boost and cooldown, are gone: the bread is dropped
-        if (!items.get(BREAD_SLOT).isEmpty() && level != null) {
-            ItemStack old = items.get(BREAD_SLOT);
-            items.set(BREAD_SLOT, ItemStack.EMPTY);
-            net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5, old);
-        }
-        boostLeft = 0;
-        boostUsed = 0;
-        cooldown = 0;
         boolean wasFull = full;
         full = !hasRoomForGolem();
         // A comparator reads 15 while the farm is stopped for lack of room
@@ -134,7 +120,7 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
                 progress -= perGolem;
                 killGolem(random);
             }
-            // Out of room part way through a boosted tick: wait at the finish line
+            // Out of room part way through an overclocked tick: wait at the finish line
             progress = Math.min(progress, perGolem);
             full = !hasRoomForGolem();
         }
@@ -184,9 +170,6 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
         return Math.min(1.0F, (float) progress / NexusConfig.get().ironFarmGolemTicks);
     }
 
-    public int boostLeft() { return boostLeft; }
-    public long boostUsed() { return boostUsed; }
-    public long cooldown() { return cooldown; }
     public boolean isFull() { return full; }
 
     /** A redstone signal stops the farm. */
@@ -196,17 +179,12 @@ public class IronFarmBlockEntity extends BaseContainerBlockEntity implements Wor
     }
 
     public IronFarmTimers timers() {
-        return new IronFarmTimers(progress, boostLeft, boostUsed, cooldown);
+        return new IronFarmTimers(progress);
     }
 
     public void setTimers(IronFarmTimers timers) {
         progress = Math.max(0, timers.progress());
         setChanged();
-    }
-
-    /** The farm takes no bread (or anything else) any more: it only needs power. */
-    public boolean acceptsBread() {
-        return false;
     }
 
     // ---------------------------------------------------------------- container

@@ -86,22 +86,8 @@ public final class TerminalQuery {
         return terms.isEmpty() ? EMPTY : new TerminalQuery(List.copyOf(terms));
     }
 
-    public List<Term> terms() { return terms; }
-
     /** A search with no words: everything shows. */
     public boolean isEmpty() { return terms.isEmpty(); }
-
-    /** Whether it has a {@code $} word, which needs every tooltip (the screen builds those only then). */
-    public boolean usesTooltips() {
-        for (Term term : terms) if (term.kind() == Kind.TOOLTIP) return true;
-        return false;
-    }
-
-    /** Whether it has a {@code #} word, which needs every tag. */
-    public boolean usesTags() {
-        for (Term term : terms) if (term.kind() == Kind.TAG) return true;
-        return false;
-    }
 
     public boolean matches(Subject subject) {
         for (Term term : terms) {

@@ -10,7 +10,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.nexium.aiot.module.AiotModules;
 import net.nexium.aiot.module.ModuleItem;
-import net.nexium.aiot.module.RetiredModuleItem;
 import net.nexium.essentials.config.NexusConfig;
 import net.nexium.registry.ModMenus;
 import net.nexium.util.BaseMenu;
@@ -54,14 +53,6 @@ public class ToolMenuMenu extends BaseMenu {
         super(ModMenus.TOOL_MENU, id);
         this.player = inventory.player;
         this.toolSlot = toolSlot;
-        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-            // An AIOT saved with the retired Vein Mining Module hands it back as its materials
-            var retired = AiotModules.takeRetired(tool());
-            if (!retired.isEmpty()) {
-                for (ItemStack module : retired) RetiredModuleItem.refund(serverPlayer, module);
-                serverPlayer.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.nexium.retired_module_returned"));
-            }
-        }
         if (!player.level().isClientSide()) {
             loading = true;
             NonNullList<ItemStack> installed = AiotModules.slots(tool());
