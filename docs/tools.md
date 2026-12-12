@@ -51,7 +51,9 @@
 * **3x3 mining** (no module: built into every AIOT, off until switched on): mines the 3x3 around the block, facing you. Press **X** (rebind under Controls > Key Binds >
   Nexium), or use the tool menu button, to switch it on or off for the AIOT in your hand. With a **tunnel length** set in the tool menu it digs that
   many 3x3 layers going away from you, one swing, with the same rules for every block. Only blocks the AIOT is made for, at most about twice as
-  hard as the block you mined, and never blocks with contents such as chests.
+  hard as the block you mined, and never blocks with contents such as chests. Under the Elixir of Bedrock Breaking, bedrock counts as obsidian:
+  mining bedrock with a Diamond AIOT or better clears the bedrock in the 3x3 (or tunnel) too, while mining softer blocks leaves it, as it leaves
+  obsidian. Vein mining never takes bedrock.
 * **Vein mining** (no module, **any tool or an empty hand**): mining any block, stone included, mines every block of the same
   kind touching it, up to the size set in an AIOT's tool menu (any other tool or a bare hand takes up to `aiotVeinMaxBlocks`).
   Grasses, ferns, bushes, dead bushes, azaleas and leaf litter (the `#nexium:vein_plants` tag) count as one kind, so a mixed

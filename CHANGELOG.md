@@ -3,6 +3,12 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.39.1
+
+**Changes**
+
+* **The 3x3 takes bedrock under the Elixir of Bedrock Breaking.** While the effect lasts, bedrock counts as obsidian for an AIOT's 3x3 mining and tunnel: mining bedrock with a Diamond AIOT or better clears the bedrock in the 3x3 along with everything softer, while mining stone or deepslate leaves it alone, as it leaves obsidian. The outline preview shows it too. Vein mining still never takes bedrock.
+
 ## 1.39.0
 
 **Changes**
