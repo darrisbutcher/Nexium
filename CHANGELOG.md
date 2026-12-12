@@ -20,6 +20,11 @@ Pull requests are squash merged, so each one is a single commit on `main`.
 * **The Advanced and Nexium conduits swap colours.** The Advanced Conduit (Tier 2) is now gold, hub and plates, and the Nexium
   Conduit (Tier 3) emerald, with their upgrade items to match.
 
+**Fixes**
+
+* The Codex no longer links a word inside the page's own name to another page, and "water" no longer links to the Sponges page.
+* The Hostile Mob Switch's screen is tall enough for its help text (its last line ran past the bottom).
+
 ## 1.39.1
 
 **Changes**
