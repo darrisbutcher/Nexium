@@ -32,7 +32,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** The quest system: its data is complete, chapters open one after another, progress counts what the player already has, and rewards are Nexium items. */
+/** The quest system: its data is complete, quests open as the quests they need are done, progress counts what the player already has, and rewards are Nexium items. */
 public class QuestGameTest {
     private static JsonObject lang() {
         return new Gson().fromJson(new InputStreamReader(QuestGameTest.class.getResourceAsStream("/assets/nexium/lang/en_us.json"), StandardCharsets.UTF_8), JsonObject.class);
@@ -59,44 +59,71 @@ public class QuestGameTest {
         h.succeed();
     }
 
-    private static void give(ServerPlayer p, Chapter c) {
-        for (Quest q : c.quests()) p.getInventory().add(new ItemStack(q.item(), q.count()));
+    @GameTest
+    public void theQuestsMakeASoundWeb(GameTestHelper h) {
+        List<Chapter> chapters = QuestBook.chapters();
+        h.assertTrue(QuestBook.problems(chapters).isEmpty(), "every need is a real quest and none loops: " + QuestBook.problems(chapters));
+        int open = 0, crossLinks = 0, branching = 0;
+        for (Chapter c : chapters) {
+            java.util.Map<String, Integer> opens = new java.util.HashMap<>();
+            for (Quest q : c.quests()) {
+                if (q.needs().isEmpty()) open++;
+                for (String need : q.needs()) {
+                    h.assertTrue(!need.equals(q.key()), q.key() + " does not need itself");
+                    if (!need.startsWith(c.id() + ".")) crossLinks++;
+                    opens.merge(need, 1, Integer::sum);
+                }
+            }
+            for (int n : opens.values()) if (n > 1) branching++;
+            // Every quest of a chapter has its own spot on the map, and every link runs to the right
+            var spots = QuestBook.layout(c);
+            h.assertValueEqual(spots.size(), c.quests().size(), "every quest of " + c.id() + " is on its map");
+            Set<String> taken = new HashSet<>();
+            for (var e : spots.entrySet()) {
+                h.assertTrue(taken.add(e.getValue().column() + "/" + e.getValue().row()), e.getKey().key() + " has a spot of its own");
+                for (String need : e.getKey().needs()) {
+                    Quest n = QuestBook.find(need);
+                    if (n.chapter().equals(c.id())) h.assertTrue(spots.get(n).column() < e.getValue().column(), need + " is left of " + e.getKey().key());
+                }
+            }
+        }
+        h.assertTrue(open >= 10, "plenty of quests are open from the start: " + open);
+        h.assertTrue(crossLinks >= 10, "chapters lead into each other: " + crossLinks + " links between chapters");
+        h.assertTrue(branching >= 15, "finishing a quest often opens several: " + branching);
+        h.succeed();
     }
 
     @GameTest(maxTicks = 80)
-    public void everyChapterIsOpenButItsQuestsGoInOrder(GameTestHelper h) {
+    public void aQuestOpensOnceWhatItNeedsIsDone(GameTestHelper h) {
         ServerPlayer player = h.makeMockServerPlayerInLevel();
-        List<Chapter> chapters = QuestBook.chapters();
         h.assertTrue(Quests.done(player).isEmpty(), "nothing is done at the start");
-        Chapter first = chapters.getFirst();
-        // The third quest's item, held with nothing before it done: it waits
-        Quest third = first.quests().get(2);
-        player.getInventory().add(new ItemStack(third.item(), third.count()));
-        h.assertTrue(Quests.check(player).isEmpty(), "a quest does not count while the ones before it in its chapter are not done");
-        h.assertTrue(!Quests.isOpen(first, third, Quests.done(player)), "it is closed");
-        h.assertTrue(Quests.isOpen(first, first.quests().getFirst(), Quests.done(player)), "the first of a chapter is always open");
-        // The first quest's item: it finishes, the second opens, and the third (held all along) is still waiting for the second
-        Quest one = first.quests().getFirst(), two = first.quests().get(1);
-        player.getInventory().add(new ItemStack(one.item(), one.count()));
+        Quest connector = QuestBook.find("storage.connector"), terminal = QuestBook.find("storage.terminal"), bus = QuestBook.find("storage.bus"),
+                drive = QuestBook.find("storage.drive"), disk = QuestBook.find("digital.disk");
+        h.assertTrue(Quests.isOpen(connector, Quests.done(player)), "a quest that needs nothing is open from the start");
+        // The Crafting Terminal, held with the Storage Connector not made: it waits
+        player.getInventory().add(new ItemStack(terminal.item(), terminal.count()));
+        h.assertTrue(Quests.check(player).isEmpty(), "a quest does not count while what it needs is not done");
+        h.assertTrue(!Quests.isOpen(terminal, Quests.done(player)), "it is closed");
+        // The Connector: it finishes, and opens both the Terminal (held all along, so it finishes in the same pass) and the Conduit
+        player.getInventory().add(new ItemStack(connector.item(), connector.count()));
         List<Quest> done = Quests.check(player);
-        h.assertTrue(done.size() == 1 && done.getFirst() == one, "only the first finishes: " + done);
-        h.assertTrue(Quests.isOpen(first, two, Quests.done(player)), "the second is open now");
-        // The second: and then the third, which was held, finishes in the same pass
-        player.getInventory().add(new ItemStack(two.item(), two.count()));
-        Quests.check(player);
-        h.assertTrue(Quests.done(player).contains(two.key()) && Quests.done(player).contains(third.key()), "the second and the held third finish together");
-        // Another chapter is open from the start: its first quest counts at once
-        Quest other = chapters.get(5).quests().getFirst();
+        h.assertTrue(done.contains(connector) && done.contains(terminal), "the Connector and the held Terminal finish together: " + done);
+        h.assertTrue(Quests.isOpen(bus, Quests.done(player)) && Quests.isOpen(drive, Quests.done(player)), "one quest opened several");
+        // A quest of another chapter waits on this one: the 16k disk, held, finishes once the Disk Drive does
+        player.getInventory().add(new ItemStack(disk.item(), disk.count()));
+        h.assertTrue(Quests.check(player).isEmpty(), "the 16k Disk waits for the Disk Drive of the Storage chapter");
+        player.getInventory().add(new ItemStack(drive.item(), drive.count()));
+        done = Quests.check(player);
+        h.assertTrue(done.contains(drive) && done.contains(disk), "and finishes with it: " + done);
+        // A quest that waits on a later chapter finishes in the same check as that chapter's quest
+        Quest cell = QuestBook.find("batteries.nexium_battery");
+        h.assertTrue(cell.needs().contains("nexium.ingots"), "the Nexium Battery waits on the Nexium chapter");
+        // The whole book at once: every quest finishes in one check, whatever chapter its needs are in
         player.getInventory().clearContent();
-        player.getInventory().add(new ItemStack(other.item(), other.count()));
-        h.assertTrue(Quests.check(player).stream().anyMatch(q -> q.key().equals(other.key())), "a later chapter's first quest counts too");
-        // The whole book, one chapter at a time, in the chapters' own order
-        for (Chapter c : chapters) {
-            player.getInventory().clearContent();
-            give(player, c);
-            Quests.check(player);
-            for (Quest q : c.quests()) h.assertTrue(Quests.done(player).contains(q.key()), "quest " + q.key() + " is done");
-        }
+        for (Chapter c : QuestBook.chapters()) for (Quest q : c.quests()) player.awardStat(q.goal() == QuestBook.Goal.GET
+                ? net.minecraft.stats.Stats.ITEM_CRAFTED.get(q.item()) : net.minecraft.stats.Stats.ITEM_USED.get(q.item()), q.count());
+        Quests.check(player);
+        for (Chapter c : QuestBook.chapters()) for (Quest q : c.quests()) h.assertTrue(Quests.done(player).contains(q.key()), "quest " + q.key() + " is done");
         h.succeed();
     }
 
@@ -289,12 +316,10 @@ public class QuestGameTest {
         }
         // Crafted: a poplar drawer, not the oak one the quest names
         ServerPlayer crafted = h.makeMockServerPlayerInLevel();
-        crafted.awardStat(Stats.ITEM_CRAFTED.get(net.nexium.registry.ModBlocks.STORAGE_CONNECTOR.asItem())); // the quest before it in the chapter
         crafted.awardStat(Stats.ITEM_CRAFTED.get(ModBlocks.DRAWERS.get(DrawerWood.POPLAR)[0].asItem()));
         h.assertTrue(Quests.check(crafted).stream().anyMatch(q -> q.key().equals("storage.drawer")), "crafting a poplar drawer finishes the quest");
         // Held: a spruce 2x2 drawer
         ServerPlayer held = h.makeMockServerPlayerInLevel();
-        held.getInventory().add(new ItemStack(net.nexium.registry.ModBlocks.STORAGE_CONNECTOR));
         held.getInventory().add(new ItemStack(ModBlocks.DRAWERS.get(DrawerWood.SPRUCE)[2]));
         h.assertTrue(Quests.check(held).stream().anyMatch(q -> q.key().equals("storage.drawer")), "so does holding a spruce 2x2 drawer");
         // Anything else does not

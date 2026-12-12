@@ -3,6 +3,17 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.39.0
+
+**Changes**
+
+* **The quests make a web.** Each quest needs certain other quests first, in its own chapter or another, instead of the quests of a chapter opening one at a time in a line. Finishing one quest can open several, and chapters lead into each other: the 16k Disk waits for the Disk Drive, the Iron Cell for the Iron Battery, the Farm Assembler for the Combustion Generator, the mob farms for a Captured Mob, and the Nexium machines for the machines they are made from. Fifteen quests are open from the start. A quest you already have the item for finishes as soon as it opens, and quests you have already done stay done.
+* **The quest book is a map.** Each chapter shows its quests as icons joined by lines: green is done, gold has a reward to claim (click it), blue is open and grey is locked. A purple corner marks a quest that waits on another chapter, and hovering a quest shows what to do, how far along it is and what it still needs. A big chapter moves with a drag or the mouse wheel, and each chapter opens on the quest you are up to.
+
+**Removed**
+
+* Quests finished in the old Storage chapter before the Disks chapter split off (1.35.3) no longer count as the Disks quests; holding or having made the items still finishes them.
+
 ## 1.38.0
 
 **Changes**
