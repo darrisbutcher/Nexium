@@ -32,10 +32,12 @@ jobs:
         if: github.event_name == 'pull_request'
         run: ./gradlew build --no-daemon
       # After a merge to main the change has already passed all of that on its pull request, so this only builds the jar
-      # (the release job publishes it): the tests are not run a second time
+      # (the release job publishes it): the tests are not run a second time. It still downloads the unit tests' libraries
+      # (resolveTestDependencies), because this build writes the Gradle cache that pull requests restore: without them there,
+      # every pull request fetched JUnit from Maven Central, which sometimes answers 429 Too Many Requests.
       - name: Build the jar
         if: github.event_name == 'push'
-        run: ./gradlew build -x test -x runGameTest --no-daemon
+        run: ./gradlew build resolveTestDependencies -x test -x runGameTest --no-daemon
       - uses: actions/upload-artifact@v7
         with:
           name: nexium
