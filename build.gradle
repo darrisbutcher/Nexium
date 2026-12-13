@@ -92,6 +92,15 @@ test {
     useJUnitPlatform()
 }
 
+// CI: the build after a merge to main skips the tests, but it is the build that fills the Gradle cache pull requests read. This
+// downloads the unit tests' libraries (JUnit) without running them, so pull requests find them in that cache instead of asking
+// Maven Central each time, which can turn them away (429 Too Many Requests).
+tasks.register('resolveTestDependencies') {
+    description = 'Downloads the libraries the unit tests compile and run with, without running them.'
+    def classpaths = files(configurations.testCompileClasspath, configurations.testRuntimeClasspath)
+    doLast { logger.lifecycle("Unit test classpath: ${classpaths.files.size()} files") }
+}
+
 processResources {
     inputs.property "version", project.version
 
