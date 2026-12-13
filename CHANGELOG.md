@@ -5,6 +5,14 @@ Pull requests are squash merged, so each one is a single commit on `main`.
 
 ## 1.39.3
 
+**Fixes**
+
+* **The Power Meter no longer starts over when a conduit changes.** Placing, breaking or setting up any conduit anywhere (in someone
+  else's base too), or a chunk with conduits in it unloading, emptied every meter: its last second, its minute of history and what
+  each block had taken in so far, so a machine that a Battery fills in bursts could show 0. Meters now carry on with what they had
+  counted. When a conduit is taken out of a run, the blocks it cut off drop off the meter's list within a second; when two runs
+  are joined, their histories are added together.
+
 **Removed**
 
 * **The Conduit Scanner and the Level Emitter are gone**, with their recipes, Codex pages and quests (Storage's "Watch the level" and

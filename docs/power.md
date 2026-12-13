@@ -63,7 +63,8 @@ Generators give energy to the machines touching them; **Energy Conduits** carry 
   Used as a conduit **facade**, it works the same: right-click the conduit with an empty hand for the dashboard (its own network when it
   carries Energy, else an Energy Conduit beside it); sneak + right-click or the wrench opens the conduit's side menu.
   A generator's row shows everything it makes, including what it hands straight to a Battery or machine touching it (not only what the
-  conduit takes from it), and a machine's row everything it takes in, however it arrives.
+  conduit takes from it), and a machine's row everything it takes in, however it arrives. Changing a conduit anywhere does not
+  reset it: when a run is cut in two each half keeps the history, and the blocks cut off leave the list within a second.
 * **Redstone Reactor**: nine Redstone Fuel Rod slots, three coolant slots (ice, packed ice, blue ice). Each rod makes 200 NE/t at
   the default depth (1,800 with nine); it runs on any one to nine rods. The **In** and **Out** buttons set one depth for all
   the rods: -2, -1, 0 (the default), +1 and +2 make 100, 150, 200, 250 and 300 NE/t a rod, with
