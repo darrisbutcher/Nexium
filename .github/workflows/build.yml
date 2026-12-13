@@ -32,9 +32,10 @@ jobs:
         if: github.event_name == 'pull_request'
         run: ./gradlew build --no-daemon
       # After a merge to main the change has already passed all of that on its pull request, so this only builds the jar
-      # (the release job publishes it): the tests are not run a second time. It still downloads the unit tests' libraries
-      # (resolveTestDependencies), because this build writes the Gradle cache that pull requests restore: without them there,
-      # every pull request fetched JUnit from Maven Central, which sometimes answers 429 Too Many Requests.
+      # (the release job publishes it): the tests are not run a second time. It still downloads what the tests need
+      # (resolveTestDependencies: the unit and game tests' libraries, and Minecraft's assets for the client tests), because this
+      # build writes the Gradle cache that pull requests restore: without them there, every pull request fetched JUnit from Maven
+      # Central, which sometimes answers 429 Too Many Requests, and each client-test job fetched about 480 MB of assets from Mojang.
       - name: Build the jar
         if: github.event_name == 'push'
         run: ./gradlew build resolveTestDependencies -x test -x runGameTest --no-daemon
