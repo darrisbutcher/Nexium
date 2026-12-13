@@ -93,12 +93,18 @@ test {
 }
 
 // CI: the build after a merge to main skips the tests, but it is the build that fills the Gradle cache pull requests read. This
-// downloads the unit tests' libraries (JUnit) without running them, so pull requests find them in that cache instead of asking
-// Maven Central each time, which can turn them away (429 Too Many Requests).
+// downloads what the tests need without running them, so pull requests find it in that cache instead of downloading it each
+// time: the unit tests' and game tests' libraries (Maven Central can turn those away with 429 Too Many Requests), and Minecraft's
+// assets (about 480 MB), which only the client game tests use and which each client-test job otherwise fetched from Mojang.
 tasks.register('resolveTestDependencies') {
-    description = 'Downloads the libraries the unit tests compile and run with, without running them.'
-    def classpaths = files(configurations.testCompileClasspath, configurations.testRuntimeClasspath)
-    doLast { logger.lifecycle("Unit test classpath: ${classpaths.files.size()} files") }
+    description = 'Downloads the libraries the unit and game tests compile and run with, and Minecraft\'s assets, without running them.'
+    dependsOn 'downloadAssets'
+    def unitTests = files(configurations.testCompileClasspath, configurations.testRuntimeClasspath)
+    def gameTests = files(configurations.gametestCompileClasspath, configurations.gametestRuntimeClasspath)
+    doLast {
+        logger.lifecycle("Unit test classpath: ${unitTests.files.size()} files")
+        logger.lifecycle("Game test classpath: ${gameTests.files.size()} files")
+    }
 }
 
 processResources {

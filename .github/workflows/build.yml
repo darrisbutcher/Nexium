@@ -24,17 +24,45 @@ jobs:
           java-version: 25
       - uses: gradle/actions/setup-gradle@v6
         with:
-          # The open-source cache, built on actions/cache. The default ("enhanced") is a closed-source library
-          # under Gradle's Terms of Use.
-          cache-provider: basic
+          # The Gradle cache is kept by the steps below (actions/cache), which can fall back to an older cache; setup-gradle's
+          # open-source cache can't, and its docs advise against both caching the same folder.
+          cache-disabled: true
+      # The Gradle cache (~/.gradle/caches: the libraries, Minecraft's jars and assets) is saved by main only, and its key
+      # changes with the build files and the dependency versions in gradle.properties (not mod_version, so a release keeps it).
+      # The client-test job computes the same key.
+      - name: Gradle cache key
+        id: gradle-cache
+        run: |
+          hash=$({ cat build.gradle settings.gradle gradle/wrapper/gradle-wrapper.properties gradle/gradle-daemon-jvm.properties
+                   grep -v '^mod_version=' gradle.properties; } | sha256sum | cut -d' ' -f1)
+          echo "key=gradle-$RUNNER_OS-$hash" >> "$GITHUB_OUTPUT"
+      # On main: restores the cache for exactly these build files, or starts empty and saves a new one at the end. It never
+      # starts from an older cache, which would carry libraries no build uses any more into every cache after it.
+      - name: Restore and save the Gradle cache
+        if: github.event_name == 'push'
+        uses: actions/cache@v5
+        with:
+          path: ~/.gradle/caches
+          key: ${{ steps.gradle-cache.outputs.key }}
+      # On a pull request: restores main's cache for these build files or, when the pull request changes them, main's newest
+      # cache, so it downloads only what changed rather than everything (Maven Central can turn that away with 429 Too Many
+      # Requests). Pull requests never save a cache.
+      - name: Restore the Gradle cache
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.gradle/caches
+          key: ${{ steps.gradle-cache.outputs.key }}
+          restore-keys: gradle-${{ runner.os }}-
       # On a pull request: compiles the mod, runs the unit tests and the in-game tests (src/gametest) on a headless server
       - name: Build and test
         if: github.event_name == 'pull_request'
         run: ./gradlew build --no-daemon
       # After a merge to main the change has already passed all of that on its pull request, so this only builds the jar
-      # (the release job publishes it): the tests are not run a second time. It still downloads the unit tests' libraries
-      # (resolveTestDependencies), because this build writes the Gradle cache that pull requests restore: without them there,
-      # every pull request fetched JUnit from Maven Central, which sometimes answers 429 Too Many Requests.
+      # (the release job publishes it): the tests are not run a second time. It still downloads what the tests need
+      # (resolveTestDependencies: the unit and game tests' libraries, and Minecraft's assets for the client tests), because this
+      # build writes the Gradle cache that pull requests restore: without them there, every pull request fetched JUnit from Maven
+      # Central, which sometimes answers 429 Too Many Requests, and each client-test job fetched about 480 MB of assets from Mojang.
       - name: Build the jar
         if: github.event_name == 'push'
         run: ./gradlew build resolveTestDependencies -x test -x runGameTest --no-daemon
@@ -74,9 +102,20 @@ jobs:
           java-version: 25
       - uses: gradle/actions/setup-gradle@v6
         with:
-          # The open-source cache, built on actions/cache. The default ("enhanced") is a closed-source library
-          # under Gradle's Terms of Use.
-          cache-provider: basic
+          cache-disabled: true # the steps below restore the Gradle cache (see the build job)
+      # Restores main's Gradle cache for these build files, or main's newest one (the same steps as in the build job)
+      - name: Gradle cache key
+        id: gradle-cache
+        run: |
+          hash=$({ cat build.gradle settings.gradle gradle/wrapper/gradle-wrapper.properties gradle/gradle-daemon-jvm.properties
+                   grep -v '^mod_version=' gradle.properties; } | sha256sum | cut -d' ' -f1)
+          echo "key=gradle-$RUNNER_OS-$hash" >> "$GITHUB_OUTPUT"
+      - name: Restore the Gradle cache
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.gradle/caches
+          key: ${{ steps.gradle-cache.outputs.key }}
+          restore-keys: gradle-${{ runner.os }}-
       - name: Install a virtual display and software OpenGL and Vulkan
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libegl1 libegl-mesa0 mesa-vulkan-drivers libvulkan1
       - name: Run the client tests
