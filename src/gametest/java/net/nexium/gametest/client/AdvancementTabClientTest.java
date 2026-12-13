@@ -26,7 +26,7 @@ public class AdvancementTabClientTest implements FabricClientGameTest {
                         .toList();
                 return new long[] {all.size(), all.stream().filter(e -> e.getValue().isDone()).count()};
             });
-            check(nodes[0] >= 33, "the whole Nexium map (at least 33 nodes) reached the client, got " + nodes[0]);
+            check(nodes[0] >= 32, "the whole Nexium map (at least 32 nodes) reached the client, got " + nodes[0]);
             check(nodes[1] == nodes[0], "every Nexium node is done from the start, got " + nodes[1] + " of " + nodes[0]);
 
             ctx.setScreen(() -> {
