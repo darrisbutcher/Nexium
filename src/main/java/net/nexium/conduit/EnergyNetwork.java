@@ -70,12 +70,26 @@ public final class EnergyNetwork {
         boolean touched;
         /** What the block had taken in and given out when this second began, to tell how much moved by every route (-1: it does not count). */
         long baseIn = -1, baseOut = -1;
+
+        Seen copy() {
+            Seen c = new Seen();
+            c.dir = dir;
+            c.priority = priority;
+            c.paused = paused;
+            c.direct = direct;
+            c.touched = touched;
+            c.baseIn = baseIn;
+            c.baseOut = baseOut;
+            return c;
+        }
     }
 
     private final Map<BlockPos, Seen> seen = new HashMap<>();
     private final Map<BlockPos, long[]> flow = new HashMap<>();
     private final float[] producedHistory = new float[HISTORY], usedHistory = new float[HISTORY];
     private int windowTicks, starvedTicks;
+    /** The game tick last counted towards the second. Kept when the network is built again, which {@code lastTick} is not. */
+    private long countedTick = Long.MIN_VALUE;
     private Report report;
 
     private EnergyNetwork(List<ConduitBundleBlockEntity> members, long version) {
@@ -104,9 +118,48 @@ public final class EnergyNetwork {
                 }
             }
         }
+        // The networks these conduits were on until now: any conduit changed anywhere builds every network again
+        Set<EnergyNetwork> before = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+        for (ConduitBundleBlockEntity b : found) {
+            EnergyNetwork old = b.cachedEnergyNetwork();
+            if (old != null && old.version != version) before.add(old);
+        }
         EnergyNetwork network = new EnergyNetwork(found, version);
+        network.carryOver(before, known);
         for (ConduitBundleBlockEntity b : found) b.setCachedEnergyNetwork(network);
         return network;
+    }
+
+    /**
+     * Takes over what the networks these conduits were on had counted, so a Power Meter does not start again from nothing (its second,
+     * its minute of history, and what each block had taken in when the second began) whenever a conduit changes somewhere. A network
+     * that was cut in two carries on in both halves: the blocks of the other half drop off the list at the end of the second. Networks
+     * that were joined are counted together, their histories added up.
+     */
+    private void carryOver(Set<EnergyNetwork> before, EnergyNetwork known) {
+        if (before.isEmpty()) return;
+        EnergyNetwork main = known != null && before.contains(known) ? known
+                : before.stream().max(Comparator.comparingInt(EnergyNetwork::size)).orElseThrow();
+        countedTick = main.countedTick;
+        windowTicks = main.windowTicks;
+        starvedTicks = main.starvedTicks;
+        // Joined networks have no last second in common: theirs is counted from here
+        report = before.size() == 1 ? main.report : null;
+        List<EnergyNetwork> olds = new ArrayList<>(before.size());
+        olds.add(main);
+        for (EnergyNetwork old : before) if (old != main) olds.add(old);
+        for (EnergyNetwork old : olds) {
+            for (Map.Entry<BlockPos, Seen> e : old.seen.entrySet()) seen.putIfAbsent(e.getKey(), e.getValue().copy());
+            for (Map.Entry<BlockPos, long[]> e : old.flow.entrySet()) {
+                long[] f = flow.computeIfAbsent(e.getKey(), k -> new long[2]);
+                f[0] += e.getValue()[0];
+                f[1] += e.getValue()[1];
+            }
+            for (int i = 0; i < HISTORY; i++) {
+                producedHistory[i] += old.producedHistory[i];
+                usedHistory[i] += old.usedHistory[i];
+            }
+        }
     }
 
     public int size() { return members.size(); }
@@ -153,6 +206,9 @@ public final class EnergyNetwork {
         if (now == lastTick) return;
         lastTick = now;
         step(level);
+        // Built again in a tick it had already run in, it runs again, but the second counts each game tick once
+        if (now == countedTick) return;
+        countedTick = now;
         if (++windowTicks >= WINDOW) finishWindow(level);
     }
 
@@ -228,6 +284,8 @@ public final class EnergyNetwork {
         for (Map.Entry<BlockPos, Seen> e : seen.entrySet()) {
             BlockPos pos = e.getKey();
             Seen s = e.getValue();
+            // Not seen during this second: no longer on the network (or on the other half of one that was cut)
+            if (!s.touched) continue;
             long[] f = flow.getOrDefault(pos, new long[2]);
             NexusEnergy target = NexusEnergy.SIDED.find(level, pos, s.dir.getOpposite());
             Role role;

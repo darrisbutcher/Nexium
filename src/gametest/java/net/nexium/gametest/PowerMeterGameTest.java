@@ -164,6 +164,76 @@ public class PowerMeterGameTest {
         });
     }
 
+    /**
+     * A conduit changed anywhere builds every network again. The meter carries on with what it had counted: a Battery filled once
+     * empties into the station in one tick, and the meter still sees that though the network is built again in each of the next three.
+     */
+    @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 300)
+    public void theMeterKeepsCountingWhenAConduitChangesElsewhere(GameTestHelper h) {
+        build(h);
+        BlockPos batteryAt = new BlockPos(3, 2, 3), stationAt = new BlockPos(3, 2, 4);
+        h.setBlock(batteryAt, ModBlocks.IRON_BATTERY);
+        h.getBlockEntity(batteryAt, net.nexium.energy.BatteryBlockEntity.class).energy().set(100_000);
+        h.setBlock(stationAt, ModBlocks.CHARGING_STATION);
+        h.getBlockEntity(stationAt, net.nexium.energy.ChargingStationBlockEntity.class).slots().setItem(0, new ItemStack(net.nexium.registry.ModItems.IRON_CELL));
+        for (int tick = 1; tick <= 3; tick++) h.runAtTickTime(tick, net.nexium.util.StorageEvents::conduitsChanged);
+        BlockPos meter = h.absolutePos(METER), station = h.absolutePos(stationAt);
+        h.succeedWhen(() -> {
+            h.assertTrue(h.getTick() > 3, "after the three changes");
+            EnergyNetwork.Report r = PowerMeter.networkOf(h.getLevel(), meter).report(h.getLevel());
+            EnergyNetwork.Endpoint use = r.endpoints().stream().filter(e -> e.pos().equals(station)).findFirst().orElse(null);
+            h.assertTrue(use != null, "the station is listed: " + r.endpoints());
+            h.assertTrue(use.perTick() > 0, "and the meter saw it take the Battery's energy: " + use.perTick());
+        });
+    }
+
+    /** Built again after a conduit changed elsewhere, the network keeps the meter's last second and its minute of history. */
+    @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 200)
+    public void theMeterKeepsItsHistoryWhenAConduitChangesElsewhere(GameTestHelper h) {
+        build(h);
+        BlockPos meter = h.absolutePos(METER);
+        h.succeedWhen(() -> {
+            EnergyNetwork before = PowerMeter.networkOf(h.getLevel(), meter);
+            EnergyNetwork.Report was = before.report(h.getLevel());
+            h.assertTrue(secondsWithPower(was) >= 2, "waiting for two seconds of the generator to be counted");
+            net.nexium.util.StorageEvents.conduitsChanged();
+            EnergyNetwork after = PowerMeter.networkOf(h.getLevel(), meter);
+            h.assertTrue(after != before, "the network is built again");
+            EnergyNetwork.Report now = after.report(h.getLevel());
+            h.assertValueEqual(secondsWithPower(now), secondsWithPower(was), "seconds of history");
+            h.assertTrue(now.produced() == was.produced() && now.endpoints().equals(was.endpoints()), "the last second is the same: " + now + " / " + was);
+        });
+    }
+
+    /** A conduit taken out: the farm it fed drops off the meter's list within a second or two, and the history stays. */
+    @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 300)
+    public void aBlockCutOffDropsOffTheMeterButTheHistoryStays(GameTestHelper h) {
+        build(h);
+        BlockPos meter = h.absolutePos(METER), farm = h.absolutePos(FARM);
+        int[] counted = new int[1];
+        h.startSequence()
+                .thenWaitUntil(() -> {
+                    EnergyNetwork.Report r = PowerMeter.networkOf(h.getLevel(), meter).report(h.getLevel());
+                    h.assertTrue(secondsWithPower(r) >= 3, "waiting for three seconds to be counted");
+                    h.assertTrue(r.endpoints().stream().anyMatch(e -> e.pos().equals(farm)), "the farm is listed");
+                    counted[0] = secondsWithPower(r);
+                })
+                .thenExecute(() -> h.setBlock(C2, net.minecraft.world.level.block.Blocks.AIR))
+                .thenWaitUntil(() -> {
+                    EnergyNetwork.Report r = PowerMeter.networkOf(h.getLevel(), meter).report(h.getLevel());
+                    h.assertTrue(r.endpoints().stream().noneMatch(e -> e.pos().equals(farm)), "the farm drops off: " + r.endpoints());
+                    h.assertTrue(secondsWithPower(r) > counted[0], "the seconds counted before the cut are still there: " + secondsWithPower(r));
+                })
+                .thenSucceed();
+    }
+
+    /** Seconds of the meter's history in which something made power. */
+    private static int secondsWithPower(EnergyNetwork.Report r) {
+        int n = 0;
+        for (float p : r.producedHistory()) if (p > 0) n++;
+        return n;
+    }
+
     /** A farm in the middle of a run: a generator and a Battery on its far sides are on the meter's list too. */
     @GameTest(environment = EssentialsEnvironment.ID, maxTicks = 300)
     public void theMeterSeesThroughAFarmToWhatTouchesItsOtherSides(GameTestHelper h) {

@@ -5,8 +5,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 /**
- * ConduitArrows, ConduitExtractColours, ConduitScanner: related client tests that used to each start a world of their own. They run one after the other in
- * one world, with the same checks and screenshots as before; starting a world is a good part of what a small client test costs.
+ * ConduitArrows, ConduitExtractColours: related client tests that used to each start a world of their own. They run one after the other in one world,
+ * with the same checks and screenshots as before; starting a world is a good part of what a small client test costs.
  */
 public class AllConduitClientTest implements FabricClientGameTest {
     @Override
@@ -15,7 +15,6 @@ public class AllConduitClientTest implements FabricClientGameTest {
         try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
             run(ctx, world, new ConduitArrowsClientPart()::part, "ConduitArrows");
             run(ctx, world, new ConduitExtractColoursClientPart()::part, "ConduitExtractColours");
-            run(ctx, world, new ConduitScannerClientPart()::part, "ConduitScanner");
         }
     }
 

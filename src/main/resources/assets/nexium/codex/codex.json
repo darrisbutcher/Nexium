@@ -39,7 +39,6 @@
         "filtered",
         "terminal",
         "bus",
-        "emitter",
         "tablet",
         "disks",
         "disk_crafting",
@@ -52,7 +51,6 @@
       "topics": [
         "conduits",
         "wrench",
-        "scanner",
         "filters",
         "dlinks",
         "anchor",
@@ -528,8 +526,7 @@
       "see": [
         "connector",
         "terminal",
-        "bus",
-        "emitter"
+        "bus"
       ]
     },
     "connector": {
@@ -613,27 +610,7 @@
         "storage network side"
       ],
       "see": [
-        "network",
-        "emitter"
-      ]
-    },
-    "emitter": {
-      "pages": [
-        "network.emitter"
-      ],
-      "icon": "nexium:level_emitter",
-      "recipes": [
-        "emitter"
-      ],
-      "items": [
-        "nexium:level_emitter"
-      ],
-      "aliases": [
-        "Level Emitter"
-      ],
-      "see": [
-        "network",
-        "bus"
+        "network"
       ]
     },
     "tablet": {
@@ -743,7 +720,9 @@
         "Advanced Conduit Upgrade",
         "Nexium Conduit Upgrade",
         "Tier 3 conduit",
-        "Ender conduits"
+        "Ender conduits",
+        "Conduit network",
+        "Channels"
       ],
       "see": [
         "wrench",
@@ -771,29 +750,6 @@
       ],
       "see": [
         "conduits"
-      ]
-    },
-    "scanner": {
-      "pages": [
-        "links.scanner",
-        "links.scanner2"
-      ],
-      "icon": "nexium:conduit_scanner",
-      "recipes": [
-        "conduit_scanner"
-      ],
-      "items": [
-        "nexium:conduit_scanner"
-      ],
-      "aliases": [
-        "Conduit Scanner",
-        "Scanner",
-        "Conduit network",
-        "Channels"
-      ],
-      "see": [
-        "conduits",
-        "wrench"
       ]
     },
     "filters": {

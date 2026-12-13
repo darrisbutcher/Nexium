@@ -92,8 +92,6 @@ public final class ModItems {
     public static final net.nexium.conduit.ConduitUpgradeItem NEXIUM_CONDUIT_UPGRADE = register("nexium_conduit_upgrade",
             p -> new net.nexium.conduit.ConduitUpgradeItem(p, 3), new Item.Properties().fireResistant());
     public static final ConduitWrenchItem CONDUIT_WRENCH = register("conduit_wrench", ConduitWrenchItem::new, new Item.Properties().stacksTo(1));
-    /** Shows everything on a conduit's network in a window; changes nothing. */
-    public static final net.nexium.conduit.ConduitScannerItem CONDUIT_SCANNER = register("conduit_scanner", net.nexium.conduit.ConduitScannerItem::new, new Item.Properties().stacksTo(1));
     public static final FilterItem BASIC_FILTER = register("basic_filter", p -> new FilterItem(p, false), new Item.Properties().stacksTo(1));
     public static final FilterItem ADVANCED_FILTER = register("advanced_filter", p -> new FilterItem(p, true), new Item.Properties().stacksTo(1));
 

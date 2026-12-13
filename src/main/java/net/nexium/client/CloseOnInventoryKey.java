@@ -12,8 +12,8 @@ import net.nexium.Nexium;
 /**
  * The inventory key (E, or whatever it is set to) closes a Nexium window, as it closes vanilla's inventory, chests and the like, and
  * as Esc does: it calls the screen's own {@code onClose}. Container screens already behave like that (vanilla's does it), so this is
- * for the others: the Codex, the quest book, the settings, the Conduit Scanner, the Power Meter, the Elevator, the Armor menu, the
- * block list and the tag picker. While a text field is being typed in, the key types: it never closes the window then.
+ * for the others: the Codex, the quest book, the settings, the Power Meter, the Elevator, the Armor menu, the block list and the
+ * tag picker. While a text field is being typed in, the key types: it never closes the window then.
  */
 public final class CloseOnInventoryKey {
     public static void init() {

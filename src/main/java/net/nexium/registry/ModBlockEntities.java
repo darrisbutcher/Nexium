@@ -18,7 +18,6 @@ import net.nexium.freezer.FreezerBlockEntity;
 import net.nexium.fluid.FluidDrawerBlockEntity;
 import net.nexium.barrel.TieredBarrelBlockEntity;
 import net.nexium.fluid.FluidIntakeBlockEntity;
-import net.nexium.network.LevelEmitterBlockEntity;
 import net.nexium.network.ConnectorBlockEntity;
 
 import java.util.Set;
@@ -32,8 +31,6 @@ public final class ModBlockEntities {
             new BlockEntityType<>(DrawerControllerBlockEntity::new, Set.of(ModBlocks.DRAWER_CONTROLLER)));
     public static final BlockEntityType<FluidDrawerBlockEntity> FLUID_DRAWER = register("fluid_drawer",
             new BlockEntityType<>(FluidDrawerBlockEntity::new, Set.<Block>of(ModBlocks.FLUID_DRAWER_1X1)));
-    public static final BlockEntityType<LevelEmitterBlockEntity> LEVEL_EMITTER = register("level_emitter",
-            new BlockEntityType<>(LevelEmitterBlockEntity::new, Set.of(ModBlocks.LEVEL_EMITTER)));
     public static final BlockEntityType<ElevatorBlockEntity> ELEVATOR = register("elevator",
             new BlockEntityType<>(ElevatorBlockEntity::new, Set.of(ModBlocks.ELEVATOR)));
     public static final BlockEntityType<TieredBarrelBlockEntity> TIERED_BARREL = register("tiered_barrel",

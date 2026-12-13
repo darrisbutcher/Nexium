@@ -207,7 +207,6 @@ public class TerminalClientTest implements FabricClientGameTest {
                 var player = server.getPlayerList().getPlayers().get(0);
                 BlockPos base = player.blockPosition().offset(-5, 0, 2);
                 level.setBlockAndUpdate(base, ModBlocks.STORAGE_CONNECTOR.defaultBlockState());
-                level.setBlockAndUpdate(base.east(2), ModBlocks.LEVEL_EMITTER.defaultBlockState());
                 level.setBlockAndUpdate(base.east(4), ModBlocks.BARRELS.get(net.nexium.barrel.BarrelTier.NETHERITE).defaultBlockState());
                 level.setBlockAndUpdate(base.east(6), ModBlocks.BARRELS.get(net.nexium.barrel.BarrelTier.IRON).defaultBlockState());
                 level.setBlockAndUpdate(base.east(8), ModBlocks.DIMENSIONAL_INPUT.defaultBlockState());
@@ -220,7 +219,7 @@ public class TerminalClientTest implements FabricClientGameTest {
                 }
             });
             ctx.waitTicks(5);
-            for (int dx : new int[]{0, 2, 4, 6, 8, 10, 12}) {
+            for (int dx : new int[]{0, 4, 6, 8, 10, 12}) {
                 final int fx = dx;
                 ctx.runOnClient(mc -> {
                     BlockPos pos = fx == 12 ? mc.player.blockPosition().offset(1, 0, -2) : mc.player.blockPosition().offset(fx - 5, 0, 2);

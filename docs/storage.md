@@ -45,7 +45,6 @@ on). What is inside stays inside.
 * **Storage network on a conduit side**: the **Net** button in an Item or Fluid conduit side's settings makes the network one more channel of the side. An
   extracting side also sends what it takes into the network (**Import**); an inserting side also fills the block it faces from the network (**Export**). The side's
   filter, speed upgrades and redstone setting apply.
-* **Level Emitter**: a redstone signal while the network holds at least (or fewer than) an amount of one item or fluid.
 * **Crafting Terminal**: items and fluids in one grid with search (words work together; `@mod` filters by mod, `#tag` by item tag, `$text` by tooltip text, a leading `-` leaves matches out, quotes keep a phrase together) and sorting (A to Z to start with; the button cycles name, count and mod), a network
   fill bar, the vanilla recipe book, and a red **X** that empties the crafting grid. Hovering an item lists the drawers, disks and chests that hold it, and the **Inv / Net** button picks whether crafted items go to your inventory or the network (per player; your inventory if the network is full). **Shift-clicking the result** crafts
   until the network's ingredients run out, but at most **2 stacks of the result per click** (click again for more), so one
@@ -188,9 +187,3 @@ place it or right-click it to outline those chunks for a minute.
   both the input and the fuel slot without clogging either. A filter sitting in a conduit side, a Connector or
   the Disk Drive is edited in place with the **Edit** button beside its slot (it never leaves the slot, and closing the editor returns
   to that screen).
-* **Conduit Scanner** (spyglass, comparator, 2 iron nuggets, redstone): right-click any conduit with it to see everything on
-  that conduit network. For each block touching a conduit it shows the side, whether that side takes **Out**, puts **In** or
-  both, its channel colours, and its priority and filter. There is a tab for each conduit type the network carries (Item,
-  Fluid, Energy), and a button switches between a list grouped by channel colour and a flat list. A red `!` marks a dead end
-  (taking out on a channel nothing inserts on, or the other way round); paused and redstone-disabled sides are flagged in the
-  tooltip. Click a row to outline that block and its conduit in the world for about 10 seconds, and click again to remove it.

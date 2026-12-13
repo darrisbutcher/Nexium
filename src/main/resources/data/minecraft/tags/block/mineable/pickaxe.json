@@ -12,7 +12,6 @@
     "nexium:dimensional_input",
     "nexium:dimensional_output",
     "nexium:conduit_bundle",
-    "nexium:level_emitter",
     "nexium:elevator",
     "nexium:lava_spring",
     "nexium:water_spring",

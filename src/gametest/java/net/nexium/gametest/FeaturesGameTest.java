@@ -27,38 +27,18 @@ import net.nexium.drawer.DrawerBlockEntity;
 import net.nexium.drawer.DrawerWood;
 import net.nexium.fluid.FluidDrawerBlockEntity;
 import net.nexium.fluid.FluidIntakeBlockEntity;
-import net.nexium.network.LevelEmitterBlock;
-import net.nexium.network.LevelEmitterBlockEntity;
 import net.nexium.registry.ModBlocks;
 import net.nexium.registry.ModItems;
 import net.nexium.terminal.TerminalMenu;
 
 
-/** Level Emitter, barrels, fluid links, the intake filter, the capacity cap and the clear button. */
+/** Barrels, fluid links, the intake filter, the capacity cap and the clear button. */
 public class FeaturesGameTest {
 
     private static int count(ChestBlockEntity chest, net.minecraft.world.item.Item item) {
         int n = 0;
         for (int i = 0; i < chest.getContainerSize(); i++) if (chest.getItem(i).is(item)) n += chest.getItem(i).getCount();
         return n;
-    }
-
-    @GameTest
-    public void levelEmitterFollowsTheNetworkCount(GameTestHelper h) {
-        BlockPos emitterPos = new BlockPos(1, 1, 1);
-        h.setBlock(emitterPos, ModBlocks.LEVEL_EMITTER);
-        h.setBlock(new BlockPos(2, 1, 1), ModBlocks.STORAGE_CONNECTOR);
-        h.setBlock(new BlockPos(3, 1, 1), Blocks.CHEST);
-        h.getBlockEntity(new BlockPos(3, 1, 1), ChestBlockEntity.class).setItem(0, new ItemStack(Items.OAK_PLANKS, 10));
-        LevelEmitterBlockEntity be = h.getBlockEntity(emitterPos, LevelEmitterBlockEntity.class);
-        be.setItem(new ItemStack(Items.OAK_PLANKS));
-        be.setAmount(5);
-        h.assertTrue(h.getBlockState(emitterPos).getValue(LevelEmitterBlock.POWERED), "on with 10 planks and a limit of 5");
-        be.setAmount(20);
-        h.assertTrue(!h.getBlockState(emitterPos).getValue(LevelEmitterBlock.POWERED), "off with 10 planks and a limit of 20");
-        be.toggleBelow();
-        h.assertTrue(h.getBlockState(emitterPos).getValue(LevelEmitterBlock.POWERED), "on when set to fewer than 20");
-        h.succeed();
     }
 
     @GameTest
@@ -377,27 +357,6 @@ public class FeaturesGameTest {
                     net.nexium.terminal.TerminalActionPayload.TAKE_STACK, upgrades.copyWithCount(1), Fluids.EMPTY));
             h.assertValueEqual(menu.getCarried().getCount(), 64, "stack taken from " + stores[i]);
         }
-        h.succeed();
-    }
-
-    @GameTest
-    public void levelEmitterCountsFluidInBuckets(GameTestHelper h) {
-        BlockPos emitterPos = new BlockPos(1, 1, 1), drawer = new BlockPos(3, 1, 1);
-        h.setBlock(emitterPos, ModBlocks.LEVEL_EMITTER);
-        h.setBlock(new BlockPos(2, 1, 1), ModBlocks.STORAGE_CONNECTOR);
-        h.setBlock(drawer, ModBlocks.FLUID_DRAWER_1X1);
-        try (Transaction tx = Transaction.openOuter()) {
-            h.getBlockEntity(drawer, FluidDrawerBlockEntity.class).getFluidStorage()
-                    .insert(FluidVariant.of(Fluids.LAVA), 3 * FluidConstants.BUCKET, tx);
-            tx.commit();
-        }
-        LevelEmitterBlockEntity be = h.getBlockEntity(emitterPos, LevelEmitterBlockEntity.class);
-        be.setItem(new ItemStack(Items.LAVA_BUCKET));
-        be.setAmount(3);
-        h.assertValueEqual(be.lastCount(), 3L, "three buckets of lava in a fluid drawer");
-        h.assertTrue(h.getBlockState(emitterPos).getValue(LevelEmitterBlock.POWERED), "on at 3 of 3");
-        be.setAmount(4);
-        h.assertTrue(!h.getBlockState(emitterPos).getValue(LevelEmitterBlock.POWERED), "off at 3 of 4");
         h.succeed();
     }
 

@@ -27,7 +27,7 @@ import java.util.Map;
 
 /**
  * A small hub with conduit-style arms towards everything it can link to: network blocks and
- * anything with an inventory. Base of the connectors, the Import/Export Bus and the Level Emitter.
+ * anything with an inventory. Base of the connectors and the Import/Export Bus.
  */
 public abstract class ArmedNetworkBlock extends BaseEntityBlock implements NetworkBlock {
     public static final Map<Direction, BooleanProperty> PROPS = PipeBlock.PROPERTY_BY_DIRECTION;

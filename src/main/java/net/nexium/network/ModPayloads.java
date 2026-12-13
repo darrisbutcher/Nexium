@@ -35,11 +35,6 @@ public final class ModPayloads {
                 (payload, context) -> net.nexium.energy.PowerMeter.refresh(context.player(), payload.meter()));
         ServerPlayNetworking.registerGlobalReceiver(net.nexium.energy.PowerControlPayload.TYPE,
                 (payload, context) -> net.nexium.energy.PowerMeter.control(context.player(), payload.meter(), payload.machine(), payload.priority(), payload.paused()));
-        PayloadTypeRegistry.clientboundPlay().register(net.nexium.conduit.ScanReportPayload.TYPE, net.nexium.conduit.ScanReportPayload.STREAM_CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(net.nexium.conduit.ScanRequestPayload.TYPE, net.nexium.conduit.ScanRequestPayload.STREAM_CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(net.nexium.conduit.ScanRequestPayload.TYPE,
-                (payload, context) -> net.nexium.conduit.ConduitScanner.refresh(context.player(), payload.conduit(), payload.conduitType()));
-        net.nexium.conduit.ConduitScanner.init();
         PayloadTypeRegistry.serverboundPlay().register(net.nexium.filter.FilterTagsPayload.TYPE, net.nexium.filter.FilterTagsPayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(net.nexium.filter.FilterTagsPayload.TYPE, (payload, context) -> {
             if (context.player().containerMenu instanceof net.nexium.filter.FilterMenu menu) menu.setTags(payload.tags());

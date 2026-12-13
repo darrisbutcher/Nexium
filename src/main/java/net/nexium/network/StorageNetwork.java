@@ -55,9 +55,9 @@ public final class StorageNetwork {
     private record CacheEntry(StorageNetwork network, long version, long gameTime) {}
 
     /**
-     * Every network block of a scanned network maps to the same entry, so the buses, terminals and emitters on one network share
-     * one scan instead of each scanning it again after every change. The cap is for many networks; a network of {@link #MAX_NODES}
-     * blocks takes that many keys.
+     * Every network block of a scanned network maps to the same entry, so the buses and terminals on one network share one scan
+     * instead of each scanning it again after every change. The cap is for many networks; a network of {@link #MAX_NODES} blocks
+     * takes that many keys.
      */
     private static final Map<CacheKey, CacheEntry> CACHE = new LinkedHashMap<>(64, 0.75f, true) {
         @Override
