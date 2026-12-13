@@ -54,6 +54,22 @@ jobs:
           path: ~/.gradle/caches
           key: ${{ steps.gradle-cache.outputs.key }}
           restore-keys: gradle-${{ runner.os }}-
+      # Gradle itself, which ./gradlew otherwise downloads from services.gradle.org in every job (the version in
+      # gradle-wrapper.properties, unpacked: about 165 MB). It is a cache of its own, keyed on that file, so a new Gradle
+      # version doesn't empty the cache above. Only main saves it; there is nothing to fall back to, since an older Gradle is
+      # of no use to a newer one.
+      - name: Restore and save the Gradle distribution
+        if: github.event_name == 'push'
+        uses: actions/cache@v5
+        with:
+          path: ~/.gradle/wrapper/dists
+          key: gradle-wrapper-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
+      - name: Restore the Gradle distribution
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.gradle/wrapper/dists
+          key: gradle-wrapper-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
       # On a pull request: compiles the mod, runs the unit tests and the in-game tests (src/gametest) on a headless server
       - name: Build and test
         if: github.event_name == 'pull_request'
@@ -116,6 +132,11 @@ jobs:
           path: ~/.gradle/caches
           key: ${{ steps.gradle-cache.outputs.key }}
           restore-keys: gradle-${{ runner.os }}-
+      - name: Restore the Gradle distribution
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.gradle/wrapper/dists
+          key: gradle-wrapper-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
       - name: Install a virtual display and software OpenGL and Vulkan
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libegl1 libegl-mesa0 mesa-vulkan-drivers libvulkan1
       - name: Run the client tests
