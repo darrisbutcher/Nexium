@@ -181,7 +181,7 @@
         },
         {
           "id": "battery",
-          "needs": ["generator"],
+          "needs": ["generator", "batteries.iron_cell"],
           "goal": "get",
           "item": "nexium:iron_battery",
           "count": 1
@@ -209,7 +209,7 @@
         },
         {
           "id": "gold_battery",
-          "needs": ["battery"],
+          "needs": ["battery", "batteries.gold_cell"],
           "goal": "get",
           "item": "nexium:gold_battery",
           "count": 1
@@ -230,7 +230,7 @@
         },
         {
           "id": "diamond_battery",
-          "needs": ["gold_battery"],
+          "needs": ["gold_battery", "batteries.diamond_cell"],
           "goal": "get",
           "item": "nexium:diamond_battery",
           "count": 1
@@ -243,7 +243,7 @@
       "quests": [
         {
           "id": "iron_cell",
-          "needs": ["power.battery"],
+          "needs": ["power.generator"],
           "goal": "get",
           "item": "nexium:iron_cell",
           "count": 1
@@ -257,7 +257,7 @@
         },
         {
           "id": "gold_cell",
-          "needs": ["iron_cell", "power.gold_battery"],
+          "needs": ["iron_cell"],
           "goal": "get",
           "item": "nexium:gold_cell",
           "count": 1
@@ -271,7 +271,7 @@
         },
         {
           "id": "diamond_cell",
-          "needs": ["gold_cell", "power.diamond_battery"],
+          "needs": ["gold_cell"],
           "goal": "get",
           "item": "nexium:diamond_cell",
           "count": 1
@@ -285,14 +285,14 @@
         },
         {
           "id": "nexium_battery",
-          "needs": ["diamond_cell", "nexium.ingots"],
+          "needs": ["nexium_cell"],
           "goal": "get",
           "item": "nexium:nexium_battery",
           "count": 1
         },
         {
           "id": "nexium_cell",
-          "needs": ["nexium_battery"],
+          "needs": ["diamond_cell", "nexium.ingots"],
           "goal": "get",
           "item": "nexium:nexium_cell",
           "count": 1

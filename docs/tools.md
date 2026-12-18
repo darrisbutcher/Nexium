@@ -127,10 +127,10 @@ is placed as one and uses two slabs.
 * **Battery cells** (Iron Cell 250,000 NE, Gold Cell 1,000,000, Diamond Cell 10,000,000, Nexium Cell 100,000,000; the Batteries are the same up to Diamond, and the Nexium Battery holds 1,000,000,000) keep their charge in the
   item; a bar under the item shows it. The **Charging Station** holds four of them (or a Jetpack or Tablet with a cell in it) and
   charges them from what it takes in from touching Energy Conduits and Batteries, 40,000 NE a tick in all, shared by the cells that are
-  charging (one cell gets 40,000, two get 20,000 each, all four 10,000 each). It holds 10,000,000 NE itself. A **cell is crafted around the
-  Battery of its own tier** (`_N_ / NBN / NRN`: nuggets, diamonds or Nexium ingots round it, redstone below: iron nuggets and a redstone, gold nuggets
-  and a redstone block, diamonds and a redstone block, Nexium ingots and a redstone block), and takes the charge the battery held, as far as the cell
-  can hold it; crafting a Battery up a tier **keeps its charge** too.
+  charging (one cell gets 40,000, two get 20,000 each, all four 10,000 each). It holds 10,000,000 NE itself. A **cell is crafted from raw materials** (`_N_ / NCN / NRN`:
+  nuggets round the middle, redstone below: iron nuggets, a copper block and a redstone; gold nuggets, a gold ingot and a redstone block; diamonds
+  and a redstone block; Nexium ingots and a redstone block), and a **Battery is crafted around the cell of its own tier** (`MRM / RCR / MRM`: ingots or
+  diamonds and redstone blocks) and **keeps the charge** the cell held.
 * **Jetpacks**, three of them: right-click one to wear it in the **wings slot** (or the chest slot), so a chestplate can be worn too. Sneak and
   right-click it (or press **J**, Controls > Key Binds > Open Jetpack, while it is worn) to put a battery cell in. They use 8 NE a tick thrusting
   and 4 hovering, and when the cell runs out the flight ends. They take the armor enchantments an elytra does (all four Protections at once) plus

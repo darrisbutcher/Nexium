@@ -1,15 +1,15 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "nexium:charge_keeping_shaped",
   "category": "misc",
   "pattern": [
-    "IRI",
+    "MRM",
     "RCR",
-    "IRI"
+    "MRM"
   ],
   "key": {
-    "I": "minecraft:iron_ingot",
+    "M": "minecraft:iron_ingot",
     "R": "minecraft:redstone_block",
-    "C": "minecraft:copper_block"
+    "C": "nexium:iron_cell"
   },
   "result": {
     "id": "nexium:iron_battery"

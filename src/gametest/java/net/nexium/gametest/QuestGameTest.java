@@ -116,8 +116,8 @@ public class QuestGameTest {
         done = Quests.check(player);
         h.assertTrue(done.contains(drive) && done.contains(disk), "and finishes with it: " + done);
         // A quest that waits on a later chapter finishes in the same check as that chapter's quest
-        Quest cell = QuestBook.find("batteries.nexium_battery");
-        h.assertTrue(cell.needs().contains("nexium.ingots"), "the Nexium Battery waits on the Nexium chapter");
+        Quest cell = QuestBook.find("batteries.nexium_cell");
+        h.assertTrue(cell.needs().contains("nexium.ingots"), "the Nexium Cell waits on the Nexium chapter");
         // The whole book at once: every quest finishes in one check, whatever chapter its needs are in
         player.getInventory().clearContent();
         for (Chapter c : QuestBook.chapters()) for (Quest q : c.quests()) player.awardStat(q.goal() == QuestBook.Goal.GET

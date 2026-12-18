@@ -3,6 +3,20 @@
 All notable changes to Nexium (mod id `nexium`), newest first. The version is `mod_version` in `gradle.properties`.
 Pull requests are squash merged, so each one is a single commit on `main`.
 
+## 1.39.4
+
+**Changes**
+
+* **Batteries are made around cells now, not cells around batteries.** Each Battery (Iron, Gold, Diamond, Nexium) is crafted from the
+  cell of its own tier (`MRM / RCR / MRM`: ingots or diamonds and redstone blocks round the cell) and takes the charge the cell held, as far
+  as the battery can hold it. The cells are made from raw materials, with no battery in them (`_N_ / NCN / NRN`): the Iron Cell from iron
+  nuggets, a copper block and a redstone (the copper block moved over from the Iron Battery), the Gold Cell from gold nuggets, a gold ingot
+  and a redstone block, the Diamond Cell from diamonds and a redstone block, the Nexium Cell from Nexium Ingots and a redstone block. A
+  Battery no longer needs the Battery of the tier below, so each tier is built from its own cell. Cells and batteries you already have
+  are not touched, and a world that already has the recipes keeps them (now the new ones).
+* **The quests follow the new order.** In Batteries, the Iron Cell needs only the Generator; Power's Iron, Gold and Diamond Battery quests
+  now wait on the cell of their tier, and the Nexium Battery quest waits on the Nexium Cell.
+
 ## 1.39.3
 
 **Fixes**
