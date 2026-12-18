@@ -1,14 +1,13 @@
 {
-  "type": "nexium:charge_keeping_shaped",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
     "D": "minecraft:diamond",
-    "B": "nexium:diamond_battery",
     "R": "minecraft:redstone_block"
   },
   "pattern": [
     " D ",
-    "DBD",
+    "DDD",
     "DRD"
   ],
   "result": {

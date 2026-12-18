@@ -1,14 +1,14 @@
 {
-  "type": "nexium:charge_keeping_shaped",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
     "G": "minecraft:gold_nugget",
-    "B": "nexium:gold_battery",
+    "C": "minecraft:gold_ingot",
     "R": "minecraft:redstone_block"
   },
   "pattern": [
     " G ",
-    "GBG",
+    "GCG",
     "GRG"
   ],
   "result": {
